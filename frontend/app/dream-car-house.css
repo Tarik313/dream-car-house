@@ -10409,11 +10409,11 @@ button {
 .dch-gallery-symmetrical-grid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  grid-template-rows: minmax(0, 1fr);
+  align-items: center;
   gap: 12px;
-  height: clamp(330px, 25.5vw, 390px);
+  height: auto;
   border-radius: 14px;
-  overflow: hidden;
+  overflow: visible;
   margin-bottom: 2rem;
   box-shadow: none !important;
 }
@@ -10421,20 +10421,25 @@ button {
 .dch-symm-thumbs-grid {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
+  grid-auto-rows: auto;
+  align-content: center;
   gap: 10px;
-  height: 100%;
+  width: 100%;
+  height: auto;
   min-height: 0;
 }
 
 .dch-symm-thumbs-grid.is-cols-1 {
   grid-template-columns: minmax(0, 1fr);
-  grid-auto-rows: minmax(0, 1fr);
 }
 
 .dch-symm-thumbs-grid.is-cols-2 {
   grid-template-columns: repeat(2, minmax(0, 1fr));
-  grid-template-rows: repeat(2, minmax(0, 1fr));
+}
+
+.dch-symm-thumbs-grid .dch-symm-slot {
+  aspect-ratio: 3 / 2;
+  width: 100%;
 }
 
 .dch-symm-slot {
@@ -10451,7 +10456,7 @@ button {
 .dch-symm-hero {
   position: relative;
   width: 100%;
-  height: 100%;
+  aspect-ratio: 16 / 10;
   border-radius: 12px;
   overflow: hidden;
   background: #0a0b0d;
