@@ -123,7 +123,7 @@ export default function VehicleCard({
         </div>
       </Link>
 
-      <div className="pref-car-body-footer" style={{ padding: "0 1.25rem 1.25rem" }}>
+      <div className="pref-car-body-footer">
         {/* Price & Action Row with Hairline Divider */}
         <div className="pref-price-row">
           <Link

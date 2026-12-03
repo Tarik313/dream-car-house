@@ -39,26 +39,35 @@ export default function PreferenceSection({
   const autoReconditioned = sourceCars.filter((c) => c.car_type === "RECONDITIONED");
   const autoPreOwned = sourceCars.filter((c) => c.car_type === "PRE_OWNED");
 
-  const brandNewCars =
-    brandNewCategory?.featured_vehicles && brandNewCategory.featured_vehicles.length > 0
-      ? brandNewCategory.featured_vehicles
-      : autoBrandNew.length > 0
-      ? autoBrandNew
-      : fallbackBrandNew;
+  const buildCategoryCars = (
+    featured: (PublicVehicle | Vehicle)[] | undefined,
+    autoList: (PublicVehicle | Vehicle)[],
+    fallbackList: (PublicVehicle | Vehicle)[]
+  ) => {
+    const curated = Array.isArray(featured) ? featured : [];
+    const basePool = autoList.length > 0 ? autoList : curated.length > 0 ? [] : fallbackList;
+    if (curated.length === 0) return basePool;
+    const curatedIds = new Set(curated.map((c) => c.id));
+    return [...curated, ...basePool.filter((c) => !curatedIds.has(c.id))];
+  };
 
-  const reconditionedCars =
-    reconditionedCategory?.featured_vehicles && reconditionedCategory.featured_vehicles.length > 0
-      ? reconditionedCategory.featured_vehicles
-      : autoReconditioned.length > 0
-      ? autoReconditioned
-      : fallbackReconditioned;
+  const brandNewCars = buildCategoryCars(
+    brandNewCategory?.featured_vehicles,
+    autoBrandNew,
+    fallbackBrandNew
+  );
 
-  const preOwnedCars =
-    preOwnedCategory?.featured_vehicles && preOwnedCategory.featured_vehicles.length > 0
-      ? preOwnedCategory.featured_vehicles
-      : autoPreOwned.length > 0
-      ? autoPreOwned
-      : fallbackPreOwned;
+  const reconditionedCars = buildCategoryCars(
+    reconditionedCategory?.featured_vehicles,
+    autoReconditioned,
+    fallbackReconditioned
+  );
+
+  const preOwnedCars = buildCategoryCars(
+    preOwnedCategory?.featured_vehicles,
+    autoPreOwned,
+    fallbackPreOwned
+  );
 
   const currentList =
     activeTab === "BRAND_NEW"
@@ -66,7 +75,8 @@ export default function PreferenceSection({
       : activeTab === "RECONDITIONED"
       ? reconditionedCars
       : preOwnedCars;
-  const showcaseCars = currentList.slice(0, 3);
+  // Render up to 10 units (2 columns x 5 rows on mobile/small screens); CSS caps desktop (>=1024px) to 3 units.
+  const showcaseCars = currentList.slice(0, 10);
 
   const brandNewLabel = brandNewCategory?.label || "Brand New";
   const reconditionedLabel = reconditionedCategory?.label || "Reconditioned";
@@ -124,7 +134,7 @@ export default function PreferenceSection({
         </div>
 
         {/* Dynamic Vehicle Showcase Grid */}
-        <div id="preference-cars-grid" className="preference-showcase-grid">
+        <div id="preference-cars-grid" className="preference-showcase-grid preference-home-grid">
           {showcaseCars.map((car) => (
             <VehicleCard key={car.id} car={car} layout="grid" />
           ))}
