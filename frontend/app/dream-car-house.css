@@ -10528,7 +10528,7 @@ button {
   .dch-symm-thumbs-grid.is-cols-2,
   .dch-symm-thumbs-grid.is-cols-3 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: auto;
+    grid-template-rows: none;
     grid-auto-rows: 130px;
     height: auto;
   }
@@ -10551,7 +10551,7 @@ button {
   .dch-symm-thumbs-grid.is-cols-2,
   .dch-symm-thumbs-grid.is-cols-3 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    grid-template-rows: auto;
+    grid-template-rows: none;
     grid-auto-rows: 86px;
     gap: 6px;
     height: auto;
