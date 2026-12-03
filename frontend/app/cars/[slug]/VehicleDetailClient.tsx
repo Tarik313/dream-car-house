@@ -206,6 +206,24 @@ export default function VehicleDetailClient({
 
   const currentHeroImage = galleryList[activeImgIdx] || galleryList[0];
 
+  // Right-half 3x2 gallery grid items (6 images):
+  // When 7+ photos exist, show photos [1..6] alongside hero [0] and badge +N more on slot 6.
+  // When 2..6 photos exist (e.g., 6 total), display all available photos in the right grid without empty cells.
+  const rightThumbEntries = useMemo(() => {
+    if (galleryList.length >= 7) {
+      return galleryList.slice(1, 7).map((photo, offset) => ({
+        photo,
+        galleryIdx: offset + 1,
+      }));
+    }
+    return galleryList.slice(0, 6).map((photo, idx) => ({
+      photo,
+      galleryIdx: idx,
+    }));
+  }, [galleryList]);
+
+  const extraPhotosCount = galleryList.length > 7 ? galleryList.length - 7 : 0;
+
   const branch = car.branch
     ? {
       id: car.branch.branch_id || car.branch_id || "",
@@ -365,49 +383,11 @@ export default function VehicleDetailClient({
         <span className="dch-crumb-current">{car.name}</span>
       </nav>
 
-      {/* 2. Symmetrical 2 - 1 - 2 Gallery Stage (Clean, Zero Text Plastered on Photos) */}
+      {/* 2. 50/50 Gallery Stage: Left Half Full Hero + Right Half 3x2 (6 Images) */}
       <section className="dch-luxury-gallery-showcase" aria-label="Vehicle Photographic Showcase">
-        {galleryList.length >= 5 ? (
+        {galleryList.length >= 2 ? (
           <div className="dch-gallery-symmetrical-grid">
-            {/* Slot Left 1 (Left Top) */}
-            <div
-              className={`dch-symm-slot dch-symm-slot-left-1 ${activeImgIdx === 1 ? "is-selected" : ""}`}
-              onClick={() => setActiveImgIdx(1)}
-              role="button"
-              tabIndex={0}
-              title="View angle 2"
-            >
-              <Image
-                src={galleryList[1].url}
-                alt={galleryList[1].caption || car.name}
-                fill
-                loading="lazy"
-                sizes="(max-width: 1024px) 25vw, 15vw"
-                unoptimized
-                className="dch-symm-img"
-              />
-            </div>
-
-            {/* Slot Left 2 (Left Bottom) */}
-            <div
-              className={`dch-symm-slot dch-symm-slot-left-2 ${activeImgIdx === 2 ? "is-selected" : ""}`}
-              onClick={() => setActiveImgIdx(2)}
-              role="button"
-              tabIndex={0}
-              title="View angle 3"
-            >
-              <Image
-                src={galleryList[2].url}
-                alt={galleryList[2].caption || car.name}
-                fill
-                loading="lazy"
-                sizes="(max-width: 1024px) 25vw, 15vw"
-                unoptimized
-                className="dch-symm-img"
-              />
-            </div>
-
-            {/* Centerpiece Grand Hero Stage (Center Big) */}
+            {/* Left Half (50%): Full Main Hero Image */}
             <div
               className="dch-symm-hero group"
               onClick={() => handleExpandToCinema(activeImgIdx)}
@@ -425,61 +405,59 @@ export default function VehicleDetailClient({
               />
             </div>
 
-            {/* Slot Right 1 (Right Top) */}
+            {/* Right Half (50%): 3 Columns x 2 Rows (6 Images) */}
             <div
-              className={`dch-symm-slot dch-symm-slot-right-1 ${activeImgIdx === 3 ? "is-selected" : ""}`}
-              onClick={() => setActiveImgIdx(3)}
-              role="button"
-              tabIndex={0}
-              title="View angle 4"
+              className={`dch-symm-thumbs-grid ${
+                rightThumbEntries.length <= 2
+                  ? "is-cols-1"
+                  : rightThumbEntries.length <= 4
+                  ? "is-cols-2"
+                  : "is-cols-3"
+              }`}
             >
-              <Image
-                src={galleryList[3].url}
-                alt={galleryList[3].caption || car.name}
-                fill
-                loading="lazy"
-                sizes="(max-width: 1024px) 25vw, 15vw"
-                unoptimized
-                className="dch-symm-img"
-              />
-            </div>
+              {rightThumbEntries.map(({ photo, galleryIdx }, slotPos) => {
+                const isLastSlotWithMore =
+                  slotPos === rightThumbEntries.length - 1 && extraPhotosCount > 0;
 
-            {/* Slot Right 2 (Right Bottom - with +X More Photos overlay if > 5) */}
-            <div
-              className={`dch-symm-slot dch-symm-slot-right-2 ${activeImgIdx === 4 ? "is-selected" : ""}`}
-              onClick={() => {
-                if (galleryList.length > 5) {
-                  handleExpandToCinema(4);
-                } else {
-                  setActiveImgIdx(4);
-                }
-              }}
-              role="button"
-              tabIndex={0}
-              title={galleryList.length > 5 ? "View all photos" : "View angle 5"}
-            >
-              <Image
-                src={galleryList[4].url}
-                alt={galleryList[4].caption || car.name}
-                fill
-                loading="lazy"
-                sizes="(max-width: 1024px) 25vw, 15vw"
-                unoptimized
-                className="dch-symm-img"
-              />
+                return (
+                  <div
+                    key={`${galleryIdx}-${photo.url}`}
+                    className={`dch-symm-slot ${activeImgIdx === galleryIdx ? "is-selected" : ""}`}
+                    onClick={() => {
+                      if (isLastSlotWithMore) {
+                        handleExpandToCinema(galleryIdx);
+                      } else {
+                        setActiveImgIdx(galleryIdx);
+                      }
+                    }}
+                    role="button"
+                    tabIndex={0}
+                    title={isLastSlotWithMore ? `View all ${galleryList.length} photos` : `View angle ${galleryIdx + 1}`}
+                  >
+                    <Image
+                      src={photo.url}
+                      alt={photo.caption || car.name}
+                      fill
+                      loading="lazy"
+                      sizes="(max-width: 1024px) 33vw, 18vw"
+                      unoptimized
+                      className="dch-symm-img"
+                    />
 
-              {/* Clean Frosted +X Photos Overlay */}
-              {galleryList.length > 5 ? (
-                <div className="dch-symm-more-overlay">
-                  <span className="dch-more-count">+{galleryList.length - 5}</span>
-                  <span className="dch-more-subtext">View All</span>
-                </div>
-              ) : null}
+                    {/* Clear unblurred +X More pill over sharp image */}
+                    {isLastSlotWithMore ? (
+                      <div className="dch-symm-more-overlay">
+                        <span className="dch-symm-more-pill">+{extraPhotosCount} More</span>
+                      </div>
+                    ) : null}
+                  </div>
+                );
+              })}
             </div>
           </div>
         ) : (
-          /* Graceful Fallback for fewer than 5 images */
-          <div className="dch-gallery-mosaic-grid">
+          /* Single-image fallback */
+          <div className="dch-gallery-mosaic-grid dch-gallery-single-grid">
             <div
               className="dch-gallery-hero-frame group"
               onClick={() => handleExpandToCinema(activeImgIdx)}

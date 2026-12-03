@@ -10405,17 +10405,36 @@ button {
   margin-bottom: 2.5rem;
 }
 
-/* 2. Symmetrical 2 - 1 - 2 Luxury Gallery Stage */
+/* 2. 50/50 Luxury Gallery Stage (Left Full Half Hero + Right Half 3x2 Grid) */
 .dch-gallery-symmetrical-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1.15fr) minmax(0, 3.2fr) minmax(0, 1.15fr);
-  grid-template-rows: 1fr 1fr;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
   gap: 12px;
-  height: clamp(480px, 42vw, 580px);
+  height: clamp(380px, 30vw, 470px);
   border-radius: 14px;
   overflow: hidden;
   margin-bottom: 2rem;
   box-shadow: none !important;
+}
+
+.dch-symm-thumbs-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  height: 100%;
+  min-height: 0;
+}
+
+.dch-symm-thumbs-grid.is-cols-1 {
+  grid-template-columns: minmax(0, 1fr);
+  grid-auto-rows: minmax(0, 1fr);
+}
+
+.dch-symm-thumbs-grid.is-cols-2 {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(0, 1fr));
 }
 
 .dch-symm-slot {
@@ -10429,19 +10448,7 @@ button {
   transition: border-color 0.2s ease, transform 0.2s ease;
 }
 
-.dch-symm-slot-left-1 {
-  grid-column: 1;
-  grid-row: 1;
-}
-
-.dch-symm-slot-left-2 {
-  grid-column: 1;
-  grid-row: 2;
-}
-
 .dch-symm-hero {
-  grid-column: 2;
-  grid-row: 1 / span 2;
   position: relative;
   width: 100%;
   height: 100%;
@@ -10451,16 +10458,6 @@ button {
   border: 1px solid rgba(255, 255, 255, 0.12);
   cursor: pointer;
   box-shadow: none !important;
-}
-
-.dch-symm-slot-right-1 {
-  grid-column: 3;
-  grid-row: 1;
-}
-
-.dch-symm-slot-right-2 {
-  grid-column: 3;
-  grid-row: 2;
 }
 
 .dch-symm-slot:hover {
@@ -10488,91 +10485,87 @@ button {
   position: absolute;
   inset: 0;
   z-index: 4;
-  background: rgba(5, 6, 8, 0.82);
-  backdrop-filter: blur(6px);
+  background: linear-gradient(to top, rgba(5, 6, 8, 0.48) 0%, transparent 55%);
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 2px;
+  pointer-events: none;
   transition: background 0.2s ease;
 }
 
+.dch-symm-more-pill {
+  background: rgba(5, 6, 8, 0.72);
+  border: 1px solid rgba(229, 207, 155, 0.55);
+  color: #e5cf9b;
+  font-size: 0.84rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  padding: 0.35rem 0.85rem;
+  border-radius: 9999px;
+}
+
 .dch-symm-slot:hover .dch-symm-more-overlay {
-  background: rgba(5, 6, 8, 0.68);
+  background: linear-gradient(to top, rgba(5, 6, 8, 0.35) 0%, transparent 55%);
 }
 
 /* Tablet Media Query (641px - 1024px) */
 @media (max-width: 1024px) {
   .dch-gallery-symmetrical-grid {
-    grid-template-columns: repeat(4, 1fr);
-    grid-template-rows: auto 130px;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto;
     height: auto;
     gap: 10px;
   }
 
   .dch-symm-hero {
-    grid-column: 1 / -1;
-    grid-row: 1;
     aspect-ratio: 16 / 10;
     min-height: unset;
   }
 
-  .dch-symm-slot-left-1 {
-    grid-column: 1;
-    grid-row: 2;
-  }
-
-  .dch-symm-slot-left-2 {
-    grid-column: 2;
-    grid-row: 2;
-  }
-
-  .dch-symm-slot-right-1 {
-    grid-column: 3;
-    grid-row: 2;
-  }
-
-  .dch-symm-slot-right-2 {
-    grid-column: 4;
-    grid-row: 2;
+  .dch-symm-thumbs-grid,
+  .dch-symm-thumbs-grid.is-cols-2,
+  .dch-symm-thumbs-grid.is-cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto;
+    grid-auto-rows: 130px;
+    height: auto;
   }
 }
 
 /* Mobile Media Query (<= 640px) */
 @media (max-width: 640px) {
   .dch-gallery-symmetrical-grid {
-    grid-template-columns: repeat(2, 1fr);
-    grid-template-rows: auto 100px 100px;
+    grid-template-columns: 1fr;
+    grid-template-rows: auto auto;
     height: auto;
     gap: 8px;
   }
 
   .dch-symm-hero {
-    grid-column: 1 / -1;
-    grid-row: 1;
     aspect-ratio: 16 / 10;
   }
 
-  .dch-symm-slot-left-1 {
-    grid-column: 1;
-    grid-row: 2;
+  .dch-symm-thumbs-grid,
+  .dch-symm-thumbs-grid.is-cols-2,
+  .dch-symm-thumbs-grid.is-cols-3 {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-template-rows: auto;
+    grid-auto-rows: 86px;
+    gap: 6px;
+    height: auto;
   }
 
-  .dch-symm-slot-left-2 {
-    grid-column: 2;
-    grid-row: 2;
+  .dch-symm-more-pill {
+    font-size: 0.72rem;
+    padding: 0.25rem 0.55rem;
   }
+}
 
-  .dch-symm-slot-right-1 {
-    grid-column: 1;
-    grid-row: 3;
-  }
-
-  .dch-symm-slot-right-2 {
-    grid-column: 2;
-    grid-row: 3;
-  }
+/* Single-image Fallback */
+.dch-gallery-single-grid {
+  grid-template-columns: 1fr !important;
 }
 
 /* Fallback Mosaic Grid */
