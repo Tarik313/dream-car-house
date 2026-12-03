@@ -59,7 +59,6 @@ export default function VehicleCard({
         onMouseEnter={handlePrefetch}
         onTouchStart={handlePrefetch}
         className="pref-car-link-wrap"
-        style={{ textDecoration: "none", color: "inherit", display: "block" }}
       >
         <div className="pref-car-img-wrap">
           <img
