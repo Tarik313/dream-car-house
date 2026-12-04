@@ -546,21 +546,19 @@ export default function VehicleDetailClient({
         </div>
       </div>
 
-      {/* 5. Engineering & Valuation Grid: Left (BegAutos-Style Specification Card) vs Right (Sticky Valuation Suite) */}
+      {/* 5. Engineering & Valuation Grid: Left (BegAutos 9rem-rail Specification) vs Right (Sticky Valuation Suite) */}
       <div className="dch-vehicle-content-grid">
-        {/* Left Column: Specification Card Grid */}
+        {/* Left Column: Specification Section matching Beg Autos */}
         <div className="dch-vehicle-main-col">
-          <section className="dch-specs-matrix-section">
-            <div className="dch-section-heading-wrap">
-              <h2 className="dch-section-title">Specification</h2>
-            </div>
+          <section className="dch-specs-matrix-section dch-beg-spec-section">
+            <h2 className="dch-section-title dch-beg-spec-heading">Specification</h2>
 
-            <dl className="dch-beg-spec-box-grid">
+            <dl className="dch-beg-spec-list">
               {[
                 { label: "Brand", value: car.brand || "—" },
                 { label: "Model", value: car.model || car.name || "—" },
                 {
-                  label: !isBrandNew ? "Reg. Year" : "Model Year",
+                  label: !isBrandNew ? "Reg. year" : "Model year",
                   value:
                     !isBrandNew && car.registration_number
                       ? car.registration_number
@@ -573,13 +571,13 @@ export default function VehicleDetailClient({
                 },
                 { label: "Transmission", value: car.transmission || "Automatic" },
                 {
-                  label: isElectric ? "Range / Fuel" : "Fuel Type",
+                  label: isElectric ? "Range / Fuel" : "Fuel type",
                   value: isElectric ? evRange : car.fuel_type || "Petrol",
                 },
-                { label: "Drive Type", value: car.drivetrain || "4WD" },
+                { label: "Drive type", value: car.drivetrain || "4WD" },
                 { label: "Wheel", value: car.wheel_base || "Factory Standard" },
                 { label: "Exterior", value: car.color || "—" },
-                { label: "Body Style", value: car.body_style || "SUV" },
+                { label: "Body style", value: car.body_style || "SUV" },
                 {
                   label: "Condition",
                   value:
@@ -591,9 +589,9 @@ export default function VehicleDetailClient({
                   isGold: car.car_type === "BRAND_NEW",
                 },
               ].map((spec) => (
-                <div key={spec.label} className="dch-beg-spec-card-item">
-                  <dt className="dch-beg-spec-card-label">{spec.label}</dt>
-                  <dd className={`dch-beg-spec-card-val ${spec.isGold ? "is-gold" : ""}`}>
+                <div key={spec.label} className="dch-beg-spec-row">
+                  <dt className="dch-beg-spec-dt">{spec.label}</dt>
+                  <dd className={`dch-beg-spec-dd ${spec.isGold ? "is-gold" : ""}`}>
                     {spec.value}
                   </dd>
                 </div>
