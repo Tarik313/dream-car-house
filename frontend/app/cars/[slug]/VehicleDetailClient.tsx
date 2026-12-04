@@ -591,7 +591,10 @@ export default function VehicleDetailClient({
               ].map((spec) => (
                 <div key={spec.label} className="dch-beg-spec-row">
                   <dt className="dch-beg-spec-dt">{spec.label}</dt>
-                  <dd className={`dch-beg-spec-dd ${spec.isGold ? "is-gold" : ""}`}>
+                  <dd
+                    className={`dch-beg-spec-dd ${spec.isGold ? "is-gold" : ""}`}
+                    title={String(spec.value)}
+                  >
                     {spec.value}
                   </dd>
                 </div>
