@@ -475,9 +475,9 @@ export function InventoryFormClient({
             <FormField
               label="Drive Type / Drivetrain"
               error={fieldErrors.drive_type}
-              description="e.g. 4WD, AWD, RWD"
+              description="Short drivetrain code shown in Specification (e.g. AWD, 4WD, RWD, FWD)"
             >
-              <Input name="drive_type" defaultValue={initialCar?.drive_type || ""} maxLength={150} placeholder="e.g. 4WD, AWD, RWD" />
+              <Input name="drive_type" defaultValue={initialCar?.drive_type || ""} maxLength={50} placeholder="e.g. AWD" />
             </FormField>
 
             <FormField
@@ -514,13 +514,13 @@ export function InventoryFormClient({
           </div>
 
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-4)" }}>
-            <FormField label="Registration Number / Paper Details" error={fieldErrors.registration_number} description="Chassis, auction grade, or Bangladesh paper registration info">
+            <FormField label="Reg. year (Registration Year)" error={fieldErrors.registration_number} description="Short 4-digit registration year shown in Specification (e.g. 2024)">
               <Input
                 name="registration_number"
                 value={registrationNumber}
                 onChange={(e) => setRegistrationNumber(e.target.value)}
-                maxLength={100}
-                placeholder="e.g. DHAKA-METRO-GA-12-3456"
+                maxLength={50}
+                placeholder="e.g. 2024"
               />
             </FormField>
 

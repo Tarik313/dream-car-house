@@ -558,7 +558,7 @@ export default function VehicleDetailClient({
                 { label: "Brand", value: car.brand || "—" },
                 { label: "Model", value: car.model || car.name || "—" },
                 {
-                  label: !isBrandNew ? "Reg. year" : "Model year",
+                  label: "Reg. year",
                   value:
                     !isBrandNew && car.registration_number
                       ? car.registration_number
