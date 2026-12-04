@@ -523,7 +523,30 @@ export default function VehicleDetailClient({
         <h1 className="dch-car-main-title">{car.name}</h1>
       </div>
 
-      {/* 4. Option 1 Content Grid: Left (BegAutos-Style 4-Column Specification Card) vs Right (Sticky Valuation & CTA Suite) */}
+      {/* 4. Top 4 Dynamic Highlight Cards (Model year, Mileage, Engine, Fuel) */}
+      <div className="dch-beg-specs-bar">
+        <div className="dch-beg-spec-item">
+          <span className="dch-beg-spec-label">Model year</span>
+          <p className="dch-beg-spec-val">{car.year || "—"}</p>
+        </div>
+
+        <div className="dch-beg-spec-item">
+          <span className="dch-beg-spec-label">Mileage</span>
+          <p className="dch-beg-spec-val">{car.mileage || (isBrandNew ? "0 km" : "—")}</p>
+        </div>
+
+        <div className="dch-beg-spec-item">
+          <span className="dch-beg-spec-label">{isElectric ? "Battery" : "Engine"}</span>
+          <p className="dch-beg-spec-val">{isElectric ? evBattery : (car.engine_capacity || "—")}</p>
+        </div>
+
+        <div className="dch-beg-spec-item">
+          <span className="dch-beg-spec-label">{isElectric ? "Range" : "Fuel"}</span>
+          <p className="dch-beg-spec-val">{isElectric ? evRange : (car.fuel_type || "Petrol")}</p>
+        </div>
+      </div>
+
+      {/* 5. Engineering & Valuation Grid: Left (BegAutos-Style Specification Card) vs Right (Sticky Valuation Suite) */}
       <div className="dch-vehicle-content-grid">
         {/* Left Column: Specification Card Grid */}
         <div className="dch-vehicle-main-col">
@@ -537,12 +560,10 @@ export default function VehicleDetailClient({
                 { label: "Brand", value: car.brand || "—" },
                 { label: "Model", value: car.model || car.name || "—" },
                 {
-                  label: "Model Year",
+                  label: !isBrandNew ? "Reg. Year" : "Model Year",
                   value:
-                    !isBrandNew &&
-                    car.registration_number &&
-                    String(car.registration_number) !== String(car.year)
-                      ? `${car.year || "—"} (Reg: ${car.registration_number})`
+                    !isBrandNew && car.registration_number
+                      ? car.registration_number
                       : car.year || "—",
                 },
                 { label: "Mileage", value: car.mileage || (isBrandNew ? "0 km" : "—") },
