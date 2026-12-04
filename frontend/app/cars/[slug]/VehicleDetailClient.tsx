@@ -518,112 +518,65 @@ export default function VehicleDetailClient({
         )}
       </section>
 
-      {/* 3. BegAutos-Style Clean Car Title Underneath Gallery */}
+      {/* 3. Clean Car Title Underneath Gallery */}
       <div className="dch-vehicle-headline-box">
         <h1 className="dch-car-main-title">{car.name}</h1>
       </div>
 
-      {/* 4. BegAutos-Style 4 Dynamic Specification Cards (Border-divided, 100% Dynamic from Dashboard) */}
-      <div className="dch-beg-specs-bar">
-        <div className="dch-beg-spec-item">
-          <span className="dch-beg-spec-label">Model year</span>
-          <p className="dch-beg-spec-val">{car.year || "—"}</p>
-        </div>
-
-        <div className="dch-beg-spec-item">
-          <span className="dch-beg-spec-label">Mileage</span>
-          <p className="dch-beg-spec-val">{car.mileage || (isBrandNew ? "0 km" : "—")}</p>
-        </div>
-
-        <div className="dch-beg-spec-item">
-          <span className="dch-beg-spec-label">{isElectric ? "Battery" : "Engine"}</span>
-          <p className="dch-beg-spec-val">{isElectric ? evBattery : (car.engine_capacity || "—")}</p>
-        </div>
-
-        <div className="dch-beg-spec-item">
-          <span className="dch-beg-spec-label">{isElectric ? "Range" : "Fuel"}</span>
-          <p className="dch-beg-spec-val">{isElectric ? evRange : (car.fuel_type || "Petrol")}</p>
-        </div>
-      </div>
-
-      {/* 4. Engineering & Valuation Grid: Left (Comprehensive Specs Matrix) vs Right (Slimmer Valuation Suite & Auction Sheet) */}
+      {/* 4. Option 1 Content Grid: Left (BegAutos-Style 4-Column Specification Card) vs Right (Sticky Valuation & CTA Suite) */}
       <div className="dch-vehicle-content-grid">
-        {/* Left Column: Comprehensive Technical Matrix (Spacious & Clean) */}
+        {/* Left Column: Specification Card Grid */}
         <div className="dch-vehicle-main-col">
-          {/* Specifications Matrix with COMPREHENSIVE TECHNICAL MATRIX + 4 Bespoke Chapters */}
           <section className="dch-specs-matrix-section">
             <div className="dch-section-heading-wrap">
               <h2 className="dch-section-title">Specification</h2>
             </div>
 
-            <dl className="dch-beg-spec-list">
-              <div className="dch-beg-spec-row">
-                <dt className="dch-beg-spec-dt">Brand</dt>
-                <dd className="dch-beg-spec-dd">{car.brand || "—"}</dd>
-              </div>
-
-              <div className="dch-beg-spec-row">
-                <dt className="dch-beg-spec-dt">Model</dt>
-                <dd className="dch-beg-spec-dd">{car.model || car.name || "—"}</dd>
-              </div>
-
-              {!isBrandNew && car.year ? (
-                <div className="dch-beg-spec-row">
-                  <dt className="dch-beg-spec-dt">Reg. year</dt>
-                  <dd className="dch-beg-spec-dd">{car.registration_number || car.year}</dd>
+            <dl className="dch-beg-spec-box-grid">
+              {[
+                { label: "Brand", value: car.brand || "—" },
+                { label: "Model", value: car.model || car.name || "—" },
+                {
+                  label: "Model Year",
+                  value:
+                    !isBrandNew &&
+                    car.registration_number &&
+                    String(car.registration_number) !== String(car.year)
+                      ? `${car.year || "—"} (Reg: ${car.registration_number})`
+                      : car.year || "—",
+                },
+                { label: "Mileage", value: car.mileage || (isBrandNew ? "0 km" : "—") },
+                {
+                  label: isElectric ? "Battery" : "Engine (CC)",
+                  value: isElectric ? evBattery : car.engine_capacity || "—",
+                },
+                { label: "Transmission", value: car.transmission || "Automatic" },
+                {
+                  label: isElectric ? "Range / Fuel" : "Fuel Type",
+                  value: isElectric ? evRange : car.fuel_type || "Petrol",
+                },
+                { label: "Drive Type", value: car.drivetrain || "4WD" },
+                { label: "Wheel", value: car.wheel_base || "Factory Standard" },
+                { label: "Exterior", value: car.color || "—" },
+                { label: "Body Style", value: car.body_style || "SUV" },
+                {
+                  label: "Condition",
+                  value:
+                    car.car_type === "BRAND_NEW"
+                      ? "NEW"
+                      : car.car_type === "RECONDITIONED"
+                        ? "RECONDITIONED"
+                        : car.condition || "USED",
+                  isGold: car.car_type === "BRAND_NEW",
+                },
+              ].map((spec) => (
+                <div key={spec.label} className="dch-beg-spec-card-item">
+                  <dt className="dch-beg-spec-card-label">{spec.label}</dt>
+                  <dd className={`dch-beg-spec-card-val ${spec.isGold ? "is-gold" : ""}`}>
+                    {spec.value}
+                  </dd>
                 </div>
-              ) : null}
-
-              <div className="dch-beg-spec-row">
-                <dt className="dch-beg-spec-dt">Mileage</dt>
-                <dd className="dch-beg-spec-dd">{car.mileage || (isBrandNew ? "0 km" : "—")}</dd>
-              </div>
-
-              <div className="dch-beg-spec-row">
-                <dt className="dch-beg-spec-dt">Engine (CC)</dt>
-                <dd className="dch-beg-spec-dd">{isElectric ? evBattery : (car.engine_capacity || "—")}</dd>
-              </div>
-
-              <div className="dch-beg-spec-row">
-                <dt className="dch-beg-spec-dt">Transmission</dt>
-                <dd className="dch-beg-spec-dd">{car.transmission || "Automatic"}</dd>
-              </div>
-
-              <div className="dch-beg-spec-row">
-                <dt className="dch-beg-spec-dt">Fuel type</dt>
-                <dd className="dch-beg-spec-dd">{isElectric ? "Electric" : (car.fuel_type || "Petrol")}</dd>
-              </div>
-
-              <div className="dch-beg-spec-row">
-                <dt className="dch-beg-spec-dt">Drive type</dt>
-                <dd className="dch-beg-spec-dd">{car.drivetrain || "4WD"}</dd>
-              </div>
-
-              <div className="dch-beg-spec-row">
-                <dt className="dch-beg-spec-dt">Wheel</dt>
-                <dd className="dch-beg-spec-dd">{car.wheel_base || "Factory Standard"}</dd>
-              </div>
-
-              <div className="dch-beg-spec-row">
-                <dt className="dch-beg-spec-dt">Exterior</dt>
-                <dd className="dch-beg-spec-dd">{car.color || "—"}</dd>
-              </div>
-
-              <div className="dch-beg-spec-row">
-                <dt className="dch-beg-spec-dt">Body style</dt>
-                <dd className="dch-beg-spec-dd">{car.body_style || "SUV"}</dd>
-              </div>
-
-              <div className="dch-beg-spec-row">
-                <dt className="dch-beg-spec-dt">Condition</dt>
-                <dd className={`dch-beg-spec-dd ${car.car_type === "BRAND_NEW" ? "is-gold" : ""}`}>
-                  {car.car_type === "BRAND_NEW"
-                    ? "NEW"
-                    : car.car_type === "RECONDITIONED"
-                      ? "RECONDITIONED"
-                      : car.condition || "USED"}
-                </dd>
-              </div>
+              ))}
             </dl>
           </section>
         </div>
