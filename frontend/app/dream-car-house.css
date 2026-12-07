@@ -11929,20 +11929,27 @@ button {
 
 .dch-btn-whatsapp {
   background: #25d366 !important;
-  color: #ffffff !important;
-  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+  color: #08140c !important;
+  border: 1px solid transparent !important;
   box-shadow: none !important;
+  justify-content: center;
+  gap: 0.6rem;
 }
 
 .dch-btn-whatsapp:hover {
   transform: translateY(-2px);
-  background: #20bd5a !important;
+  background: #3ee07c !important;
+  color: #08140c !important;
   box-shadow: none !important;
-  border-color: rgba(255, 255, 255, 0.4) !important;
+  border-color: transparent !important;
+}
+
+.dch-btn-whatsapp .dch-vip-btn-text {
+  text-align: center;
 }
 
 .dch-btn-whatsapp .btn-main-title {
-  color: #ffffff !important;
+  color: #08140c !important;
   font-weight: 700;
   letter-spacing: 0.6px;
   font-size: 0.86rem;
@@ -11957,14 +11964,14 @@ button {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
-  color: #ffffff !important;
+  color: #08140c !important;
   box-shadow: none !important;
 }
 
 .dch-whatsapp-icon-wrap svg {
   width: 22px;
   height: 22px;
-  fill: #ffffff !important;
+  fill: #08140c !important;
   filter: none !important;
 }
 
