@@ -684,10 +684,8 @@ export default function VehicleDetailClient({
       {/* 5. Story & Financing Suite: Description + EMI Calculator */}
       <div className="dch-story-financing-grid">
         {/* Left: Description */}
-        <section className="dch-editorial-section">
-          <div className="dch-section-heading-wrap">
-            <h2 className="dch-section-title">Description</h2>
-          </div>
+        <section className="dch-editorial-section dch-beg-desc-section">
+          <h2 className="dch-section-title dch-beg-spec-heading">Description</h2>
           <div className="dch-editorial-card">
             {renderFormattedDescription(car.description)}
           </div>
