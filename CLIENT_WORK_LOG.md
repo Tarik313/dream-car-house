@@ -11,3 +11,11 @@ This log tracks every task and update implemented from **2026-12-11 (19:38 BST)*
      - Added responsive safeguards (`min-width: 0; flex: 1;` on `.dch-calc-number-input`, `flex-wrap: wrap` on `.dch-calc-label-row`, and compact `1rem` card padding on `<= 480px` mobile) alongside clean stacking at `<= 1024px`.
      - Preserved all Day Mode (`[data-theme="light"]`) legibility/contrast improvements and Night Mode (`#000000`) styling without affecting any other sections.
    - **Files:** `frontend/app/dream-car-house.css`
+
+2. **Media & Gallery (Visual Chronicles) — 5-Card Equal Top Row (`6 + 6` Columns)**
+   - **What was done:**
+     - Kept all 5 cards in the homepage Media & Gallery (`Visual Chronicles`) grid (`2` top cards + `3` bottom cards).
+     - Updated the 12-column desktop grid so Card 1 and Card 2 are strictly equal width (`grid-column: span 6` + `grid-column: span 6`, same `520px` height) instead of `7 + 5`, with Cards 3, 4, and 5 below at `span 4` each (`4 + 4 + 4`).
+     - Updated Tablet (`640px`–`1023px`) 6-column grid to `span 3 + span 3` for Card 1 and Card 2 (`span 2` × 3 below) and kept single-column stacking on Mobile (`<= 639px`).
+   - **Files:** `frontend/app/dream-car-house.css`, `frontend/components/VisualChronicles.tsx`
+

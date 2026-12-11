@@ -5020,13 +5020,13 @@ button {
 
   .atelier-flip-card.tile-hero,
   .tile-hero {
-    grid-column: span 7;
+    grid-column: span 6;
     height: 520px;
   }
 
   .atelier-flip-card.tile-portrait,
   .tile-portrait {
-    grid-column: span 5;
+    grid-column: span 6;
     height: 520px;
   }
 
@@ -5045,13 +5045,13 @@ button {
 
   .atelier-flip-card.tile-hero,
   .tile-hero {
-    grid-column: span 6;
+    grid-column: span 3;
     height: 440px;
   }
 
   .atelier-flip-card.tile-portrait,
   .tile-portrait {
-    grid-column: span 6;
+    grid-column: span 3;
     height: 440px;
   }
 

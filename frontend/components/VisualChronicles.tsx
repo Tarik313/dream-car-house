@@ -167,7 +167,7 @@ export default function VisualChronicles({
 
         {/* Bespoke Architectural Atelier Grid (Interactive 3D Flip Cards) */}
         <div className="atelier-mosaic-grid">
-          {/* Tile 1: Widescreen Hero Showcase (Col 1-7) */}
+          {/* Tile 1: Equal Half Showcase (Col 1-6) */}
           <div
             className={`atelier-flip-card tile-hero group ${
               flippedCards[heroItem.id || 1] ? "is-flipped" : ""
@@ -228,7 +228,7 @@ export default function VisualChronicles({
             </div>
           </div>
 
-          {/* Tile 2: Vertical Stature Portrait (Col 8-12) */}
+          {/* Tile 2: Equal Half Showcase (Col 7-12) */}
           <div
             className={`atelier-flip-card tile-portrait group ${
               flippedCards[portraitItem.id || 2] ? "is-flipped" : ""
