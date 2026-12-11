@@ -2270,6 +2270,30 @@ button {
   color: #0a0f1d !important;
 }
 
+[data-theme="light"] .atelier-watch-divider {
+  background: rgba(15, 23, 42, 0.14) !important;
+}
+
+[data-theme="light"] .atelier-watch-label {
+  color: #64748b !important;
+}
+
+[data-theme="light"] .atelier-social-icon-btn {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #0f172a !important;
+}
+
+[data-theme="light"] .atelier-social-icon-btn.is-active:hover {
+  background: #0f172a !important;
+  border-color: #0f172a !important;
+  color: #ffffff !important;
+}
+
+[data-theme="light"] .atelier-social-icon-btn.is-disabled {
+  opacity: 0.35;
+}
+
 [data-theme="light"] .atelier-media-footer {
   background: #ffffff !important;
   border: 1px solid rgba(148, 163, 184, 0.35) !important;
@@ -5394,6 +5418,92 @@ button {
   color: #000;
   transform: translateY(-2px);
   box-shadow: 0 6px 20px rgba(255, 255, 255, 0.4);
+}
+
+/* Gallery Grid Card Sizing (Identical A-to-Z Flip Card on /gallery) */
+.atelier-flip-card.tile-gallery,
+.tile-gallery {
+  height: 360px;
+}
+
+/* Centered Clean Social Back Face */
+.atelier-flip-back-clean {
+  justify-content: center;
+  align-items: center;
+  padding: 1.75rem 1.5rem;
+}
+
+.atelier-back-social-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  text-align: center;
+  width: 100%;
+  gap: 0.9rem;
+}
+
+.atelier-back-title-centered {
+  margin: 0;
+  font-size: clamp(1.1rem, 1.5vw, 1.35rem);
+  font-weight: 700;
+  line-height: 1.3;
+  color: #ffffff;
+  max-width: 92%;
+}
+
+.atelier-watch-divider {
+  width: 44px;
+  height: 1px;
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.atelier-watch-label {
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #e5cf9b;
+}
+
+.atelier-social-links-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0.7rem;
+  margin-top: 0.25rem;
+}
+
+.atelier-social-icon-btn {
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: #ffffff;
+  text-decoration: none;
+  transition: transform 0.2s ease, background 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+  box-shadow: none !important;
+}
+
+.atelier-social-icon-btn.is-active {
+  cursor: pointer;
+}
+
+.atelier-social-icon-btn.is-active:hover {
+  transform: translateY(-3px) scale(1.06);
+  background: #e5cf9b;
+  border-color: #e5cf9b;
+  color: #050608;
+}
+
+.atelier-social-icon-btn.is-disabled {
+  opacity: 0.28;
+  cursor: default;
 }
 
 /* ================= Atelier Media Footer ================= */

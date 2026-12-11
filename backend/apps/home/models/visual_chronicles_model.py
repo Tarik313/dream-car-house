@@ -126,21 +126,25 @@ class VisualChroniclesItem(models.Model):
     front_alt = models.CharField(
         max_length=200,
         default="",
+        blank=True,
         verbose_name=_("Front Image Alt Text"),
     )
     front_badge = models.CharField(
         max_length=100,
-        default="SHOWROOM FLAGSHIP SPOTLIGHT",
+        default="",
+        blank=True,
         verbose_name=_("Front Floating Badge"),
     )
     back_pill = models.CharField(
         max_length=100,
-        default="FIRST-CLASS COMMISSION",
+        default="",
+        blank=True,
         verbose_name=_("Back Pill Badge"),
     )
     back_number = models.CharField(
         max_length=10,
-        default="01",
+        default="",
+        blank=True,
         verbose_name=_("Back Number (e.g. 01, 02)"),
     )
     title = models.CharField(
@@ -148,6 +152,8 @@ class VisualChroniclesItem(models.Model):
         verbose_name=_("Card Title"),
     )
     description = models.TextField(
+        default="",
+        blank=True,
         verbose_name=_("Card Back Description"),
     )
     specs = models.JSONField(
@@ -158,13 +164,50 @@ class VisualChroniclesItem(models.Model):
     )
     cta_label = models.CharField(
         max_length=100,
-        default="View Spotlight",
+        default="",
+        blank=True,
         verbose_name=_("Back CTA Button Label"),
     )
     cta_url = models.CharField(
         max_length=255,
-        default="/inventory",
+        default="/gallery",
+        blank=True,
         verbose_name=_("Back CTA URL"),
+    )
+    is_featured = models.BooleanField(
+        default=False,
+        verbose_name=_("Feature on Homepage"),
+        help_text=_("Mark up to 5 cards to feature on the homepage Media & Gallery section."),
+    )
+    facebook_url = models.CharField(
+        max_length=500,
+        default="",
+        blank=True,
+        verbose_name=_("Facebook URL"),
+    )
+    instagram_url = models.CharField(
+        max_length=500,
+        default="",
+        blank=True,
+        verbose_name=_("Instagram URL"),
+    )
+    youtube_url = models.CharField(
+        max_length=500,
+        default="",
+        blank=True,
+        verbose_name=_("YouTube URL"),
+    )
+    tiktok_url = models.CharField(
+        max_length=500,
+        default="",
+        blank=True,
+        verbose_name=_("TikTok URL"),
+    )
+    threads_url = models.CharField(
+        max_length=500,
+        default="",
+        blank=True,
+        verbose_name=_("Threads URL"),
     )
     is_active = models.BooleanField(
         default=True,

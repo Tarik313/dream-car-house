@@ -587,6 +587,7 @@ export type VisualChroniclesItemData = {
   order: number;
   front_image?: string | null;
   front_image_url?: string | null;
+  image_url?: string | null;
   front_alt?: string;
   front_badge: string;
   back_pill: string;
@@ -596,6 +597,12 @@ export type VisualChroniclesItemData = {
   specs: VisualChroniclesSpec[];
   cta_label: string;
   cta_url: string;
+  is_featured?: boolean;
+  facebook_url?: string;
+  instagram_url?: string;
+  youtube_url?: string;
+  tiktok_url?: string;
+  threads_url?: string;
   is_active: boolean;
 };
 

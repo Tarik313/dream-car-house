@@ -1805,9 +1805,48 @@ class VisualChroniclesItemManagementSerializer(serializers.ModelSerializer, Opti
             "specs",
             "cta_label",
             "cta_url",
+            "is_featured",
+            "facebook_url",
+            "instagram_url",
+            "youtube_url",
+            "tiktok_url",
+            "threads_url",
             "is_active",
         ]
         read_only_fields = ["id", "image_url"]
+        extra_kwargs = {
+            "front_alt": {"required": False, "allow_blank": True},
+            "front_badge": {"required": False, "allow_blank": True},
+            "back_pill": {"required": False, "allow_blank": True},
+            "back_number": {"required": False, "allow_blank": True},
+            "description": {"required": False, "allow_blank": True},
+            "cta_label": {"required": False, "allow_blank": True},
+            "cta_url": {"required": False, "allow_blank": True},
+            "facebook_url": {"required": False, "allow_blank": True},
+            "instagram_url": {"required": False, "allow_blank": True},
+            "youtube_url": {"required": False, "allow_blank": True},
+            "tiktok_url": {"required": False, "allow_blank": True},
+            "threads_url": {"required": False, "allow_blank": True},
+        }
+
+    def validate(self, attrs):
+        is_featured = attrs.get(
+            "is_featured",
+            self.instance.is_featured if self.instance else False,
+        )
+        is_active = attrs.get(
+            "is_active",
+            self.instance.is_active if self.instance else True,
+        )
+        if is_featured and is_active:
+            qs = VisualChroniclesItem.objects.filter(is_featured=True, is_active=True)
+            if self.instance:
+                qs = qs.exclude(pk=self.instance.pk)
+            if qs.count() >= 5:
+                raise serializers.ValidationError({
+                    "is_featured": "Maximum 5 cards can be featured on the Homepage. Please unfeature one existing card first."
+                })
+        return attrs
 
     def get_image_url(self, obj):
         if obj.front_image:

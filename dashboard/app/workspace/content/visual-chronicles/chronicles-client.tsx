@@ -1,50 +1,78 @@
 "use client";
 
 import React, { useState, useTransition } from "react";
-import Image from "next/image";
-import type { VisualChroniclesSectionItem, VisualChroniclesItemData, VisualChroniclesSpec } from "@/lib/types";
+import { useRouter } from "next/navigation";
+import { Button } from "@/components/ui/Button";
+import { FormField } from "@/components/ui/FormField";
+import { Input } from "@/components/ui/Input";
+import { Switch } from "@/components/ui/Switch";
+import { useToast } from "@/components/ui/Toast";
+import type {
+  VisualChroniclesSectionItem,
+  VisualChroniclesItemData,
+} from "@/lib/types";
 import {
   updateVisualChroniclesSectionAction,
   updateVisualChroniclesItemAction,
   createVisualChroniclesItemAction,
   deleteVisualChroniclesItemAction,
 } from "@/app/actions/chronicles_sanctuary";
+import {
+  Save,
+  Plus,
+  Edit3,
+  Trash2,
+  Star,
+  Upload,
+  Image as ImageIcon,
+  Layers,
+  X,
+  ArrowUp,
+  ArrowDown,
+  ExternalLink,
+} from "lucide-react";
 
-interface ChroniclesClientProps {
+export function ChroniclesClient({
+  initialData,
+  userPermissions,
+}: {
   initialData: VisualChroniclesSectionItem;
   userPermissions: string[];
-}
+}) {
+  const router = useRouter();
+  const { showToast } = useToast();
 
-export function ChroniclesClient({ initialData, userPermissions }: ChroniclesClientProps) {
   const canChange =
     userPermissions.includes("*") ||
     userPermissions.includes("home.change_visualchroniclessection") ||
-    userPermissions.includes("admin") ||
-    userPermissions.length === 0; // fallback if superuser
+    userPermissions.includes("home.change_visualchroniclesitem");
 
   const [section, setSection] = useState<VisualChroniclesSectionItem>(initialData);
   const [editingItem, setEditingItem] = useState<VisualChroniclesItemData | null>(null);
   const [isCreatingItem, setIsCreatingItem] = useState(false);
-  const [statusMsg, setStatusMsg] = useState<{ type: "success" | "error"; text: string } | null>(null);
   const [isPending, startTransition] = useTransition();
+  const [togglingId, setTogglingId] = useState<number | null>(null);
 
   // Section fields
-  const [heading, setHeading] = useState(section.heading || "");
+  const [heading, setHeading] = useState(section.heading || "Media & Gallery");
   const [subtitle, setSubtitle] = useState(section.subtitle || "");
   const [statsNumber] = useState(section.stats_number || "-");
   const [statsLabel] = useState(section.stats_label || "Showroom Gallery");
   const [archiveTag, setArchiveTag] = useState(section.archive_tag || "SHOWROOM ARCHIVE EDITIONS");
   const [archiveDesc, setArchiveDesc] = useState(section.archive_description || "");
-  const [archiveCtaLabel, setArchiveCtaLabel] = useState(section.archive_cta_label || "See All Gallery & Media");
+  const [archiveCtaLabel, setArchiveCtaLabel] = useState(
+    section.archive_cta_label || "See All Gallery & Media"
+  );
   const [archiveCtaUrl, setArchiveCtaUrl] = useState(section.archive_cta_url || "/gallery");
   const [isActive, setIsActive] = useState(section.is_active);
 
-  // Save section settings
+  const sortedItems = [...section.items].sort((a, b) => a.order - b.order || a.id - b.id);
+  const featuredCount = sortedItems.filter((i) => i.is_featured && i.is_active).length;
+
   const handleSaveSection = (e: React.FormEvent) => {
     e.preventDefault();
     if (!canChange) return;
 
-    setStatusMsg(null);
     startTransition(async () => {
       const formData = new FormData();
       formData.set("heading", heading);
@@ -60,356 +88,486 @@ export function ChroniclesClient({ initialData, userPermissions }: ChroniclesCli
       const res = await updateVisualChroniclesSectionAction(formData);
       if (res.ok) {
         setSection(res.data);
-        setStatusMsg({ type: "success", text: "Visual Chronicles section updated successfully!" });
+        showToast({
+          type: "success",
+          title: "Settings Saved",
+          message: "Media & Gallery section settings updated live.",
+        });
+        router.refresh();
       } else {
-        setStatusMsg({ type: "error", text: res.error.message || "Failed to update section." });
+        showToast({
+          type: "error",
+          title: "Save Failed",
+          message: res.error.message || "Could not update settings.",
+        });
       }
     });
   };
 
-  // Reorder items
-  const handleMoveOrder = (item: VisualChroniclesItemData, direction: "up" | "down") => {
+  const handleToggleFeatured = async (item: VisualChroniclesItemData, nextFeatured: boolean) => {
     if (!canChange) return;
-    const items = [...section.items].sort((a, b) => a.order - b.order);
-    const idx = items.findIndex((i) => i.id === item.id);
-    if (idx === -1) return;
-    const targetIdx = direction === "up" ? idx - 1 : idx + 1;
-    if (targetIdx < 0 || targetIdx >= items.length) return;
+    if (nextFeatured && featuredCount >= 5 && !item.is_featured) {
+      showToast({
+        type: "error",
+        title: "Limit Reached (Max 5)",
+        message: "Only 5 cards can be featured on the homepage. Unfeature one card first.",
+      });
+      return;
+    }
 
-    const currentItem = items[idx];
-    const targetItem = items[targetIdx];
-    if (!currentItem || !targetItem) return;
+    setTogglingId(item.id);
+    try {
+      const fd = new FormData();
+      fd.set("is_featured", nextFeatured ? "true" : "false");
+      const res = await updateVisualChroniclesItemAction(item.id, fd);
+      if (res.ok) {
+        setSection((prev) => ({
+          ...prev,
+          items: prev.items.map((x) => (x.id === item.id ? res.data : x)),
+        }));
+        showToast({
+          type: "success",
+          title: nextFeatured ? "Featured on Homepage" : "Moved to Archive Only",
+          message: nextFeatured
+            ? `"${item.title}" will show on the homepage Media & Gallery.`
+            : `"${item.title}" removed from homepage (still inside /gallery).`,
+        });
+        router.refresh();
+      } else {
+        showToast({
+          type: "error",
+          title: "Update Failed",
+          message: res.error.message || "Could not update featured status.",
+        });
+      }
+    } finally {
+      setTogglingId(null);
+    }
+  };
 
-    const currentOrder = currentItem.order;
-    const targetOrder = targetItem.order;
+  const handleMoveOrder = (item: VisualChroniclesItemData, direction: "up" | "down") => {
+    const idx = sortedItems.findIndex((i) => i.id === item.id);
+    const swapIdx = direction === "up" ? idx - 1 : idx + 1;
+    if (swapIdx < 0 || swapIdx >= sortedItems.length) return;
+    const swapItem = sortedItems[swapIdx];
+    if (!swapItem) return;
 
     startTransition(async () => {
-      const fdCurrent = new FormData();
-      fdCurrent.set("order", String(targetOrder));
-      const fdTarget = new FormData();
-      fdTarget.set("order", String(currentOrder));
+      const fd1 = new FormData();
+      fd1.set("order", String(swapItem.order));
+      const fd2 = new FormData();
+      fd2.set("order", String(item.order));
 
       await Promise.all([
-        updateVisualChroniclesItemAction(currentItem.id, fdCurrent),
-        updateVisualChroniclesItemAction(targetItem.id, fdTarget),
+        updateVisualChroniclesItemAction(item.id, fd1),
+        updateVisualChroniclesItemAction(swapItem.id, fd2),
       ]);
 
-      const updatedItems = items.map((i) => {
-        if (i.id === currentItem.id) return { ...i, order: targetOrder };
-        if (i.id === targetItem.id) return { ...i, order: currentOrder };
-        return i;
-      });
-      setSection({ ...section, items: updatedItems });
-      setStatusMsg({ type: "success", text: "Item order updated." });
+      setSection((prev) => ({
+        ...prev,
+        items: prev.items.map((i) => {
+          if (i.id === item.id) return { ...i, order: swapItem.order };
+          if (i.id === swapItem.id) return { ...i, order: item.order };
+          return i;
+        }),
+      }));
+      router.refresh();
     });
   };
 
-  // Delete item
-  const handleDeleteItem = (id: number) => {
-    if (!canChange || !confirm("Are you sure you want to remove this mosaic tile?")) return;
+  const handleDeleteItem = (item: VisualChroniclesItemData) => {
+    if (!canChange) return;
+    if (!confirm(`Delete "${item.title}" from Media & Gallery?`)) return;
 
     startTransition(async () => {
-      const res = await deleteVisualChroniclesItemAction(id);
+      const res = await deleteVisualChroniclesItemAction(item.id);
       if (res.ok) {
-        setSection({
-          ...section,
-          items: section.items.filter((i) => i.id !== id),
+        setSection((prev) => ({
+          ...prev,
+          items: prev.items.filter((i) => i.id !== item.id),
+        }));
+        showToast({
+          type: "success",
+          title: "Card Deleted",
+          message: `"${item.title}" has been removed.`,
         });
-        setStatusMsg({ type: "success", text: "Mosaic tile deleted." });
+        router.refresh();
       } else {
-        setStatusMsg({ type: "error", text: "Failed to delete tile." });
+        showToast({
+          type: "error",
+          title: "Delete Failed",
+          message: res.error.message || "Could not delete card.",
+        });
       }
     });
   };
 
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: "2rem", maxWidth: "1200px" }}>
-      {statusMsg && (
+    <div style={{ display: "flex", flexDirection: "column", gap: "20px", paddingBottom: "48px" }}>
+      {/* 1. Section Header & Footer Settings */}
+      <form
+        onSubmit={handleSaveSection}
+        className="card"
+        style={{ padding: "20px", display: "flex", flexDirection: "column", gap: "16px" }}
+      >
         <div
           style={{
-            padding: "0.75rem 1rem",
-            borderRadius: "6px",
-            backgroundColor: statusMsg.type === "success" ? "#14532d" : "#7f1d1d",
-            color: statusMsg.type === "success" ? "#86efac" : "#fca5a5",
-            fontSize: "0.9rem",
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "12px",
+            borderBottom: "1px solid var(--divider)",
+            paddingBottom: "12px",
           }}
         >
-          {statusMsg.text}
+          <div>
+            <h2
+              style={{
+                margin: 0,
+                fontSize: "16px",
+                fontWeight: 600,
+                display: "flex",
+                alignItems: "center",
+                gap: "8px",
+                color: "var(--text-primary)",
+              }}
+            >
+              <Layers size={18} style={{ color: "var(--action-primary)" }} />
+              Section Settings
+            </h2>
+            <p style={{ margin: "4px 0 0", fontSize: "12px", color: "var(--text-secondary)" }}>
+              Heading and footer settings for the homepage Media &amp; Gallery section.
+            </p>
+          </div>
+          <Switch
+            id="media-gallery-active"
+            checked={isActive}
+            onChange={(e) => setIsActive(e.target.checked)}
+            disabled={!canChange}
+            label="Visible on Homepage"
+          />
         </div>
-      )}
 
-      {/* Section Header & Global Archive Form */}
-      <div style={{ background: "#18181b", padding: "1.5rem", borderRadius: "8px", border: "1px solid #27272a" }}>
-        <h3 style={{ fontSize: "1.15rem", fontWeight: 600, color: "#f4f4f5", marginBottom: "1.25rem" }}>
-          Section Header & Archive Configuration
-        </h3>
-
-        <form onSubmit={handleSaveSection} style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
-          <div style={{ gridColumn: "span 2", display: "flex", flexDirection: "column", gap: "0.35rem" }}>
-            <label style={{ fontSize: "0.85rem", color: "#a1a1aa" }}>Section Title / Heading</label>
-            <input
-              type="text"
+        <div
+          style={{
+            display: "grid",
+            gridTemplateColumns: "repeat(auto-fit, minmax(260px, 1fr))",
+            gap: "12px",
+          }}
+        >
+          <FormField label="Section Title" id="mg-heading">
+            <Input
+              id="mg-heading"
               value={heading}
               onChange={(e) => setHeading(e.target.value)}
-              className="appt-input"
-              style={{ background: "#09090b", border: "1px solid #3f3f46", color: "#f4f4f5", padding: "0.5rem" }}
+              placeholder="Media & Gallery"
               required
+              disabled={!canChange}
             />
-          </div>
+          </FormField>
 
-          <div style={{ gridColumn: "span 2", display: "flex", flexDirection: "column", gap: "0.35rem" }}>
-            <label style={{ fontSize: "0.85rem", color: "#a1a1aa" }}>Subtitle / Editorial Introduction</label>
-            <textarea
-              rows={2}
-              value={subtitle}
-              onChange={(e) => setSubtitle(e.target.value)}
-              style={{ background: "#09090b", border: "1px solid #3f3f46", color: "#f4f4f5", padding: "0.5rem", borderRadius: "4px" }}
-            />
-          </div>
-
-          <div style={{ display: "flex", flexDirection: "column", gap: "0.35rem" }}>
-            <label style={{ fontSize: "0.85rem", color: "#a1a1aa" }}>
-              Footer Live Tag <span style={{ color: "#71717a" }}>(Live photo count prepended automatically)</span>
-            </label>
-            <input
-              type="text"
+          <FormField
+            label="Footer Live Tag"
+            id="mg-archive-tag"
+            description="Total count is prepended automatically"
+          >
+            <Input
+              id="mg-archive-tag"
               value={archiveTag}
               onChange={(e) => setArchiveTag(e.target.value)}
               placeholder="SHOWROOM ARCHIVE EDITIONS"
-              style={{ background: "#09090b", border: "1px solid #3f3f46", color: "#f4f4f5", padding: "0.5rem" }}
+              disabled={!canChange}
             />
-          </div>
+          </FormField>
 
-          <div style={{ display: "flex", flexDirection: "column", gap: "0.35rem" }}>
-            <label style={{ fontSize: "0.85rem", color: "#a1a1aa" }}>
-              Footer CTA Label & URL <span style={{ color: "#71717a" }}>(Live photo count appended automatically)</span>
-            </label>
-            <div style={{ display: "flex", gap: "0.5rem" }}>
-              <input
-                type="text"
-                value={archiveCtaLabel}
-                onChange={(e) => setArchiveCtaLabel(e.target.value)}
-                placeholder="See All Gallery & Media"
-                style={{ width: "60%", background: "#09090b", border: "1px solid #3f3f46", color: "#f4f4f5", padding: "0.5rem" }}
-              />
-              <input
-                type="text"
-                value={archiveCtaUrl}
-                onChange={(e) => setArchiveCtaUrl(e.target.value)}
-                placeholder="/gallery"
-                style={{ width: "40%", background: "#09090b", border: "1px solid #3f3f46", color: "#f4f4f5", padding: "0.5rem" }}
-              />
-            </div>
-          </div>
-
-          <div style={{ gridColumn: "span 2", display: "flex", flexDirection: "column", gap: "0.35rem" }}>
-            <label style={{ fontSize: "0.85rem", color: "#a1a1aa" }}>Footer Description</label>
-            <input
-              type="text"
-              value={archiveDesc}
-              onChange={(e) => setArchiveDesc(e.target.value)}
-              placeholder="Explore high-definition exterior profiles, handcrafted cockpits..."
-              style={{ background: "#09090b", border: "1px solid #3f3f46", color: "#f4f4f5", padding: "0.5rem" }}
-            />
-          </div>
-
-          <div style={{ gridColumn: "span 2", display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "0.5rem" }}>
-            <label style={{ display: "flex", alignItems: "center", gap: "0.5rem", color: "#f4f4f5", fontSize: "0.9rem" }}>
-              <input
-                type="checkbox"
-                checked={isActive}
-                onChange={(e) => setIsActive(e.target.checked)}
-              />
-              Section Published & Active
-            </label>
-
-            <button
-              type="submit"
-              disabled={isPending || !canChange}
-              style={{
-                backgroundColor: "#2563eb",
-                color: "#ffffff",
-                padding: "0.5rem 1.25rem",
-                borderRadius: "6px",
-                border: "none",
-                fontWeight: 600,
-                cursor: "pointer",
-                opacity: isPending ? 0.6 : 1,
-              }}
-            >
-              {isPending ? "Saving..." : "Save Section Settings"}
-            </button>
-          </div>
-        </form>
-      </div>
-
-      {/* Mosaic Tiles List & Reordering */}
-      <div style={{ background: "#18181b", padding: "1.5rem", borderRadius: "8px", border: "1px solid #27272a" }}>
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
-          <div>
-            <h3 style={{ fontSize: "1.15rem", fontWeight: 600, color: "#f4f4f5", margin: 0 }}>
-              Mosaic Atelier Flip Tiles ({section.items.length})
-            </h3>
-            <p style={{ fontSize: "0.85rem", color: "#a1a1aa", margin: "0.25rem 0 0 0" }}>
-              Manage front image, badge, 3D flip card description, specs grid, and CTA destinations.
-            </p>
-          </div>
-          <button
-            onClick={() => {
-              setIsCreatingItem(true);
-              setEditingItem(null);
-            }}
-            style={{
-              backgroundColor: "#16a34a",
-              color: "#ffffff",
-              padding: "0.5rem 1rem",
-              borderRadius: "6px",
-              border: "none",
-              fontWeight: 600,
-              cursor: "pointer",
-            }}
+          <FormField
+            label="See All Button Label"
+            id="mg-cta-label"
+            description="Total count is appended automatically"
           >
-            + Add New Tile
-          </button>
+            <Input
+              id="mg-cta-label"
+              value={archiveCtaLabel}
+              onChange={(e) => setArchiveCtaLabel(e.target.value)}
+              placeholder="See All Gallery & Media"
+              disabled={!canChange}
+            />
+          </FormField>
+
+          <FormField label="See All Destination URL" id="mg-cta-url">
+            <Input
+              id="mg-cta-url"
+              value={archiveCtaUrl}
+              onChange={(e) => setArchiveCtaUrl(e.target.value)}
+              placeholder="/gallery"
+              disabled={!canChange}
+            />
+          </FormField>
         </div>
 
-        <div style={{ display: "flex", flexDirection: "column", gap: "1rem" }}>
-          {[...section.items]
-            .sort((a, b) => a.order - b.order)
-            .map((item, idx) => {
-              const imgSrc = item.front_image_url || item.front_image;
+        <FormField label="Footer Description" id="mg-archive-desc">
+          <Input
+            id="mg-archive-desc"
+            value={archiveDesc}
+            onChange={(e) => setArchiveDesc(e.target.value)}
+            placeholder="Explore high-definition exterior profiles, handcrafted cockpits, and delivery chronicles."
+            disabled={!canChange}
+          />
+        </FormField>
+
+        <div style={{ display: "flex", justifyContent: "flex-end" }}>
+          <Button
+            type="submit"
+            variant="secondary"
+            disabled={!canChange || isPending}
+            isLoading={isPending}
+            leftIcon={<Save size={14} />}
+          >
+            Save Section Settings
+          </Button>
+        </div>
+      </form>
+
+      {/* 2. Media & Gallery Cards Manager */}
+      <div className="card" style={{ padding: "20px", display: "flex", flexDirection: "column", gap: "16px" }}>
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "12px",
+            borderBottom: "1px solid var(--divider)",
+            paddingBottom: "12px",
+          }}
+        >
+          <div>
+            <h2 style={{ margin: 0, fontSize: "16px", fontWeight: 600, color: "var(--text-primary)" }}>
+              Media &amp; Gallery Cards ({sortedItems.length})
+            </h2>
+            <p style={{ margin: "4px 0 0", fontSize: "12px", color: "var(--text-secondary)" }}>
+              Pick up to <strong>5 Featured</strong> cards to show on the Homepage. All cards appear inside <code>/gallery</code> with identical design (Photo + Title + Watch More + 5 platform icons).
+            </p>
+          </div>
+
+          <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
+            <span className={`ui-badge ${featuredCount === 5 ? "ui-badge--success" : "ui-badge--accent"}`}>
+              Featured on Homepage: {featuredCount} / 5
+            </span>
+            <Button
+              type="button"
+              variant="primary"
+              size="md"
+              disabled={!canChange}
+              onClick={() => {
+                setIsCreatingItem(true);
+                setEditingItem(null);
+              }}
+              leftIcon={<Plus size={14} />}
+            >
+              Add New Media Card
+            </Button>
+          </div>
+        </div>
+
+        {/* Cards List */}
+        <div style={{ display: "flex", flexDirection: "column", gap: "12px" }}>
+          {sortedItems.length === 0 ? (
+            <div style={{ padding: "32px", textAlign: "center", color: "var(--text-muted)" }}>
+              No media cards uploaded yet. Click &ldquo;Add New Media Card&rdquo; to create your first one.
+            </div>
+          ) : (
+            sortedItems.map((item, idx) => {
+              const imgSrc = item.image_url || item.front_image_url || item.front_image || "";
+              const socialStatuses = [
+                { key: "FB", url: item.facebook_url },
+                { key: "IG", url: item.instagram_url },
+                { key: "YT", url: item.youtube_url },
+                { key: "TT", url: item.tiktok_url },
+                { key: "TH", url: item.threads_url },
+              ];
+
               return (
                 <div
                   key={item.id}
                   style={{
                     display: "flex",
+                    flexWrap: "wrap",
                     alignItems: "center",
-                    gap: "1.25rem",
-                    padding: "1rem",
-                    backgroundColor: "#09090b",
-                    border: "1px solid #27272a",
+                    gap: "14px",
+                    padding: "12px",
                     borderRadius: "6px",
+                    border: item.is_featured
+                      ? "1px solid var(--action-primary)"
+                      : "1px solid var(--border-default)",
+                    background: item.is_featured ? "var(--tab-active-bg)" : "var(--surface-primary)",
                   }}
                 >
-                  {/* Order column */}
-                  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.25rem" }}>
+                  {/* Reorder */}
+                  <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "2px" }}>
                     <button
+                      type="button"
+                      className="icon-button"
+                      style={{ width: "24px", height: "22px" }}
                       onClick={() => handleMoveOrder(item, "up")}
                       disabled={idx === 0 || isPending}
-                      style={{ background: "transparent", border: "1px solid #3f3f46", color: "#a1a1aa", borderRadius: "3px", cursor: "pointer", padding: "2px 6px" }}
                       title="Move Up"
                     >
-                      ▲
+                      <ArrowUp size={13} />
                     </button>
-                    <span style={{ fontSize: "0.85rem", fontWeight: 700, color: "#f4f4f5" }}>#{item.order}</span>
+                    <span style={{ fontSize: "11px", fontWeight: 700, color: "var(--text-secondary)" }}>
+                      #{idx + 1}
+                    </span>
                     <button
+                      type="button"
+                      className="icon-button"
+                      style={{ width: "24px", height: "22px" }}
                       onClick={() => handleMoveOrder(item, "down")}
-                      disabled={idx === section.items.length - 1 || isPending}
-                      style={{ background: "transparent", border: "1px solid #3f3f46", color: "#a1a1aa", borderRadius: "3px", cursor: "pointer", padding: "2px 6px" }}
+                      disabled={idx === sortedItems.length - 1 || isPending}
                       title="Move Down"
                     >
-                      ▼
+                      <ArrowDown size={13} />
                     </button>
                   </div>
 
-                  {/* Image Thumbnail */}
-                  <div style={{ width: "90px", height: "65px", position: "relative", backgroundColor: "#27272a", borderRadius: "4px", overflow: "hidden", flexShrink: 0 }}>
+                  {/* Thumbnail */}
+                  <div
+                    style={{
+                      width: "120px",
+                      height: "75px",
+                      borderRadius: "4px",
+                      overflow: "hidden",
+                      border: "1px solid var(--border-default)",
+                      background: "#0f172a",
+                      flexShrink: 0,
+                    }}
+                  >
                     {imgSrc ? (
-                      <Image src={imgSrc} alt={item.front_alt || item.title} fill style={{ objectFit: "cover" }} />
+                      <img
+                        src={imgSrc}
+                        alt={item.title}
+                        style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+                      />
                     ) : (
-                      <div style={{ display: "flex", alignItems: "center", justifyContent: "center", height: "100%", color: "#71717a", fontSize: "0.75rem" }}>
-                        No Image
+                      <div
+                        style={{
+                          width: "100%",
+                          height: "100%",
+                          display: "flex",
+                          alignItems: "center",
+                          justifyContent: "center",
+                          color: "#94a3b8",
+                        }}
+                      >
+                        <ImageIcon size={20} />
                       </div>
                     )}
                   </div>
 
-                  {/* Tile Summary */}
-                  <div style={{ flex: 1 }}>
-                    <div style={{ display: "flex", alignItems: "center", gap: "0.5rem", marginBottom: "0.25rem" }}>
-                      <span
-                        style={{
-                          fontSize: "0.7rem",
-                          fontWeight: 700,
-                          padding: "2px 6px",
-                          borderRadius: "4px",
-                          backgroundColor:
-                            item.card_type === "hero" ? "#3b82f6" : item.card_type === "portrait" ? "#a855f7" : "#06b6d4",
-                          color: "#ffffff",
-                          textTransform: "uppercase",
-                        }}
-                      >
-                        {item.card_type}
-                      </span>
-                      <span style={{ fontSize: "0.75rem", color: "#a1a1aa" }}>Index: {item.back_number}</span>
-                      <span style={{ fontSize: "0.75rem", color: "#d97706" }}>• {item.front_badge}</span>
+                  {/* Title & Social Link Status Pills */}
+                  <div style={{ flex: "1 1 220px", minWidth: 0 }}>
+                    <div style={{ display: "flex", alignItems: "center", gap: "8px", flexWrap: "wrap" }}>
+                      <strong style={{ fontSize: "14px", color: "var(--text-primary)" }}>
+                        {item.title}
+                      </strong>
+                      {item.is_featured ? (
+                        <span className="ui-badge ui-badge--accent">
+                          <Star size={11} fill="currentColor" /> Featured (Homepage)
+                        </span>
+                      ) : (
+                        <span className="ui-badge ui-badge--neutral">Gallery Page Only</span>
+                      )}
+                      {!item.is_active ? (
+                        <span className="ui-badge ui-badge--warning">Hidden</span>
+                      ) : null}
                     </div>
-                    <h4 style={{ fontSize: "1rem", fontWeight: 600, color: "#ffffff", margin: 0 }}>{item.title}</h4>
-                    <p style={{ fontSize: "0.82rem", color: "#a1a1aa", margin: "0.2rem 0 0 0", maxWidth: "600px", overflow: "hidden", textOverflow: "ellipsis", whiteSpace: "nowrap" }}>
-                      {item.description}
-                    </p>
+
+                    <div style={{ display: "flex", alignItems: "center", gap: "6px", marginTop: "8px", flexWrap: "wrap" }}>
+                      {socialStatuses.map((s) => (
+                        <span
+                          key={s.key}
+                          className={`ui-badge ${s.url ? "ui-badge--success" : "ui-badge--neutral"}`}
+                          style={{ opacity: s.url ? 1 : 0.45 }}
+                          title={s.url ? `${s.key}: ${s.url}` : `${s.key}: Not linked`}
+                        >
+                          {s.key} {s.url ? "✓" : ""}
+                        </span>
+                      ))}
+                    </div>
                   </div>
 
-                  {/* Action buttons */}
-                  <div style={{ display: "flex", gap: "0.5rem" }}>
-                    <button
-                      onClick={() => {
-                        setEditingItem(item);
-                        setIsCreatingItem(false);
-                      }}
-                      style={{
-                        backgroundColor: "#3f3f46",
-                        color: "#f4f4f5",
-                        border: "none",
-                        borderRadius: "4px",
-                        padding: "0.4rem 0.8rem",
-                        fontSize: "0.85rem",
-                        cursor: "pointer",
-                      }}
-                    >
-                      Edit Tile
-                    </button>
-                    <button
-                      onClick={() => handleDeleteItem(item.id)}
-                      style={{
-                        backgroundColor: "#7f1d1d",
-                        color: "#fca5a5",
-                        border: "none",
-                        borderRadius: "4px",
-                        padding: "0.4rem 0.8rem",
-                        fontSize: "0.85rem",
-                        cursor: "pointer",
-                      }}
-                    >
-                      Delete
-                    </button>
+                  {/* Featured Toggle + Actions */}
+                  <div style={{ display: "flex", alignItems: "center", gap: "12px", flexWrap: "wrap" }}>
+                    <Switch
+                      id={`feat-${item.id}`}
+                      checked={Boolean(item.is_featured)}
+                      onChange={(e) => handleToggleFeatured(item, e.target.checked)}
+                      disabled={!canChange || togglingId === item.id}
+                      label="Feature on Homepage"
+                    />
+
+                    <div style={{ display: "flex", alignItems: "center", gap: "6px" }}>
+                      <Button
+                        type="button"
+                        variant="secondary"
+                        size="sm"
+                        onClick={() => {
+                          setEditingItem(item);
+                          setIsCreatingItem(false);
+                        }}
+                        leftIcon={<Edit3 size={13} />}
+                      >
+                        Edit
+                      </Button>
+                      <Button
+                        type="button"
+                        variant="danger"
+                        size="sm"
+                        onClick={() => handleDeleteItem(item)}
+                        disabled={!canChange || isPending}
+                        leftIcon={<Trash2 size={13} />}
+                      >
+                        Delete
+                      </Button>
+                    </div>
                   </div>
                 </div>
               );
-            })}
+            })
+          )}
         </div>
       </div>
 
-      {/* Edit / Create Tile Modal Form */}
+      {/* 3. Add / Edit Modal */}
       {(editingItem || isCreatingItem) && (
-        <TileFormModal
+        <MediaCardModal
+          sectionId={section.id || 1}
           item={editingItem}
           isCreating={isCreatingItem}
+          featuredCount={featuredCount}
+          nextOrder={sortedItems.length + 1}
           onClose={() => {
             setEditingItem(null);
             setIsCreatingItem(false);
           }}
           onSaved={(savedItem) => {
             if (isCreatingItem) {
-              setSection({ ...section, items: [...section.items, savedItem] });
+              setSection((prev) => ({ ...prev, items: [...prev.items, savedItem] }));
             } else {
-              setSection({
-                ...section,
-                items: section.items.map((i) => (i.id === savedItem.id ? savedItem : i)),
-              });
+              setSection((prev) => ({
+                ...prev,
+                items: prev.items.map((i) => (i.id === savedItem.id ? savedItem : i)),
+              }));
             }
             setEditingItem(null);
             setIsCreatingItem(false);
-            setStatusMsg({ type: "success", text: "Mosaic tile saved successfully!" });
+            showToast({
+              type: "success",
+              title: isCreatingItem ? "Card Added" : "Card Updated",
+              message: `"${savedItem.title}" saved and published.`,
+            });
+            router.refresh();
           }}
         />
       )}
@@ -417,104 +575,110 @@ export function ChroniclesClient({ initialData, userPermissions }: ChroniclesCli
   );
 }
 
-// ----------------- Tile Form Modal -----------------
-function TileFormModal({
+function MediaCardModal({
+  sectionId,
   item,
   isCreating,
+  featuredCount,
+  nextOrder,
   onClose,
   onSaved,
 }: {
+  sectionId: number;
   item: VisualChroniclesItemData | null;
   isCreating: boolean;
+  featuredCount: number;
+  nextOrder: number;
   onClose: () => void;
   onSaved: (item: VisualChroniclesItemData) => void;
 }) {
-  const [cardType, setCardType] = useState<string>(item?.card_type || "tri");
-  const [order, setOrder] = useState<number>(item?.order || 1);
-  const [frontBadge, setFrontBadge] = useState<string>(item?.front_badge || "SHOWROOM SPOTLIGHT");
-  const [frontAlt, setFrontAlt] = useState<string>(item?.front_alt || "");
-  const [frontImageUrl, setFrontImageUrl] = useState<string>(item?.front_image_url || "");
-  const [backPill, setBackPill] = useState<string>(item?.back_pill || "EXCLUSIVE COMMISSION");
-  const [backNumber, setBackNumber] = useState<string>(item?.back_number || "01");
-  const [title, setTitle] = useState<string>(item?.title || "");
-  const [description, setDescription] = useState<string>(item?.description || "");
-  const [ctaLabel, setCtaLabel] = useState<string>(item?.cta_label || "View Spotlight");
-  const [ctaUrl, setCtaUrl] = useState<string>(item?.cta_url || "/inventory");
+  const [title, setTitle] = useState(item?.title || "");
+  const [order, setOrder] = useState<number>(item?.order || nextOrder);
+  const [isFeatured, setIsFeatured] = useState<boolean>(Boolean(item?.is_featured));
   const [isActive, setIsActive] = useState<boolean>(item?.is_active ?? true);
-  const [file, setFile] = useState<File | null>(null);
 
-  // Specs editing: array of { label, value }
-  const [specs, setSpecs] = useState<VisualChroniclesSpec[]>(
-    item?.specs && item.specs.length > 0
-      ? item.specs
-      : [
-          { label: "Engine", value: "" },
-          { label: "Drivetrain", value: "" },
-        ]
-  );
+  const [facebookUrl, setFacebookUrl] = useState(item?.facebook_url || "");
+  const [instagramUrl, setInstagramUrl] = useState(item?.instagram_url || "");
+  const [youtubeUrl, setYoutubeUrl] = useState(item?.youtube_url || "");
+  const [tiktokUrl, setTiktokUrl] = useState(item?.tiktok_url || "");
+  const [threadsUrl, setThreadsUrl] = useState(item?.threads_url || "");
+
+  const [frontImageUrl, setFrontImageUrl] = useState(item?.front_image_url || "");
+  const [file, setFile] = useState<File | null>(null);
+  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [dragOver, setDragOver] = useState(false);
 
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const handleSpecChange = (idx: number, field: "label" | "value", val: string) => {
-    const updated = [...specs];
-    const target = updated[idx];
-    if (target) {
-      target[field] = val;
-      setSpecs(updated);
-    }
-  };
+  const existingPreview = item?.image_url || item?.front_image_url || item?.front_image || "";
+  const activePreview = previewUrl || frontImageUrl || existingPreview;
+  const cannotFeatureMore = !item?.is_featured && featuredCount >= 5;
 
-  const handleAddSpec = () => {
-    setSpecs([...specs, { label: "", value: "" }]);
-  };
-
-  const handleRemoveSpec = (idx: number) => {
-    setSpecs(specs.filter((_, i) => i !== idx));
+  const handleFilePick = (picked: File | null) => {
+    if (!picked) return;
+    setFile(picked);
+    setPreviewUrl(URL.createObjectURL(picked));
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!title.trim()) {
+      setError("Card Name / Title is required.");
+      return;
+    }
+    if (!file && !frontImageUrl.trim() && !existingPreview) {
+      setError("Please upload a photo or paste an image URL.");
+      return;
+    }
+    if (isFeatured && cannotFeatureMore) {
+      setError("Maximum 5 cards can be featured on the Homepage. Unfeature one card first.");
+      return;
+    }
+
     setIsSubmitting(true);
     setError(null);
 
-    const formData = new FormData();
-    formData.set("card_type", cardType);
-    formData.set("order", String(order));
-    formData.set("front_badge", frontBadge);
-    formData.set("front_alt", frontAlt);
-    formData.set("front_image_url", frontImageUrl);
-    formData.set("back_pill", backPill);
-    formData.set("back_number", backNumber);
-    formData.set("title", title);
-    formData.set("description", description);
-    formData.set("cta_label", ctaLabel);
-    formData.set("cta_url", ctaUrl);
-    formData.set("is_active", isActive ? "true" : "false");
-    formData.set("specs", JSON.stringify(specs.filter((s) => s.label.trim() || s.value.trim())));
+    const fd = new FormData();
+    fd.set("section", String(sectionId));
+    fd.set("card_type", item?.card_type || "tri");
+    fd.set("order", String(order));
+    fd.set("title", title.trim());
+    fd.set("front_alt", title.trim());
+    fd.set("front_image_url", frontImageUrl.trim());
+    fd.set("is_featured", isFeatured ? "true" : "false");
+    fd.set("is_active", isActive ? "true" : "false");
+    fd.set("facebook_url", facebookUrl.trim());
+    fd.set("instagram_url", instagramUrl.trim());
+    fd.set("youtube_url", youtubeUrl.trim());
+    fd.set("tiktok_url", tiktokUrl.trim());
+    fd.set("threads_url", threadsUrl.trim());
+    fd.set("front_badge", "");
+    fd.set("back_pill", "");
+    fd.set("back_number", "");
+    fd.set("description", "");
+    fd.set("specs", "[]");
+    fd.set("cta_label", "");
+    fd.set("cta_url", "/gallery");
 
     if (file) {
-      formData.set("front_image", file);
+      fd.set("front_image", file);
     }
 
     try {
-      if (isCreating) {
-        const res = await createVisualChroniclesItemAction(formData);
-        if (res.ok) {
-          onSaved(res.data);
-        } else {
-          setError(res.error.message || "Failed to create tile.");
-        }
-      } else if (item) {
-        const res = await updateVisualChroniclesItemAction(item.id, formData);
-        if (res.ok) {
-          onSaved(res.data);
-        } else {
-          setError(res.error.message || "Failed to update tile.");
-        }
+      const res = isCreating
+        ? await createVisualChroniclesItemAction(fd)
+        : item
+        ? await updateVisualChroniclesItemAction(item.id, fd)
+        : null;
+
+      if (res?.ok) {
+        onSaved(res.data);
+      } else {
+        setError(res?.error?.message || "Failed to save media card.");
       }
     } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : "Error saving tile.");
+      setError(err instanceof Error ? err.message : "Error saving media card.");
     } finally {
       setIsSubmitting(false);
     }
@@ -525,234 +689,310 @@ function TileFormModal({
       style={{
         position: "fixed",
         inset: 0,
-        backgroundColor: "rgba(0,0,0,0.75)",
+        backgroundColor: "rgba(15, 23, 42, 0.55)",
         display: "flex",
         alignItems: "center",
         justifyContent: "center",
         zIndex: 9999,
-        padding: "1rem",
+        padding: "16px",
       }}
+      onClick={onClose}
     >
       <div
+        className="card"
+        onClick={(e) => e.stopPropagation()}
         style={{
-          backgroundColor: "#18181b",
-          border: "1px solid #3f3f46",
-          borderRadius: "8px",
           width: "100%",
-          maxWidth: "700px",
+          maxWidth: "680px",
           maxHeight: "90vh",
           overflowY: "auto",
-          padding: "1.5rem",
-          color: "#f4f4f5",
+          padding: "24px",
+          background: "var(--surface-primary)",
+          borderRadius: "8px",
         }}
       >
-        <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "1rem" }}>
-          <h3 style={{ fontSize: "1.2rem", fontWeight: 700, margin: 0 }}>
-            {isCreating ? "Add Mosaic Atelier Tile" : `Edit Tile #${order}: ${title}`}
+        <div
+          style={{
+            display: "flex",
+            justifyContent: "space-between",
+            alignItems: "center",
+            paddingBottom: "12px",
+            marginBottom: "16px",
+            borderBottom: "1px solid var(--divider)",
+          }}
+        >
+          <h3 style={{ margin: 0, fontSize: "16px", fontWeight: 700, color: "var(--text-primary)" }}>
+            {isCreating ? "Add New Media & Gallery Card" : `Edit: ${item?.title}`}
           </h3>
           <button
+            type="button"
+            className="icon-button"
             onClick={onClose}
-            style={{ background: "transparent", border: "none", color: "#a1a1aa", fontSize: "1.5rem", cursor: "pointer" }}
+            aria-label="Close"
           >
-            &times;
+            <X size={18} />
           </button>
         </div>
 
-        {error && (
-          <div style={{ padding: "0.5rem 1rem", backgroundColor: "#7f1d1d", color: "#fca5a5", borderRadius: "4px", marginBottom: "1rem", fontSize: "0.85rem" }}>
+        {error ? (
+          <div
+            style={{
+              padding: "10px 12px",
+              borderRadius: "4px",
+              background: "#fdf2f2",
+              border: "1px solid #fecaca",
+              color: "var(--danger)",
+              fontSize: "12px",
+              marginBottom: "16px",
+            }}
+          >
             {error}
           </div>
-        )}
+        ) : null}
 
-        <form onSubmit={handleSubmit} style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+        <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "16px" }}>
+          {/* Photo Dropzone */}
           <div>
-            <label style={{ fontSize: "0.85rem", color: "#a1a1aa" }}>Card Grid Variant</label>
-            <select
-              value={cardType}
-              onChange={(e) => setCardType(e.target.value)}
-              style={{ width: "100%", background: "#09090b", border: "1px solid #3f3f46", color: "#f4f4f5", padding: "0.5rem", borderRadius: "4px" }}
-            >
-              <option value="hero">Hero (Col 1-7 Widescreen)</option>
-              <option value="portrait">Portrait (Col 8-12 Vertical GT)</option>
-              <option value="tri">Tri Card (1/3 Bottom Row)</option>
-            </select>
-          </div>
-
-          <div>
-            <label style={{ fontSize: "0.85rem", color: "#a1a1aa" }}>Display Order</label>
-            <input
-              type="number"
-              value={order}
-              onChange={(e) => setOrder(Number(e.target.value))}
-              style={{ width: "100%", background: "#09090b", border: "1px solid #3f3f46", color: "#f4f4f5", padding: "0.5rem", borderRadius: "4px" }}
-              required
-            />
-          </div>
-
-          <div>
-            <label style={{ fontSize: "0.85rem", color: "#a1a1aa" }}>Front Floating Badge</label>
-            <input
-              type="text"
-              value={frontBadge}
-              onChange={(e) => setFrontBadge(e.target.value)}
-              placeholder="e.g. SHOWROOM FLAGSHIP SPOTLIGHT"
-              style={{ width: "100%", background: "#09090b", border: "1px solid #3f3f46", color: "#f4f4f5", padding: "0.5rem", borderRadius: "4px" }}
-            />
-          </div>
-
-          <div>
-            <label style={{ fontSize: "0.85rem", color: "#a1a1aa" }}>Back Header Pill & Number</label>
-            <div style={{ display: "flex", gap: "0.5rem" }}>
-              <input
-                type="text"
-                value={backPill}
-                onChange={(e) => setBackPill(e.target.value)}
-                placeholder="FIRST-CLASS COMMISSION"
-                style={{ width: "70%", background: "#09090b", border: "1px solid #3f3f46", color: "#f4f4f5", padding: "0.5rem", borderRadius: "4px" }}
-              />
-              <input
-                type="text"
-                value={backNumber}
-                onChange={(e) => setBackNumber(e.target.value)}
-                placeholder="01"
-                style={{ width: "30%", background: "#09090b", border: "1px solid #3f3f46", color: "#f4f4f5", padding: "0.5rem", borderRadius: "4px" }}
-              />
-            </div>
-          </div>
-
-          <div style={{ gridColumn: "span 2" }}>
-            <label style={{ fontSize: "0.85rem", color: "#a1a1aa" }}>Car Title / Heading</label>
-            <input
-              type="text"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              placeholder="Mercedes-Maybach S 680 Bi-Turbo V12"
-              style={{ width: "100%", background: "#09090b", border: "1px solid #3f3f46", color: "#f4f4f5", padding: "0.5rem", borderRadius: "4px" }}
-              required
-            />
-          </div>
-
-          <div style={{ gridColumn: "span 2" }}>
-            <label style={{ fontSize: "0.85rem", color: "#a1a1aa" }}>Back Card Description</label>
-            <textarea
-              rows={3}
-              value={description}
-              onChange={(e) => setDescription(e.target.value)}
-              placeholder="Obsidian Black over Silk Nappa leather. Exclusive rear executive lounge..."
-              style={{ width: "100%", background: "#09090b", border: "1px solid #3f3f46", color: "#f4f4f5", padding: "0.5rem", borderRadius: "4px" }}
-              required
-            />
-          </div>
-
-          {/* Front Image Upload or URL */}
-          <div style={{ gridColumn: "span 2" }}>
-            <label style={{ fontSize: "0.85rem", color: "#a1a1aa" }}>Front Photo (Upload file or provide Image URL)</label>
-            <div style={{ display: "flex", gap: "0.5rem", marginTop: "0.25rem" }}>
-              <input
-                type="file"
-                accept="image/*"
-                onChange={(e) => setFile(e.target.files?.[0] || null)}
-                style={{ width: "50%", background: "#09090b", border: "1px solid #3f3f46", color: "#f4f4f5", padding: "0.4rem", borderRadius: "4px" }}
-              />
-              <input
-                type="url"
-                value={frontImageUrl}
-                onChange={(e) => setFrontImageUrl(e.target.value)}
-                placeholder="Or paste https://..."
-                style={{ width: "50%", background: "#09090b", border: "1px solid #3f3f46", color: "#f4f4f5", padding: "0.5rem", borderRadius: "4px" }}
-              />
-            </div>
-          </div>
-
-          {/* Specs Editor */}
-          <div style={{ gridColumn: "span 2" }}>
-            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "0.5rem" }}>
-              <label style={{ fontSize: "0.85rem", color: "#a1a1aa" }}>Specifications / Feature Tags</label>
-              <button
-                type="button"
-                onClick={handleAddSpec}
-                style={{ background: "#27272a", border: "1px solid #3f3f46", color: "#f4f4f5", borderRadius: "4px", padding: "2px 8px", fontSize: "0.75rem", cursor: "pointer" }}
-              >
-                + Add Spec
-              </button>
-            </div>
-            <div style={{ display: "flex", flexDirection: "column", gap: "0.4rem" }}>
-              {specs.map((spec, sIdx) => (
-                <div key={sIdx} style={{ display: "flex", gap: "0.5rem", alignItems: "center" }}>
-                  <input
-                    type="text"
-                    value={spec.label}
-                    onChange={(e) => handleSpecChange(sIdx, "label", e.target.value)}
-                    placeholder="Label (e.g. Engine)"
-                    style={{ width: "40%", background: "#09090b", border: "1px solid #3f3f46", color: "#f4f4f5", padding: "0.4rem", borderRadius: "4px" }}
-                  />
-                  <input
-                    type="text"
-                    value={spec.value}
-                    onChange={(e) => handleSpecChange(sIdx, "value", e.target.value)}
-                    placeholder="Value (e.g. 6.0L V12)"
-                    style={{ width: "50%", background: "#09090b", border: "1px solid #3f3f46", color: "#f4f4f5", padding: "0.4rem", borderRadius: "4px" }}
-                  />
-                  <button
-                    type="button"
-                    onClick={() => handleRemoveSpec(sIdx)}
-                    style={{ background: "transparent", border: "none", color: "#ef4444", cursor: "pointer", fontSize: "1rem" }}
-                  >
-                    &times;
-                  </button>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div>
-            <label style={{ fontSize: "0.85rem", color: "#a1a1aa" }}>CTA Button Label</label>
-            <input
-              type="text"
-              value={ctaLabel}
-              onChange={(e) => setCtaLabel(e.target.value)}
-              placeholder="Explore Available Inventory"
-              style={{ width: "100%", background: "#09090b", border: "1px solid #3f3f46", color: "#f4f4f5", padding: "0.5rem", borderRadius: "4px" }}
-            />
-          </div>
-
-          <div>
-            <label style={{ fontSize: "0.85rem", color: "#a1a1aa" }}>CTA Destination URL</label>
-            <input
-              type="text"
-              value={ctaUrl}
-              onChange={(e) => setCtaUrl(e.target.value)}
-              placeholder="/inventory or /gallery"
-              style={{ width: "100%", background: "#09090b", border: "1px solid #3f3f46", color: "#f4f4f5", padding: "0.5rem", borderRadius: "4px" }}
-            />
-          </div>
-
-          <div style={{ gridColumn: "span 2", display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: "1rem" }}>
-            <label style={{ display: "flex", alignItems: "center", gap: "0.5rem", color: "#f4f4f5", fontSize: "0.85rem" }}>
-              <input
-                type="checkbox"
-                checked={isActive}
-                onChange={(e) => setIsActive(e.target.checked)}
-              />
-              Active on public website
+            <label className="ui-form-field__label" style={{ display: "block", marginBottom: "6px" }}>
+              Card Photo <span className="ui-form-field__required">*</span>
             </label>
+            <label
+              htmlFor="mg-modal-file"
+              onDragOver={(e) => {
+                e.preventDefault();
+                setDragOver(true);
+              }}
+              onDragLeave={() => setDragOver(false)}
+              onDrop={(e) => {
+                e.preventDefault();
+                setDragOver(false);
+                handleFilePick(e.dataTransfer.files?.[0] || null);
+              }}
+              style={{
+                display: "block",
+                position: "relative",
+                width: "100%",
+                aspectRatio: "16 / 9",
+                maxHeight: "220px",
+                borderRadius: "6px",
+                overflow: "hidden",
+                border: dragOver ? "2px dashed var(--action-primary)" : "1px solid var(--border-default)",
+                background: "#0f172a",
+                cursor: "pointer",
+              }}
+            >
+              {activePreview ? (
+                <img
+                  src={activePreview}
+                  alt={title || "Preview"}
+                  style={{ width: "100%", height: "100%", objectFit: "cover", display: "block" }}
+                />
+              ) : (
+                <div
+                  style={{
+                    width: "100%",
+                    height: "100%",
+                    display: "flex",
+                    flexDirection: "column",
+                    alignItems: "center",
+                    justifyContent: "center",
+                    color: "#94a3b8",
+                    gap: "6px",
+                  }}
+                >
+                  <ImageIcon size={28} />
+                  <span style={{ fontSize: "12px" }}>Click or drag &amp; drop a photo here</span>
+                </div>
+              )}
+              <div
+                style={{
+                  position: "absolute",
+                  insetInline: 0,
+                  bottom: 0,
+                  padding: "8px 12px",
+                  background: "linear-gradient(to top, rgba(0,0,0,0.75), transparent)",
+                  color: "#ffffff",
+                  fontSize: "11px",
+                  display: "flex",
+                  alignItems: "center",
+                  gap: "6px",
+                }}
+              >
+                <Upload size={13} />
+                <span>{file ? `Selected: ${file.name}` : "Click image or drop file to upload (JPG, PNG, WEBP)"}</span>
+              </div>
+            </label>
+            <input
+              id="mg-modal-file"
+              type="file"
+              accept="image/jpeg,image/png,image/webp,image/*"
+              style={{ display: "none" }}
+              onChange={(e) => handleFilePick(e.target.files?.[0] || null)}
+            />
+          </div>
 
-            <div style={{ display: "flex", gap: "0.5rem" }}>
-              <button
-                type="button"
-                onClick={onClose}
-                style={{ background: "transparent", border: "1px solid #3f3f46", color: "#a1a1aa", padding: "0.5rem 1rem", borderRadius: "4px", cursor: "pointer" }}
-              >
-                Cancel
-              </button>
-              <button
-                type="submit"
-                disabled={isSubmitting}
-                style={{ backgroundColor: "#2563eb", color: "#ffffff", border: "none", padding: "0.5rem 1.25rem", borderRadius: "4px", fontWeight: 600, cursor: "pointer" }}
-              >
-                {isSubmitting ? "Saving Tile..." : "Save Tile"}
-              </button>
+          <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: "12px" }}>
+            <FormField label="Card Name / Title (Shown on Back)" id="mg-modal-title" required>
+              <Input
+                id="mg-modal-title"
+                value={title}
+                onChange={(e) => setTitle(e.target.value)}
+                placeholder="e.g. Mercedes-Maybach S 680 Bi-Turbo V12"
+                required
+              />
+            </FormField>
+
+            <FormField label="Display Order" id="mg-modal-order">
+              <Input
+                id="mg-modal-order"
+                type="number"
+                min={1}
+                value={order}
+                onChange={(e) => setOrder(parseInt(e.target.value, 10) || 1)}
+              />
+            </FormField>
+          </div>
+
+          <FormField
+            label="Or Paste Remote Image URL (Optional)"
+            id="mg-modal-remote-img"
+            description="Only needed if not uploading a file directly"
+          >
+            <Input
+              id="mg-modal-remote-img"
+              type="url"
+              value={frontImageUrl}
+              onChange={(e) => setFrontImageUrl(e.target.value)}
+              placeholder="https://..."
+            />
+          </FormField>
+
+          {/* Featured & Active Switches */}
+          <div
+            style={{
+              display: "flex",
+              flexWrap: "wrap",
+              gap: "20px",
+              padding: "12px",
+              borderRadius: "6px",
+              background: "var(--surface-secondary)",
+              border: "1px solid var(--border-default)",
+            }}
+          >
+            <Switch
+              id="mg-modal-featured"
+              checked={isFeatured}
+              disabled={cannotFeatureMore && !isFeatured}
+              onChange={(e) => setIsFeatured(e.target.checked)}
+              label={`Feature on Homepage (${featuredCount}/5 used)`}
+              description={
+                cannotFeatureMore && !isFeatured
+                  ? "5 cards already featured — unfeature another first"
+                  : "Shown in the 5 homepage cards (otherwise appears in /gallery)"
+              }
+            />
+            <Switch
+              id="mg-modal-active"
+              checked={isActive}
+              onChange={(e) => setIsActive(e.target.checked)}
+              label="Published / Active"
+              description="Visible on the website"
+            />
+          </div>
+
+          {/* 5 Platform Links */}
+          <div
+            style={{
+              padding: "14px",
+              borderRadius: "6px",
+              border: "1px solid var(--border-default)",
+              display: "flex",
+              flexDirection: "column",
+              gap: "10px",
+            }}
+          >
+            <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
+              <strong style={{ fontSize: "13px", color: "var(--text-primary)" }}>
+                Watch More — 5 Social / Video Platform Links
+              </strong>
+              <span style={{ fontSize: "11px", color: "var(--text-muted)" }}>
+                Shown as 5 icons on the back of this card
+              </span>
             </div>
+
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "10px" }}>
+              <FormField label="Facebook URL" id="mg-fb">
+                <Input
+                  id="mg-fb"
+                  type="url"
+                  value={facebookUrl}
+                  onChange={(e) => setFacebookUrl(e.target.value)}
+                  placeholder="https://facebook.com/..."
+                />
+              </FormField>
+              <FormField label="Instagram URL" id="mg-ig">
+                <Input
+                  id="mg-ig"
+                  type="url"
+                  value={instagramUrl}
+                  onChange={(e) => setInstagramUrl(e.target.value)}
+                  placeholder="https://instagram.com/..."
+                />
+              </FormField>
+              <FormField label="YouTube URL" id="mg-yt">
+                <Input
+                  id="mg-yt"
+                  type="url"
+                  value={youtubeUrl}
+                  onChange={(e) => setYoutubeUrl(e.target.value)}
+                  placeholder="https://youtube.com/..."
+                />
+              </FormField>
+              <FormField label="TikTok URL" id="mg-tt">
+                <Input
+                  id="mg-tt"
+                  type="url"
+                  value={tiktokUrl}
+                  onChange={(e) => setTiktokUrl(e.target.value)}
+                  placeholder="https://tiktok.com/@..."
+                />
+              </FormField>
+              <div style={{ gridColumn: "span 2" }}>
+                <FormField label="Threads URL" id="mg-th">
+                  <Input
+                    id="mg-th"
+                    type="url"
+                    value={threadsUrl}
+                    onChange={(e) => setThreadsUrl(e.target.value)}
+                    placeholder="https://threads.net/@..."
+                  />
+                </FormField>
+              </div>
+            </div>
+          </div>
+
+          {/* Modal Actions */}
+          <div
+            style={{
+              display: "flex",
+              justifyContent: "flex-end",
+              gap: "8px",
+              paddingTop: "10px",
+              borderTop: "1px solid var(--divider)",
+            }}
+          >
+            <Button type="button" variant="secondary" onClick={onClose}>
+              Cancel
+            </Button>
+            <Button
+              type="submit"
+              variant="primary"
+              isLoading={isSubmitting}
+              disabled={isSubmitting}
+              leftIcon={<Save size={14} />}
+            >
+              {isCreating ? "Add Media Card" : "Save Changes"}
+            </Button>
           </div>
         </form>
       </div>

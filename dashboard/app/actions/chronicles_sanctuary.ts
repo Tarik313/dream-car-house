@@ -10,6 +10,19 @@ import type {
 } from "@/lib/types";
 
 // ----------------- Visual Chronicles Section Actions -----------------
+function revalidateFrontendMedia(): void {
+  try {
+    const frontendUrl = process.env.FRONTEND_INTERNAL_URL || "http://frontend:3000";
+    const secret = process.env.REVALIDATE_SECRET || "eb1135ca6af00c3bb94920940351dc12";
+    fetch(`${frontendUrl}/api/revalidate?path=/&path=/gallery/&tag=home-sections`, {
+      headers: { Authorization: `Bearer ${secret}` },
+      signal: AbortSignal.timeout(3000),
+    }).catch(() => {});
+  } catch {
+    // Fire-and-forget fallback
+  }
+}
+
 export async function getVisualChroniclesSectionDashboardAction(): Promise<ApiResult<VisualChroniclesSectionItem>> {
   const { origin, cookieHeader, csrftoken } = await getAuthContext();
   return requestDashboard<VisualChroniclesSectionItem>({
@@ -37,6 +50,7 @@ export async function updateVisualChroniclesSectionAction(
   });
   if (res.ok) {
     revalidatePath("/workspace/content/visual-chronicles");
+    revalidateFrontendMedia();
   }
   return res;
 }
@@ -57,6 +71,7 @@ export async function updateVisualChroniclesItemAction(
   });
   if (res.ok) {
     revalidatePath("/workspace/content/visual-chronicles");
+    revalidateFrontendMedia();
   }
   return res;
 }
@@ -76,6 +91,7 @@ export async function createVisualChroniclesItemAction(
   });
   if (res.ok) {
     revalidatePath("/workspace/content/visual-chronicles");
+    revalidateFrontendMedia();
   }
   return res;
 }
@@ -94,6 +110,7 @@ export async function deleteVisualChroniclesItemAction(
   });
   if (res.ok) {
     revalidatePath("/workspace/content/visual-chronicles");
+    revalidateFrontendMedia();
   }
   return res;
 }

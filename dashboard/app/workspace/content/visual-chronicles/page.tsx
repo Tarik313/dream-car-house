@@ -39,7 +39,7 @@ export default async function VisualChroniclesPage() {
     <>
       <PageHeader
         href="/workspace/content/visual-chronicles"
-        description="Configure homepage Visual Chronicles: Header copy, stats badge, archive footer CTA, and the 5 interactive 3D flip mosaic tiles (Widescreen Hero, Portrait GT, Stuttgart Coupe, Cockpit Craftsmanship, Flagship SUV)."
+        description="Media & Gallery — Upload photo cards, add Facebook, Instagram, YouTube, TikTok & Threads links, and choose up to 5 Featured cards for the homepage."
       />
       <ChroniclesClient
         initialData={res.data}

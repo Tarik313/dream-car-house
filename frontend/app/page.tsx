@@ -91,16 +91,10 @@ export default async function HomePage() {
 
   const carouselVehicles = featuredCars.length > 0 ? featuredCars : allPublishedCars;
 
-  let totalGalleryPhotos =
-    chroniclesData?.items?.filter((item) => Boolean(item.image)).length ?? 0;
-  for (const car of allPublishedCars) {
-    if (car.image) totalGalleryPhotos += 1;
-    if (Array.isArray(car.images)) {
-      totalGalleryPhotos += car.images.filter(
-        (img) => Boolean(img.url) && img.url !== car.image
-      ).length;
-    }
-  }
+  const totalGalleryPhotos =
+    typeof chroniclesData?.total_count === "number" && chroniclesData.total_count > 0
+      ? chroniclesData.total_count
+      : chroniclesData?.all_items?.length || chroniclesData?.items?.length || 0;
 
   return (
     <div id="view-home">

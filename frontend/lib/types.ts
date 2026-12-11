@@ -236,6 +236,12 @@ export interface PublicVisualChroniclesItem {
   specs: PublicVisualChroniclesSpec[];
   cta_label: string;
   cta_url: string;
+  is_featured?: boolean;
+  facebook_url?: string;
+  instagram_url?: string;
+  youtube_url?: string;
+  tiktok_url?: string;
+  threads_url?: string;
 }
 
 export interface PublicVisualChroniclesSection {
@@ -247,7 +253,9 @@ export interface PublicVisualChroniclesSection {
   archive_description: string;
   archive_cta_label: string;
   archive_cta_url: string;
+  total_count?: number;
   items: PublicVisualChroniclesItem[];
+  all_items?: PublicVisualChroniclesItem[];
 }
 
 export interface PublicVipSanctuaryPillar {

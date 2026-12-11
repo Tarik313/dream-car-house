@@ -39,6 +39,14 @@ This log tracks every task and update implemented from **2026-12-11 (19:38 BST)*
      - Updated the `Show on Homepage` switch in `/workspace/content/experience` to auto-save and immediately update the homepage live.
    - **Files:** `frontend/components/ExperiencePillars.tsx`, `dashboard/app/workspace/content/experience/experience-client.tsx`
 
+6. **Media & Gallery Unified Card Redesign, 5 Social Platform Links, 5 Featured Toggle & `/gallery` Sync**
+   - **What was done:**
+     - **Card Design (Identical A-to-Z on Homepage & `/gallery`):** Created shared `MediaGalleryCard` component: clean full-bleed photo on the front with zero floating text badges; on hover/flip back displays only the **Card Title**, **WATCH MORE** label, and **5 circular platform icons (Facebook, Instagram, YouTube, TikTok, Threads)**—removed description paragraphs, top back pills (`First-Class Commission`, `Grand Tourer`), index numbers, and `Explore Available Inventory` / `View Media Spotlight` buttons.
+     - **Backend & Migration (`0044_visualchronicles_social_featured`):** Added `is_featured`, `facebook_url`, `instagram_url`, `youtube_url`, `tiktok_url`, `threads_url` fields on `VisualChroniclesItem`, auto-marked the initial 5 cards as featured, enforced max 5 featured items in serializer validation, and returned `all_items` + `total_count` cleanly.
+     - **Dashboard (`/workspace/content/visual-chronicles` -> "Media & Gallery"):** Renamed sidebar & Workspace overview card to `"Media & Gallery"`, rebuilt the page in clean native enterprise styling with drag-and-drop photo upload, all 5 social platform URL fields, one-click `Feature on Homepage (5/5)` toggle per card (rest appear in `/gallery`), and automatic frontend revalidation on `/` and `/gallery/`.
+   - **Files:** `backend/apps/home/models/visual_chronicles_model.py`, `backend/apps/home/migrations/0044_visualchronicles_social_featured.py`, `backend/apps/home/serializers.py`, `backend/apps/dashboard_api/serializers.py`, `frontend/components/MediaGalleryCard.tsx`, `frontend/components/VisualChronicles.tsx`, `frontend/app/page.tsx`, `frontend/app/gallery/page.tsx`, `frontend/app/gallery/GalleryClient.tsx`, `frontend/app/dream-car-house.css`, `frontend/lib/types.ts`, `frontend/lib/server/api.ts`, `dashboard/lib/navigation.ts`, `dashboard/app/workspace/page.tsx`, `dashboard/lib/types.ts`, `dashboard/app/actions/chronicles_sanctuary.ts`, `dashboard/app/workspace/content/visual-chronicles/page.tsx`, `dashboard/app/workspace/content/visual-chronicles/chronicles-client.tsx`
+
+
 
 
 

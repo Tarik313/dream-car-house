@@ -944,6 +944,9 @@ export const getVisualChroniclesSection = cache(
 
     const d = json.data;
     const items = Array.isArray(d.items) ? d.items : [];
+    const allItems = Array.isArray(d.all_items) ? d.all_items : items;
+    const totalCount =
+      typeof d.total_count === "number" ? d.total_count : allItems.length;
 
     return {
       heading: typeof d.heading === "string" ? d.heading : "",
@@ -954,7 +957,9 @@ export const getVisualChroniclesSection = cache(
       archive_description: typeof d.archive_description === "string" ? d.archive_description : "",
       archive_cta_label: typeof d.archive_cta_label === "string" ? d.archive_cta_label : "",
       archive_cta_url: typeof d.archive_cta_url === "string" ? d.archive_cta_url : "",
+      total_count: totalCount,
       items,
+      all_items: allItems,
     };
   }
 );

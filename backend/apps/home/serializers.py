@@ -400,6 +400,12 @@ class PublicVisualChroniclesItemSerializer(serializers.ModelSerializer, Optimize
             'specs',
             'cta_label',
             'cta_url',
+            'is_featured',
+            'facebook_url',
+            'instagram_url',
+            'youtube_url',
+            'tiktok_url',
+            'threads_url',
         ]
 
     def get_image(self, obj):
@@ -410,6 +416,8 @@ class PublicVisualChroniclesItemSerializer(serializers.ModelSerializer, Optimize
 
 class PublicVisualChroniclesSectionSerializer(serializers.ModelSerializer):
     items = serializers.SerializerMethodField()
+    all_items = serializers.SerializerMethodField()
+    total_count = serializers.SerializerMethodField()
 
     class Meta:
         model = VisualChroniclesSection
@@ -422,12 +430,23 @@ class PublicVisualChroniclesSectionSerializer(serializers.ModelSerializer):
             'archive_description',
             'archive_cta_label',
             'archive_cta_url',
+            'total_count',
             'items',
+            'all_items',
         ]
 
     def get_items(self, obj):
-        items = obj.items.filter(is_active=True).order_by('order', 'id')
-        return PublicVisualChroniclesItemSerializer(items, many=True, context=self.context).data
+        featured = obj.items.filter(is_active=True, is_featured=True).order_by('order', 'id')
+        if not featured.exists():
+            featured = obj.items.filter(is_active=True).order_by('order', 'id')
+        return PublicVisualChroniclesItemSerializer(featured[:5], many=True, context=self.context).data
+
+    def get_all_items(self, obj):
+        all_active = obj.items.filter(is_active=True).order_by('order', 'id')
+        return PublicVisualChroniclesItemSerializer(all_active, many=True, context=self.context).data
+
+    def get_total_count(self, obj):
+        return obj.items.filter(is_active=True).count()
 
 
 class PublicVipSanctuarySectionSerializer(serializers.ModelSerializer, OptimizedImageSerializerMixin):
