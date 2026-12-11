@@ -43,6 +43,19 @@ export async function updateConsultationSectionAction(
 }
 
 // ----------------- Experience Section Actions -----------------
+function revalidateFrontendHome(): void {
+  try {
+    const frontendUrl = process.env.FRONTEND_INTERNAL_URL || "http://frontend:3000";
+    const secret = process.env.REVALIDATE_SECRET || "eb1135ca6af00c3bb94920940351dc12";
+    fetch(`${frontendUrl}/api/revalidate?path=/&tag=home-sections`, {
+      headers: { Authorization: `Bearer ${secret}` },
+      signal: AbortSignal.timeout(3000),
+    }).catch(() => {});
+  } catch {
+    // Fire-and-forget fallback
+  }
+}
+
 export async function getExperienceSectionDashboardAction(): Promise<ApiResult<ExperienceSectionItem>> {
   const { origin, cookieHeader, csrftoken } = await getAuthContext();
   return requestDashboard<ExperienceSectionItem>({
@@ -70,6 +83,7 @@ export async function updateExperienceSectionAction(
   });
   if (res.ok) {
     revalidatePath("/workspace/content/experience");
+    revalidateFrontendHome();
   }
   return res;
 }
@@ -91,6 +105,7 @@ export async function updateExperiencePillarAction(
   });
   if (res.ok) {
     revalidatePath("/workspace/content/experience");
+    revalidateFrontendHome();
   }
   return res;
 }
@@ -110,6 +125,7 @@ export async function createExperiencePillarAction(
   });
   if (res.ok) {
     revalidatePath("/workspace/content/experience");
+    revalidateFrontendHome();
   }
   return res;
 }
@@ -128,6 +144,7 @@ export async function deleteExperiencePillarAction(
   });
   if (res.ok) {
     revalidatePath("/workspace/content/experience");
+    revalidateFrontendHome();
   }
   return res;
 }

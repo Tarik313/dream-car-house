@@ -1677,11 +1677,15 @@ class ExperiencePillarManagementSerializer(serializers.ModelSerializer, Optimize
             "description",
             "image",
             "image_url",
+            "youtube_url",
             "tags",
             "order",
             "is_active",
         ]
         read_only_fields = ["id", "image_url"]
+        extra_kwargs = {
+            "youtube_url": {"required": False, "allow_blank": True},
+        }
 
     def get_image_url(self, obj):
         if not obj.image:
@@ -1704,6 +1708,8 @@ class ExperiencePillarManagementSerializer(serializers.ModelSerializer, Optimize
                 raise serializers.ValidationError("Only jpg, jpeg, png, and webp images are permitted.")
             if value.size > 10 * 1024 * 1024:
                 raise serializers.ValidationError("Image file size cannot exceed 10MB.")
+        return value
+
     def validate(self, attrs):
         if "is_active" in attrs and attrs["is_active"] is False and self.instance:
             if self.instance.section and self.instance.section.is_active:

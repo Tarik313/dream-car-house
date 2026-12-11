@@ -555,6 +555,7 @@ export type ExperiencePillarItem = {
   description: string;
   image?: string | null;
   image_url?: string | null;
+  youtube_url?: string | null;
   tags: string[];
   order: number;
   is_active: boolean;

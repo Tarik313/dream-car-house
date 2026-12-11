@@ -10,13 +10,109 @@ import { useToast } from "@/components/ui/Toast";
 import {
   updateExperienceSectionAction,
   updateExperiencePillarAction,
+  createExperiencePillarAction,
 } from "@/app/actions/consultation_experience";
 import type { ExperienceSectionItem, ExperiencePillarItem } from "@/lib/types";
-import { Save, Layers, Upload, Image as ImageIcon, MapPin } from "lucide-react";
+import {
+  Save,
+  Layers,
+  Upload,
+  Image as ImageIcon,
+  Video,
+  Play,
+  X,
+  CheckCircle2,
+  AlertCircle,
+} from "lucide-react";
 
 interface ExperienceClientProps {
-  initialData: ExperienceSectionItem;
+  initialData: ExperienceSectionItem | null;
   userPermissions?: string[];
+}
+
+type ShowroomFormState = {
+  id: number | null;
+  pillar_number: string;
+  badge: string;
+  title: string;
+  description: string;
+  tags: string[];
+  youtube_url: string;
+  image_url: string;
+  imageFile: File | null;
+  imagePreview: string | null;
+  is_active: boolean;
+  dirty: boolean;
+};
+
+function extractYoutubeId(rawUrl?: string | null): string | null {
+  const trimmed = (rawUrl || "").trim();
+  if (!trimmed) return null;
+  try {
+    const parsed = new URL(trimmed.startsWith("http") ? trimmed : `https://${trimmed}`);
+    const host = parsed.hostname.toLowerCase();
+    let id = "";
+    if (host.includes("youtu.be")) {
+      id = parsed.pathname.split("/").filter(Boolean)[0] || "";
+    } else if (host.includes("youtube.com") || host.includes("youtube-nocookie.com")) {
+      if (parsed.searchParams.get("v")) {
+        id = parsed.searchParams.get("v") || "";
+      } else {
+        const parts = parsed.pathname.split("/").filter(Boolean);
+        const markerIdx = parts.findIndex((seg) =>
+          ["embed", "shorts", "live", "v"].includes(seg)
+        );
+        const nextSeg = markerIdx !== -1 ? parts[markerIdx + 1] : undefined;
+        if (nextSeg) {
+          id = nextSeg;
+        }
+      }
+    }
+    return id && /^[a-zA-Z0-9_-]{6,20}$/.test(id) ? id : null;
+  } catch {
+    return null;
+  }
+}
+
+function buildInitialShowroomForms(
+  rawPillars: ExperiencePillarItem[]
+): [ShowroomFormState, ShowroomFormState] {
+  const default0 = {
+    pillar_number: "01",
+    badge: "MAIN FLAGSHIP",
+    title: "Kakrail Flagship Showroom",
+    description: "18, Shaheed Captain Monsur Ali Soroni, Kakrail, Dhaka",
+    fallbackImg: "/assets/dch-night-showroom.webp",
+  };
+  const default1 = {
+    pillar_number: "02",
+    badge: "GULSHAN AVENUE",
+    title: "Gulshan Avenue Showroom",
+    description: "House #07, Road #127, Gulshan Avenue, Dhaka",
+    fallbackImg:
+      "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=1200&q=85",
+  };
+
+  const makeSlot = (idx: 0 | 1): ShowroomFormState => {
+    const p = rawPillars[idx];
+    const def = idx === 0 ? default0 : default1;
+    return {
+      id: p?.id ?? null,
+      pillar_number: p?.pillar_number || def.pillar_number,
+      badge: p?.badge || def.badge,
+      title: p?.title || def.title,
+      description: p?.description || def.description,
+      tags: Array.isArray(p?.tags) ? [...p.tags] : [],
+      youtube_url: p?.youtube_url || "",
+      image_url: p?.image_url || p?.image || def.fallbackImg,
+      imageFile: null,
+      imagePreview: null,
+      is_active: p?.is_active ?? true,
+      dirty: false,
+    };
+  };
+
+  return [makeSlot(0), makeSlot(1)];
 }
 
 export function ExperienceClient({
@@ -32,135 +128,59 @@ export function ExperienceClient({
     userPermissions.includes("home.change_experiencepillar");
 
   const [sectionData, setSectionData] = useState({
+    id: initialData?.id || 1,
     title: initialData?.title || "Inside Our Showrooms",
     is_active: initialData?.is_active ?? true,
   });
 
-  // Exactly 2 showroom cards: Kakrail & Gulshan
-  const rawPillars = initialData?.pillars || [];
-  const defaultShowroomFallbacks = [
-    {
-      id: rawPillars[0]?.id || 1,
-      pillar_number: "01",
-      badge: "MAIN FLAGSHIP",
-      title: rawPillars[0]?.title || "Kakrail Flagship Showroom",
-      description: rawPillars[0]?.description || "18, Shaheed Captain Monsur Ali Soroni, Kakrail, Dhaka",
-      tags: [],
-      image: rawPillars[0]?.image || "/assets/dch-night-showroom.webp",
-      image_url: rawPillars[0]?.image_url || rawPillars[0]?.image || "/assets/dch-night-showroom.webp",
-      is_active: rawPillars[0]?.is_active ?? true,
-    },
-    {
-      id: rawPillars[1]?.id || 2,
-      pillar_number: "02",
-      badge: "GULSHAN AVENUE",
-      title: rawPillars[1]?.title || "Gulshan Avenue Showroom",
-      description: rawPillars[1]?.description || "House #07, Road #127, Gulshan Avenue, Dhaka",
-      tags: [],
-      image: rawPillars[1]?.image || "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=1200&q=85",
-      image_url: rawPillars[1]?.image_url || rawPillars[1]?.image || "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=1200&q=85",
-      is_active: rawPillars[1]?.is_active ?? true,
-    },
-  ];
-
-  const pillars = rawPillars.length >= 2 ? rawPillars.slice(0, 2) : defaultShowroomFallbacks;
-  const [activePillarIndex, setActivePillarIndex] = useState<number>(0);
-
-  // Forms state for 2 showrooms
-  const [pillarForms, setPillarForms] = useState<
-    Record<
-      number,
-      {
-        id: number;
-        pillar_number: string;
-        badge: string;
-        title: string;
-        description: string;
-        tags: string[];
-        image: string;
-        image_url: string;
-        imageFile: File | null;
-        imagePreview: string | null;
-        is_active: boolean;
-      }
-    >
-  >(() => {
-    const map: Record<number, any> = {};
-    pillars.forEach((p, idx) => {
-      map[idx] = {
-        id: p.id,
-        pillar_number: p.pillar_number || String(idx + 1).padStart(2, "0"),
-        badge: p.badge || (idx === 0 ? "MAIN FLAGSHIP" : "GULSHAN AVENUE"),
-        title: p.title || (idx === 0 ? "Kakrail Flagship Showroom" : "Gulshan Avenue Showroom"),
-        description: p.description || (idx === 0 ? "18, Shaheed Captain Monsur Ali Soroni, Kakrail, Dhaka" : "House #07, Road #127, Gulshan Avenue, Dhaka"),
-        tags: Array.isArray(p.tags) && p.tags.length > 0 ? [...p.tags] : [],
-        image: p.image || "",
-        image_url: p.image_url || p.image || "",
-        imageFile: null,
-        imagePreview: null,
-        is_active: p.is_active ?? true,
-      };
-    });
-    return map;
-  });
-
+  const [showrooms, setShowrooms] = useState<[ShowroomFormState, ShowroomFormState]>(() =>
+    buildInitialShowroomForms(initialData?.pillars || [])
+  );
   const [savingSection, setSavingSection] = useState(false);
-  const [savingPillar, setSavingPillar] = useState(false);
+  const [savingIdx, setSavingIdx] = useState<number | null>(null);
+  const [savingAll, setSavingAll] = useState(false);
+  const [dragActiveIdx, setDragActiveIdx] = useState<number | null>(null);
+  const [previewVideoIdx, setPreviewVideoIdx] = useState<number | null>(null);
 
-  const currentPillar = pillarForms[activePillarIndex] || {
-    id: 0,
-    pillar_number: "01",
-    badge: "MAIN FLAGSHIP",
-    title: "Kakrail Flagship Showroom",
-    description: "18, Shaheed Captain Monsur Ali Soroni, Kakrail, Dhaka",
-    tags: [],
-    image: "",
-    image_url: "",
-    imageFile: null,
-    imagePreview: null,
-    is_active: true,
-  };
-
-  const handlePillarFieldChange = (field: string, value: any) => {
-    setPillarForms((prev) => {
-      const current = prev[activePillarIndex];
-      if (!current) return prev;
-      return {
-        ...prev,
-        [activePillarIndex]: {
-          ...current,
-          [field]: value,
-        },
-      };
+  const updateSlot = (idx: 0 | 1, patch: Partial<ShowroomFormState>) => {
+    setShowrooms((prev) => {
+      const next: [ShowroomFormState, ShowroomFormState] = [{ ...prev[0] }, { ...prev[1] }];
+      next[idx] = { ...next[idx], ...patch, dirty: patch.dirty ?? true };
+      return next;
     });
   };
 
-  const handleImageFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
+  const stageImageFile = (idx: 0 | 1, file: File) => {
+    if (!file.type.startsWith("image/")) {
+      showToast({
+        type: "error",
+        title: "Invalid File Type",
+        message: "Please choose a JPG, PNG, or WEBP image.",
+      });
+      return;
+    }
+    if (file.size > 10 * 1024 * 1024) {
+      showToast({
+        type: "error",
+        title: "File Too Large",
+        message: "Maximum image size is 10MB.",
+      });
+      return;
+    }
     const previewUrl = URL.createObjectURL(file);
-    setPillarForms((prev) => {
-      const current = prev[activePillarIndex];
-      if (!current) return prev;
-      return {
-        ...prev,
-        [activePillarIndex]: {
-          ...current,
-          imageFile: file,
-          imagePreview: previewUrl,
-        },
-      };
-    });
+    updateSlot(idx, { imageFile: file, imagePreview: previewUrl, dirty: true });
   };
 
   const handleSaveSection = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!canChange) {
-      showToast({ type: "error", title: "Forbidden", message: "You lack permission to modify experience section." });
+      showToast({
+        type: "error",
+        title: "Forbidden",
+        message: "You lack permission to modify the showrooms section.",
+      });
       return;
     }
-
     setSavingSection(true);
     try {
       const fd = new FormData();
@@ -174,232 +194,590 @@ export function ExperienceClient({
       if (res.ok) {
         showToast({
           type: "success",
-          title: "Section Updated",
-          message: "Showroom section header saved successfully.",
+          title: "Heading Saved",
+          message: "Homepage Showroom section heading updated live.",
         });
         router.refresh();
       } else {
         showToast({
           type: "error",
-          title: "Update Failed",
-          message: res.error.message || "Failed to update showroom header.",
+          title: "Save Failed",
+          message: res.error.message || "Could not update section heading.",
         });
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       showToast({
         type: "error",
         title: "Unexpected Error",
-        message: err.message || "An unexpected error occurred while saving.",
+        message: err instanceof Error ? err.message : "Failed while saving.",
       });
     } finally {
       setSavingSection(false);
     }
   };
 
-  const handleSavePillar = async () => {
+  const saveSingleShowroom = async (idx: 0 | 1, showSuccessToast = true): Promise<boolean> => {
     if (!canChange) {
-      showToast({ type: "error", title: "Forbidden", message: "You lack permission to modify showroom cards." });
-      return;
-    }
-
-    const form = pillarForms[activePillarIndex];
-    if (!form || !form.id) {
-      showToast({ type: "error", title: "Error", message: "Showroom card ID not found." });
-      return;
-    }
-
-    setSavingPillar(true);
-    try {
-      const fd = new FormData();
-      fd.append("pillar_number", form.pillar_number || String(activePillarIndex + 1).padStart(2, "0"));
-      fd.append("title", form.title);
-      // Preserve default values for backend model schema while keeping them hidden from UI
-      fd.append("badge", form.badge || (activePillarIndex === 0 ? "MAIN FLAGSHIP" : "GULSHAN AVENUE"));
-      fd.append("description", form.description || (activePillarIndex === 0 ? "18, Shaheed Captain Monsur Ali Soroni, Kakrail, Dhaka" : "House #07, Road #127, Gulshan Avenue, Dhaka"));
-      fd.append("tags", JSON.stringify(form.tags || []));
-      fd.append("is_active", form.is_active ? "true" : "false");
-
-      if (form.imageFile) {
-        fd.append("image", form.imageFile);
-      }
-
-      const res = await updateExperiencePillarAction(form.id, fd);
-      if (res.ok) {
-        showToast({
-          type: "success",
-          title: "Showroom Saved",
-          message: `Showroom card (${form.title}) updated successfully.`,
-        });
-        router.refresh();
-      } else {
-        showToast({
-          type: "error",
-          title: "Update Failed",
-          message: res.error.message || "Failed to update showroom card.",
-        });
-      }
-    } catch (err: any) {
       showToast({
         type: "error",
-        title: "Unexpected Error",
-        message: err.message || "An unexpected error occurred while saving.",
+        title: "Forbidden",
+        message: "You lack permission to modify showroom cards.",
       });
+      return false;
+    }
+
+    const form = showrooms[idx];
+    const fd = new FormData();
+    fd.append("pillar_number", form.pillar_number);
+    fd.append("title", form.title.trim() || `Showroom ${form.pillar_number}`);
+    fd.append("badge", form.badge);
+    fd.append("description", form.description);
+    fd.append("youtube_url", form.youtube_url.trim());
+    fd.append("tags", JSON.stringify(form.tags || []));
+    fd.append("order", String(idx + 1));
+    fd.append("is_active", form.is_active ? "true" : "false");
+
+    if (form.imageFile) {
+      fd.append("image", form.imageFile);
+    }
+
+    let res;
+    if (form.id) {
+      res = await updateExperiencePillarAction(form.id, fd);
+    } else {
+      fd.append("section", String(sectionData.id));
+      res = await createExperiencePillarAction(fd);
+    }
+
+    if (res.ok) {
+      const updated = res.data;
+      setShowrooms((prev) => {
+        const next: [ShowroomFormState, ShowroomFormState] = [{ ...prev[0] }, { ...prev[1] }];
+        next[idx] = {
+          ...next[idx],
+          id: updated.id,
+          title: updated.title,
+          youtube_url: updated.youtube_url || "",
+          image_url: updated.image_url || updated.image || next[idx].image_url,
+          imageFile: null,
+          imagePreview: null,
+          is_active: updated.is_active,
+          dirty: false,
+        };
+        return next;
+      });
+      if (showSuccessToast) {
+        showToast({
+          type: "success",
+          title: `Showroom ${form.pillar_number} Saved`,
+          message: "Photo & YouTube video link updated on the homepage.",
+        });
+      }
+      return true;
+    } else {
+      showToast({
+        type: "error",
+        title: `Showroom ${form.pillar_number} Failed`,
+        message: res.error.message || "Could not save showroom card.",
+      });
+      return false;
+    }
+  };
+
+  const handleSaveOne = async (idx: 0 | 1) => {
+    setSavingIdx(idx);
+    try {
+      const ok = await saveSingleShowroom(idx, true);
+      if (ok) router.refresh();
     } finally {
-      setSavingPillar(false);
+      setSavingIdx(null);
+    }
+  };
+
+  const handleSaveBoth = async () => {
+    setSavingAll(true);
+    try {
+      const ok1 = await saveSingleShowroom(0, false);
+      const ok2 = await saveSingleShowroom(1, false);
+      if (ok1 && ok2) {
+        showToast({
+          type: "success",
+          title: "Both Showrooms Saved",
+          message: "Both showroom photos and YouTube video links are now live.",
+        });
+        router.refresh();
+      }
+    } finally {
+      setSavingAll(false);
     }
   };
 
   return (
-    <div className="space-y-10 pb-16">
-      {/* 1. Showrooms Header Configuration */}
-      <form onSubmit={handleSaveSection} className="bg-surface border border-border rounded-xl p-6 shadow-sm space-y-6">
-        <div className="flex items-center justify-between border-b border-border pb-4">
+    <div style={{ display: "flex", flexDirection: "column", gap: "20px", paddingBottom: "48px" }}>
+      {/* 1. Section Heading Bar */}
+      <form
+        onSubmit={handleSaveSection}
+        className="card"
+        style={{ padding: "20px", display: "flex", flexDirection: "column", gap: "16px" }}
+      >
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: "12px",
+            borderBottom: "1px solid var(--divider)",
+            paddingBottom: "12px",
+          }}
+        >
           <div>
-            <h3 className="text-lg font-semibold text-text-primary flex items-center gap-2">
-              <Layers className="w-5 h-5 text-accent" />
-              Showrooms Section Header
-            </h3>
-            <p className="text-sm text-text-secondary mt-1">
-              Controls the section heading on the homepage.
+            <h2
+              style={{
+                margin: 0,
+                fontSize: "16px",
+                fontWeight: 600,
+                display: "flex",
+                alignItems: "center",
+                gap: "8px",
+                color: "var(--text-primary)",
+              }}
+            >
+              <Layers size={18} style={{ color: "var(--action-primary)" }} />
+              Showroom Section Settings
+            </h2>
+            <p style={{ margin: "4px 0 0", fontSize: "12px", color: "var(--text-secondary)" }}>
+              Controls the section heading above the 2 showroom photo cards on the homepage.
             </p>
           </div>
-          <div className="flex items-center gap-3">
-            <span className="text-sm font-medium text-text-secondary">Visible on Homepage:</span>
-            <Switch
-              checked={sectionData.is_active}
-              onChange={(e) => setSectionData({ ...sectionData, is_active: e.target.checked })}
-              disabled={!canChange}
-            />
-          </div>
-        </div>
 
-        <FormField label="Section Title">
-          <Input
-            value={sectionData.title}
-            onChange={(e) => setSectionData({ ...sectionData, title: e.target.value })}
-            placeholder="Inside Our Showrooms"
-            required
+          <Switch
+            id="showroom-section-visible"
+            checked={sectionData.is_active}
+            onChange={(e) => setSectionData({ ...sectionData, is_active: e.target.checked })}
             disabled={!canChange}
+            label="Show on Homepage"
           />
-        </FormField>
-
-        <div className="flex justify-end">
-          <Button
-            type="submit"
-            disabled={!canChange || savingSection}
-            className="flex items-center gap-2"
-          >
-            <Save className="w-4 h-4" />
-            {savingSection ? "Saving Header..." : "Save Section Header"}
-          </Button>
-        </div>
-      </form>
-
-      {/* 2. Showroom Showcase Cards (2 Showrooms) */}
-      <div className="bg-surface border border-border rounded-xl p-6 shadow-sm space-y-6">
-        <div className="border-b border-border pb-4">
-          <h3 className="text-lg font-semibold text-text-primary flex items-center gap-2">
-            <MapPin className="w-5 h-5 text-accent" />
-            Showroom Showcase Cards (Kakrail & Gulshan)
-          </h3>
-          <p className="text-sm text-text-secondary mt-1">
-            Manage high-resolution photography and showroom naming for the 2 showroom cards. Card text is hidden on the homepage for a pure photographic luxury aesthetic.
-          </p>
         </div>
 
-        {/* 2 Showroom Tabs */}
-        <div className="flex flex-wrap gap-2 border-b border-border pb-3">
-          {pillars.map((pillar, idx) => {
-            const num = pillar.pillar_number || `0${idx + 1}`;
-            const isActive = activePillarIndex === idx;
-            const label = idx === 0 ? "Kakrail Flagship Showroom" : "Gulshan Avenue Showroom";
-            return (
-              <button
-                key={pillar.id || idx}
-                type="button"
-                onClick={() => setActivePillarIndex(idx)}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-                  isActive
-                    ? "bg-accent text-accent-foreground shadow-sm"
-                    : "bg-surface-subtle text-text-secondary hover:text-text-primary"
-                }`}
-              >
-                Showroom {num}: {pillarForms[idx]?.title || label}
-              </button>
-            );
-          })}
-        </div>
-
-        {/* Selected Showroom Editor */}
-        <div className="space-y-6 pt-2">
-          <FormField label="Showroom Title / Name" description="Used for identification, image accessibility alt text, and visit scheduling modal context.">
-            <Input
-              value={currentPillar.title}
-              onChange={(e) => handlePillarFieldChange("title", e.target.value)}
-              placeholder={activePillarIndex === 0 ? "Kakrail Flagship Showroom" : "Gulshan Avenue Showroom"}
-              required
-              disabled={!canChange}
-            />
-          </FormField>
-
-          {/* Showroom Media Image Upload */}
-          <div className="space-y-3">
-            <label className="text-sm font-semibold text-text-primary block">
-              Showroom Photographic Image
-            </label>
-            <div className="flex flex-col sm:flex-row items-start sm:items-center gap-6 p-4 border border-border rounded-xl bg-surface-subtle">
-              <div className="w-56 h-36 rounded-lg overflow-hidden border border-border bg-surface flex-shrink-0 relative">
-                {currentPillar.imagePreview || currentPillar.image_url ? (
-                  <img
-                    src={currentPillar.imagePreview || currentPillar.image_url}
-                    alt={currentPillar.title}
-                    className="w-full h-full object-cover"
-                  />
-                ) : (
-                  <div className="w-full h-full flex flex-col items-center justify-center text-text-muted">
-                    <ImageIcon className="w-8 h-8 mb-1 opacity-50" />
-                    <span className="text-xs">No media</span>
-                  </div>
-                )}
-              </div>
-
-              <div className="space-y-3 flex-1">
-                <p className="text-xs text-text-secondary">
-                  Recommended size: 1200×800px (16:10 aspect ratio). Supports high-resolution JPG, PNG, WEBP up to 10MB.
-                </p>
-                <div className="flex items-center gap-3">
-                  <label className="inline-flex items-center gap-2 px-4 py-2 border border-border rounded-lg bg-surface text-sm font-medium hover:bg-surface-hover cursor-pointer transition">
-                    <Upload className="w-4 h-4 text-text-muted" />
-                    <span>Upload New Showroom Image</span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      className="hidden"
-                      onChange={handleImageFileChange}
-                      disabled={!canChange}
-                    />
-                  </label>
-                  {currentPillar.imagePreview && (
-                    <span className="text-xs text-accent">New file staged for save</span>
-                  )}
-                </div>
-              </div>
-            </div>
+        <div
+          style={{
+            display: "flex",
+            flexWrap: "wrap",
+            alignItems: "flex-end",
+            gap: "12px",
+          }}
+        >
+          <div style={{ flex: "1 1 320px" }}>
+            <FormField label="Section Title" id="showroom-section-title">
+              <Input
+                id="showroom-section-title"
+                value={sectionData.title}
+                onChange={(e) => setSectionData({ ...sectionData, title: e.target.value })}
+                placeholder="Inside Our Showrooms"
+                required
+                disabled={!canChange}
+              />
+            </FormField>
           </div>
-
-          {/* Save Showroom Button */}
-          <div className="flex justify-end pt-4 border-t border-border">
+          <div style={{ marginBottom: "12px" }}>
             <Button
-              type="button"
-              onClick={handleSavePillar}
-              disabled={!canChange || savingPillar}
-              className="flex items-center gap-2 min-w-[150px]"
+              type="submit"
+              variant="secondary"
+              disabled={!canChange || savingSection}
+              isLoading={savingSection}
+              leftIcon={<Save size={14} />}
             >
-              <Save className="w-4 h-4" />
-              {savingPillar ? "Saving Showroom..." : `Save Showroom (${currentPillar.title})`}
+              Save Heading
             </Button>
           </div>
         </div>
+      </form>
+
+      {/* 2. Side-by-Side 2 Showroom Cards Header */}
+      <div
+        style={{
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "center",
+          justifyContent: "space-between",
+          gap: "12px",
+        }}
+      >
+        <div>
+          <h2 style={{ margin: 0, fontSize: "16px", fontWeight: 600, color: "var(--text-primary)" }}>
+            2 Showroom Photo Cards &amp; YouTube Videos
+          </h2>
+          <p style={{ margin: "2px 0 0", fontSize: "12px", color: "var(--text-secondary)" }}>
+            Upload a photo and paste its YouTube video link for each card. Clicking a showroom photo on the homepage plays its YouTube video immediately.
+          </p>
+        </div>
+
+        <Button
+          type="button"
+          variant="primary"
+          size="md"
+          onClick={handleSaveBoth}
+          disabled={!canChange || savingAll || savingIdx !== null}
+          isLoading={savingAll}
+          leftIcon={<Save size={14} />}
+        >
+          Save Both Showrooms
+        </Button>
+      </div>
+
+      {/* 3. Side-by-Side Responsive Grid */}
+      <div
+        style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(360px, 1fr))",
+          gap: "16px",
+        }}
+      >
+        {([0, 1] as const).map((idx) => {
+          const slot = showrooms[idx];
+          const ytId = extractYoutubeId(slot.youtube_url);
+          const hasInvalidUrl = Boolean(slot.youtube_url.trim()) && !ytId;
+          const isSavingThis = savingIdx === idx || savingAll;
+          const isDragOver = dragActiveIdx === idx;
+          const inputId = `showroom-file-${idx}`;
+
+          return (
+            <div
+              key={slot.pillar_number}
+              className="card"
+              style={{
+                padding: "20px",
+                display: "flex",
+                flexDirection: "column",
+                gap: "16px",
+                borderColor: slot.dirty ? "var(--action-primary)" : undefined,
+              }}
+            >
+              {/* Card Title Row */}
+              <div
+                style={{
+                  display: "flex",
+                  alignItems: "center",
+                  justifyContent: "space-between",
+                  gap: "8px",
+                  paddingBottom: "10px",
+                  borderBottom: "1px solid var(--divider)",
+                }}
+              >
+                <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                  <span className="ui-badge ui-badge--accent">
+                    Showroom {slot.pillar_number}
+                  </span>
+                  <span style={{ fontSize: "14px", fontWeight: 600, color: "var(--text-primary)" }}>
+                    {slot.title || `Showroom ${slot.pillar_number}`}
+                  </span>
+                </div>
+                {slot.dirty ? (
+                  <span className="ui-badge ui-badge--warning">Unsaved</span>
+                ) : (
+                  <span className="ui-badge ui-badge--success">Live</span>
+                )}
+              </div>
+
+              {/* Photo Dropzone & Preview */}
+              <div style={{ display: "flex", flexDirection: "column", gap: "8px" }}>
+                <label
+                  htmlFor={inputId}
+                  onDragOver={(e) => {
+                    e.preventDefault();
+                    setDragActiveIdx(idx);
+                  }}
+                  onDragLeave={() => setDragActiveIdx(null)}
+                  onDrop={(e) => {
+                    e.preventDefault();
+                    setDragActiveIdx(null);
+                    const file = e.dataTransfer.files?.[0];
+                    if (file && canChange) stageImageFile(idx, file);
+                  }}
+                  style={{
+                    display: "block",
+                    position: "relative",
+                    width: "100%",
+                    aspectRatio: "16 / 10",
+                    borderRadius: "6px",
+                    overflow: "hidden",
+                    border: isDragOver
+                      ? "2px dashed var(--action-primary)"
+                      : "1px solid var(--border-default)",
+                    background: "#0f172a",
+                    cursor: canChange ? "pointer" : "default",
+                  }}
+                >
+                  {slot.imagePreview || slot.image_url ? (
+                    <img
+                      src={slot.imagePreview || slot.image_url}
+                      alt={slot.title}
+                      style={{
+                        width: "100%",
+                        height: "100%",
+                        objectFit: "cover",
+                        display: "block",
+                      }}
+                    />
+                  ) : (
+                    <div
+                      style={{
+                        width: "100%",
+                        height: "100%",
+                        display: "flex",
+                        flexDirection: "column",
+                        alignItems: "center",
+                        justifyContent: "center",
+                        color: "#94a3b8",
+                        gap: "6px",
+                      }}
+                    >
+                      <ImageIcon size={28} />
+                      <span style={{ fontSize: "12px" }}>Click or drag a photo here</span>
+                    </div>
+                  )}
+
+                  {/* Subtle bottom caption bar */}
+                  <div
+                    style={{
+                      position: "absolute",
+                      left: 0,
+                      right: 0,
+                      bottom: 0,
+                      padding: "8px 12px",
+                      background: "linear-gradient(to top, rgba(0,0,0,0.75), transparent)",
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      color: "#ffffff",
+                      fontSize: "11px",
+                    }}
+                  >
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
+                      <Upload size={13} />
+                      {isDragOver
+                        ? "Drop image to upload"
+                        : "Click image or drag & drop to change photo"}
+                    </span>
+                    {ytId ? (
+                      <span
+                        style={{
+                          display: "inline-flex",
+                          alignItems: "center",
+                          gap: "4px",
+                          background: "rgba(220, 38, 38, 0.9)",
+                          padding: "2px 8px",
+                          borderRadius: "999px",
+                          fontWeight: 600,
+                        }}
+                      >
+                        <Play size={10} fill="currentColor" /> Video Linked
+                      </span>
+                    ) : null}
+                  </div>
+                </label>
+
+                <input
+                  id={inputId}
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/*"
+                  style={{ display: "none" }}
+                  disabled={!canChange}
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) stageImageFile(idx, file);
+                    e.currentTarget.value = "";
+                  }}
+                />
+
+                <div
+                  style={{
+                    display: "flex",
+                    flexWrap: "wrap",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: "8px",
+                  }}
+                >
+                  <div style={{ display: "flex", alignItems: "center", gap: "8px" }}>
+                    <label
+                      htmlFor={inputId}
+                      className="ui-button ui-button--secondary ui-button--sm"
+                      style={{ cursor: canChange ? "pointer" : "not-allowed" }}
+                    >
+                      <Upload size={13} />
+                      <span>{slot.imageFile ? "Choose Another Photo" : "Upload New Photo"}</span>
+                    </label>
+                    {slot.imageFile ? (
+                      <>
+                        <span className="ui-badge ui-badge--accent" style={{ textTransform: "none" }}>
+                          {slot.imageFile.name}
+                        </span>
+                        <button
+                          type="button"
+                          className="ui-button ui-button--ghost ui-button--sm"
+                          onClick={() => updateSlot(idx, { imageFile: null, imagePreview: null })}
+                          title="Cancel new image"
+                        >
+                          <X size={13} />
+                        </button>
+                      </>
+                    ) : null}
+                  </div>
+                  <span style={{ fontSize: "11px", color: "var(--text-muted)" }}>
+                    1200×800 (16:10) • JPG/PNG/WEBP
+                  </span>
+                </div>
+              </div>
+
+              {/* Showroom Name */}
+              <FormField
+                label="Showroom Name"
+                id={`showroom-title-${idx}`}
+              >
+                <Input
+                  id={`showroom-title-${idx}`}
+                  value={slot.title}
+                  onChange={(e) => updateSlot(idx, { title: e.target.value })}
+                  placeholder={idx === 0 ? "Kakrail Flagship Showroom" : "Gulshan Avenue Showroom"}
+                  disabled={!canChange}
+                />
+              </FormField>
+
+              {/* YouTube Video URL Input */}
+              <div style={{ display: "flex", flexDirection: "column", gap: "6px" }}>
+                <div
+                  style={{
+                    display: "flex",
+                    alignItems: "center",
+                    justifyContent: "space-between",
+                    gap: "8px",
+                  }}
+                >
+                  <label
+                    htmlFor={`showroom-yt-${idx}`}
+                    className="ui-form-field__label"
+                    style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}
+                  >
+                    <Video size={15} style={{ color: "#dc2626" }} />
+                    <span>YouTube Video Link (Plays on Image Click)</span>
+                  </label>
+                  {slot.youtube_url ? (
+                    <button
+                      type="button"
+                      className="ui-button ui-button--ghost ui-button--sm"
+                      onClick={() => {
+                        updateSlot(idx, { youtube_url: "" });
+                        if (previewVideoIdx === idx) setPreviewVideoIdx(null);
+                      }}
+                      disabled={!canChange}
+                    >
+                      Clear
+                    </button>
+                  ) : null}
+                </div>
+
+                <Input
+                  id={`showroom-yt-${idx}`}
+                  type="url"
+                  value={slot.youtube_url}
+                  onChange={(e) => updateSlot(idx, { youtube_url: e.target.value })}
+                  placeholder="https://www.youtube.com/watch?v=... or https://youtu.be/..."
+                  isError={hasInvalidUrl}
+                  disabled={!canChange}
+                />
+
+                {ytId ? (
+                  <div
+                    style={{
+                      display: "flex",
+                      alignItems: "center",
+                      justifyContent: "space-between",
+                      gap: "8px",
+                      fontSize: "12px",
+                      color: "var(--success)",
+                    }}
+                  >
+                    <span style={{ display: "inline-flex", alignItems: "center", gap: "5px" }}>
+                      <CheckCircle2 size={14} />
+                      Valid YouTube video detected (ID: <code>{ytId}</code>)
+                    </span>
+                    <button
+                      type="button"
+                      className="ui-button ui-button--secondary ui-button--sm"
+                      onClick={() => setPreviewVideoIdx(previewVideoIdx === idx ? null : idx)}
+                    >
+                      <Play size={12} />
+                      <span>{previewVideoIdx === idx ? "Hide Preview" : "Test Video"}</span>
+                    </button>
+                  </div>
+                ) : hasInvalidUrl ? (
+                  <span
+                    style={{
+                      display: "inline-flex",
+                      alignItems: "center",
+                      gap: "5px",
+                      fontSize: "12px",
+                      color: "var(--danger)",
+                    }}
+                  >
+                    <AlertCircle size={14} />
+                    Enter a valid YouTube URL (e.g. youtube.com/watch?v=... or youtu.be/...)
+                  </span>
+                ) : (
+                  <span style={{ fontSize: "11px", color: "var(--text-muted)" }}>
+                    Leave empty to open appointment booking, or paste a YouTube link to play the video on click.
+                  </span>
+                )}
+
+                {previewVideoIdx === idx && ytId ? (
+                  <div
+                    style={{
+                      marginTop: "6px",
+                      aspectRatio: "16 / 9",
+                      borderRadius: "6px",
+                      overflow: "hidden",
+                      border: "1px solid var(--border-default)",
+                      background: "#000000",
+                    }}
+                  >
+                    <iframe
+                      src={`https://www.youtube-nocookie.com/embed/${ytId}?rel=0`}
+                      title={`${slot.title} Preview`}
+                      style={{ width: "100%", height: "100%", border: 0 }}
+                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                      allowFullScreen
+                    />
+                  </div>
+                ) : null}
+              </div>
+
+              {/* Save Card Footer */}
+              <div
+                style={{
+                  marginTop: "auto",
+                  paddingTop: "12px",
+                  borderTop: "1px solid var(--divider)",
+                  display: "flex",
+                  justifyContent: "flex-end",
+                }}
+              >
+                <Button
+                  type="button"
+                  variant="primary"
+                  size="md"
+                  onClick={() => handleSaveOne(idx)}
+                  disabled={!canChange || isSavingThis}
+                  isLoading={savingIdx === idx}
+                  leftIcon={<Save size={14} />}
+                >
+                  Save Showroom {slot.pillar_number}
+                </Button>
+              </div>
+            </div>
+          );
+        })}
       </div>
     </div>
   );

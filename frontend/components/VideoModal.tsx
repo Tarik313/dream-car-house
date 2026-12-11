@@ -25,7 +25,7 @@ export default function VideoModal({
         sub: `${settings?.tagline || "Where Extraordinary Dreams Meet The Road"} • Dhaka`,
         embed: activeVideo,
       }
-    : VIDEO_CONFIGS[activeVideo] || VIDEO_CONFIGS.reel;
+    : VIDEO_CONFIGS[activeVideo as keyof typeof VIDEO_CONFIGS] || VIDEO_CONFIGS.reel;
 
   const addressText = branches.length > 0
     ? branches.map((b) => `${b.short_name || b.name}: ${b.address}`).join(" • ")

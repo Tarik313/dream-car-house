@@ -4773,6 +4773,32 @@ button {
   pointer-events: none;
 }
 
+.showroom-play-badge {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: 60px;
+  height: 60px;
+  border-radius: 50%;
+  background: rgba(10, 12, 16, 0.65);
+  backdrop-filter: blur(8px);
+  border: 1.5px solid rgba(255, 255, 255, 0.45);
+  color: #ffffff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: none;
+  transition: transform 0.25s ease, background 0.25s ease, border-color 0.25s ease, color 0.25s ease;
+}
+
+.showroom-photo-card:hover .showroom-play-badge {
+  transform: translate(-50%, -50%) scale(1.08);
+  background: rgba(229, 207, 155, 0.92);
+  border-color: #e5cf9b;
+  color: #050608;
+}
+
 .showroom-badge {
   position: absolute;
   top: 1rem;

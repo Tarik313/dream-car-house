@@ -204,6 +204,7 @@ export interface PublicExperiencePillar {
   title: string;
   description: string;
   image?: string | null;
+  youtube_url?: string | null;
   tags: string[];
   order: number;
 }

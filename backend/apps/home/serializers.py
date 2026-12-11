@@ -349,6 +349,7 @@ class PublicExperiencePillarSerializer(serializers.ModelSerializer, OptimizedIma
             'title',
             'description',
             'image',
+            'youtube_url',
             'tags',
             'order',
         ]

@@ -90,6 +90,13 @@ class ExperiencePillar(models.Model):
         verbose_name=_("Pillar Feature Tags"),
         help_text=_("Array of tag strings, e.g. ['Soundproof Suite', 'Ceremonial Reveal']"),
     )
+    youtube_url = models.CharField(
+        max_length=500,
+        default="",
+        blank=True,
+        verbose_name=_("YouTube Video URL"),
+        help_text=_("YouTube video link played when clicking this showroom image."),
+    )
     order = models.PositiveIntegerField(
         default=1,
         verbose_name=_("Display Order"),

@@ -885,9 +885,9 @@ export const getExperienceSection = cache(async (): Promise<PublicExperienceSect
   const d = json.data;
   const pillars = Array.isArray(d.pillars) ? d.pillars : [];
 
-  if (pillars.length < 3) {
+  if (pillars.length < 2) {
     throw new Error(
-      `Experience Section has fewer than 3 active pillars (${pillars.length} found). At least 3 active pillars are required for publication.`
+      `Experience Section has fewer than 2 active pillars (${pillars.length} found). At least 2 active pillars are required for publication.`
     );
   }
 

@@ -33,8 +33,8 @@ interface UIContextType {
   closeAppointmentModal: () => void;
 
   // Video Lightbox Modal
-  activeVideo: "reel" | "tour" | null;
-  openVideoModal: (type: "reel" | "tour") => void;
+  activeVideo: string | null;
+  openVideoModal: (type: string) => void;
   closeVideoModal: () => void;
 
   // Gallery Lightbox Modal
@@ -71,7 +71,7 @@ export function UIProvider({ children }: { children: React.ReactNode }) {
     carYear?: number;
     branchId?: string;
   }>({});
-  const [activeVideo, setActiveVideo] = useState<"reel" | "tour" | null>(null);
+  const [activeVideo, setActiveVideo] = useState<string | null>(null);
   const [galleryLightboxIndex, setGalleryLightboxIndex] = useState<number | null>(null);
   const [galleryPhotos, setGalleryPhotos] = useState<GalleryPhoto[]>([]);
   const [isCompareOpen, setIsCompareOpen] = useState(false);
@@ -123,7 +123,7 @@ export function UIProvider({ children }: { children: React.ReactNode }) {
     setAppointmentPrefill({});
   };
 
-  const openVideoModal = (type: "reel" | "tour") => setActiveVideo(type);
+  const openVideoModal = (type: string) => setActiveVideo(type);
   const closeVideoModal = () => setActiveVideo(null);
 
   const openGalleryLightbox = (index: number, photos?: GalleryPhoto[]) => {

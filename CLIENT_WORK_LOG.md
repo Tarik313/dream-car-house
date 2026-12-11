@@ -26,4 +26,12 @@ This log tracks every task and update implemented from **2026-12-11 (19:38 BST)*
      - Cleaned static `19+` strings from database record, seed command, and dashboard placeholders.
    - **Files:** `frontend/app/page.tsx`, `frontend/components/VisualChronicles.tsx`, `dashboard/app/workspace/content/visual-chronicles/chronicles-client.tsx`, `backend/apps/home/management/commands/seed_chronicles_sanctuary.py`
 
+4. **Showrooms Section ("Inside Our Showrooms") — Side-by-Side Image Upload + Click-to-Play YouTube Video Support**
+   - **What was done:**
+     - **Backend:** Added `youtube_url` field & migration (`0043_experiencepillar_youtube_url.py`) to `ExperiencePillar`, exposed it in both public & management serializers, and fixed a bug in `ExperiencePillarManagementSerializer.validate_image` where a missing `return value` prevented uploaded images from saving.
+     - **Dashboard (`/workspace/content/experience`):** Renamed sidebar item & added a Workspace Overview card labeled `"Inside Our Showrooms"` so it is immediately easy to find. Rebuilt the management page cleanly using the dashboard's native UI styling with a side-by-side layout for both Showroom cards, drag-and-drop/click photo upload with instant `16:10` preview, live YouTube link validator + `"Test Video"` preview, single/batch save buttons, and automatic homepage cache revalidation.
+     - **Frontend:** Updated `ExperiencePillars` and `getExperienceSection()` (allowing 2+ active pillars) so clicking either Showroom photo launches its linked YouTube video directly inside the cinema video modal (`openVideoModal`), with a clean centered play button indicator when a video link is configured.
+   - **Files:** `backend/apps/home/models/experience_model.py`, `backend/apps/home/migrations/0043_experiencepillar_youtube_url.py`, `backend/apps/home/serializers.py`, `backend/apps/dashboard_api/serializers.py`, `backend/apps/dashboard_api/views.py`, `frontend/components/ExperiencePillars.tsx`, `frontend/app/dream-car-house.css`, `frontend/lib/types.ts`, `frontend/lib/server/api.ts`, `dashboard/lib/navigation.ts`, `dashboard/app/workspace/page.tsx`, `dashboard/lib/types.ts`, `dashboard/app/actions/consultation_experience.ts`, `dashboard/app/workspace/content/experience/page.tsx`, `dashboard/app/workspace/content/experience/experience-client.tsx`
+
+
 

@@ -39,7 +39,7 @@ export default async function ExperienceSectionPage() {
     <>
       <PageHeader
         href="/workspace/content/experience"
-        description="Configure homepage Showrooms section: Section title and the 2 showroom photo showcase cards (Kakrail Flagship & Gulshan Avenue)."
+        description="Inside Our Showrooms — Upload both showroom photos and set click-to-play YouTube video links for the homepage."
       />
       <ExperienceClient
         initialData={res.data}
