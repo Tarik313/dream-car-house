@@ -74,3 +74,9 @@ This log tracks every task and update implemented from **2026-12-11 (19:38 BST)*
     - **What was done:**
       - Removed the unused `CTA Eyebrow` (`footer_cta_tagline`) input field from `Site Settings` -> `Footer Call-to-Action Banner` in `site-settings-client.tsx` (leaving cleanly aligned `CTA Main Heading` and `WhatsApp Button Text` fields).
     - **Files:** `dashboard/app/workspace/site-settings/site-settings-client.tsx`
+12. **Car Details `View Facebook` Button & Per-Car Facebook URL Management**
+    - **What was done:**
+      - **Backend (`0044_inventory_facebook_url`):** Added `facebook_url` (`URLField`, optional) on `Inventory` model and exposed it in `InventoryDetailSerializer` and `InventoryDetailManagementSerializer`.
+      - **Dashboard (`form-client.tsx` & `types.ts`):** Added a `Facebook URL` input inside **Inventory → Edit/Add Car → Media & Gallery** tab right below `Youtube Video URL` so each vehicle can have its own specific Facebook post/video URL (falling back to **Social Links** Facebook URL if left blank).
+      - **Frontend (`VehicleDetailClient.tsx` & `dream-car-house.css`):** Added the Facebook-branded `#1877f2` **`View Facebook`** button directly below **`Call Us`** (under `CHAT ON WHATSAPP`) in the right sidebar across both Night & Day modes.
+    - **Files:** `backend/apps/inventory/models/inventory_model.py`, `backend/apps/inventory/migrations/0044_inventory_facebook_url.py`, `backend/apps/inventory/serializers.py`, `backend/apps/dashboard_api/serializers.py`, `dashboard/lib/types.ts`, `dashboard/app/workspace/inventory/new/form-client.tsx`, `frontend/lib/types.ts`, `frontend/lib/showroomData.ts`, `frontend/lib/server/api.ts`, `frontend/app/cars/[slug]/VehicleDetailClient.tsx`, `frontend/app/dream-car-house.css`

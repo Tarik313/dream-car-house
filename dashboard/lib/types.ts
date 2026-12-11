@@ -121,6 +121,7 @@ export type InventoryDetailItem = InventoryListItem & {
   color: string | null;
   slightly_negotiable: string;
   youtube: string | null;
+  facebook_url: string | null;
   inventory_images: InventoryGalleryImage[];
   description: string | null;
   h1_title: string;

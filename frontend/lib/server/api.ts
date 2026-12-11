@@ -420,6 +420,7 @@ export function mapBackendCarToVehicle(car: Record<string, unknown>): PublicVehi
     condition: typeof car.condition === "string" ? car.condition : undefined,
     body_style: typeof car.body_style === "string" ? car.body_style : undefined,
     youtube: typeof car.youtube === "string" ? car.youtube : undefined,
+    facebook_url: typeof car.facebook_url === "string" ? car.facebook_url : undefined,
     slightly_negotiable: typeof car.slightly_negotiable === "string" ? car.slightly_negotiable : undefined,
     h1_title: typeof car.h1_title === "string" ? car.h1_title : undefined,
     target_keyword: typeof car.target_keyword === "string" ? car.target_keyword : undefined,

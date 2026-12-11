@@ -579,6 +579,14 @@ export function InventoryFormClient({
             <Input name="youtube" defaultValue={initialCar?.youtube || ""} placeholder="https://www.youtube.com/watch?v=..." />
           </FormField>
 
+          <FormField
+            label="Facebook URL"
+            error={fieldErrors.facebook_url}
+            description="Shown on the 'View Facebook' button on this car's detail page (falls back to Social Links if left blank)."
+          >
+            <Input name="facebook_url" defaultValue={initialCar?.facebook_url || ""} placeholder="https://www.facebook.com/..." />
+          </FormField>
+
           {isEdit && (
             <div style={{ marginTop: "var(--space-4)", borderTop: "1px solid var(--border)", paddingTop: "var(--space-4)" }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: "var(--space-3)", flexWrap: "wrap", gap: "var(--space-2)" }}>

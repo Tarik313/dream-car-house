@@ -132,7 +132,7 @@ class InventoryDetailSerializer(serializers.ModelSerializer, OptimizedImageSeria
             'id', 'name', 'car_type', 'brand', 'model', 'model_name', 'year', 'engine_capacity', 'fuel_type', 'mileage', 'price',
             'raw_price', 'is_call_for_price', 'branch', 'registration_number',
             'transmission', 'drive_type', 'wheel_base', 'color', 'condition', 'registered', 'body_style',
-            'feature_image', 'description', 'youtube', 'status', 'slightly_negotiable', 'inventory_images',
+            'feature_image', 'description', 'youtube', 'facebook_url', 'status', 'slightly_negotiable', 'inventory_images',
             'slug', 'meta_title', 'meta_description', 'canonical_url',
             'featured_image_alt', 'indexing', 'schema_data',
             'h1_title', 'target_keyword',

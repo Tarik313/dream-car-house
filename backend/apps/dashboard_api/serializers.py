@@ -271,6 +271,7 @@ class InventoryDetailManagementSerializer(serializers.ModelSerializer):
     branch = serializers.PrimaryKeyRelatedField(queryset=ShowroomBranch.objects.all(), required=False, allow_null=True)
     body_style = serializers.PrimaryKeyRelatedField(queryset=BodyStyle.objects.all(), required=False, allow_null=True)
     youtube = serializers.URLField(max_length=500, required=False, allow_blank=True, allow_null=True)
+    facebook_url = serializers.URLField(max_length=500, required=False, allow_blank=True, allow_null=True)
 
     def get_branch_detail(self, obj):
         if not obj.branch:
@@ -326,6 +327,7 @@ class InventoryDetailManagementSerializer(serializers.ModelSerializer):
             # Media
             "feature_image",
             "youtube",
+            "facebook_url",
             "inventory_images",
             # Description
             "description",

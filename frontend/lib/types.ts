@@ -117,6 +117,7 @@ export interface PublicVehicle {
   condition?: string;
   body_style?: string;
   youtube?: string;
+  facebook_url?: string;
   slightly_negotiable?: string;
   h1_title?: string;
   target_keyword?: string;

@@ -12193,6 +12193,40 @@ button {
   transform: translateY(-2px);
 }
 
+.dch-btn-facebook,
+[data-theme="light"] .dch-btn-facebook {
+  background: #1877f2 !important;
+  color: #ffffff !important;
+  border: 1px solid transparent !important;
+  box-shadow: none !important;
+  justify-content: center;
+  gap: 0.6rem;
+}
+
+.dch-btn-facebook:hover,
+[data-theme="light"] .dch-btn-facebook:hover {
+  background: #166fe5 !important;
+  color: #ffffff !important;
+  border-color: transparent !important;
+  transform: translateY(-2px);
+}
+
+.dch-btn-facebook .dch-vip-btn-text {
+  text-align: center;
+}
+
+.dch-btn-facebook .btn-main-title,
+[data-theme="light"] .dch-btn-facebook .btn-main-title {
+  color: #ffffff !important;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  font-size: 0.875rem;
+}
+
+.dch-facebook-icon-wrap svg {
+  fill: #ffffff !important;
+}
+
 .dch-vip-btn-icon {
   display: flex;
   align-items: center;

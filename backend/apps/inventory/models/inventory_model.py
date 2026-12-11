@@ -205,6 +205,12 @@ class Inventory(BaseModel):
         blank=True,
         verbose_name=_("Youtube URL")
     )
+    facebook_url = models.URLField(
+        max_length=500,
+        null=True,
+        blank=True,
+        verbose_name=_("Facebook URL")
+    )
     is_featured = models.BooleanField(
         default=False,
         verbose_name=_("Is Featured?")
