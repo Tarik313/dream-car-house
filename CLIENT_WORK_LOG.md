@@ -70,3 +70,7 @@ This log tracks every task and update implemented from **2026-12-11 (19:38 BST)*
       - Updated `renderCtaTitle()` in `Footer.tsx` to dynamically highlight `"one step"`, `"one message"`, `"one call"`, `"one click"`, etc. using `.footer-cta-em` (preserving the warm gold italic accent `#e6cfa3` / `#b45309`).
       - Updated the Footer CTA buttons in `Footer.tsx` and `dream-car-house.css` to match the Car Details sidebar buttons (`#25d366` solid green WhatsApp button with `#08140c` dark ink/icon and light `400` font-weight, plus `"Call Us"` outline button instead of displaying the raw phone number, styled cleanly in both Night & Day modes).
     - **Files:** `frontend/components/Footer.tsx`, `frontend/app/dream-car-house.css`
+11. **Remove Unused `CTA Eyebrow` Field from Dashboard Site Settings**
+    - **What was done:**
+      - Removed the unused `CTA Eyebrow` (`footer_cta_tagline`) input field from `Site Settings` -> `Footer Call-to-Action Banner` in `site-settings-client.tsx` (leaving cleanly aligned `CTA Main Heading` and `WhatsApp Button Text` fields).
+    - **Files:** `dashboard/app/workspace/site-settings/site-settings-client.tsx`
