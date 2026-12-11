@@ -33,5 +33,12 @@ This log tracks every task and update implemented from **2026-12-11 (19:38 BST)*
      - **Frontend:** Updated `ExperiencePillars` and `getExperienceSection()` (allowing 2+ active pillars) so clicking either Showroom photo launches its linked YouTube video directly inside the cinema video modal (`openVideoModal`), with a clean centered play button indicator when a video link is configured.
    - **Files:** `backend/apps/home/models/experience_model.py`, `backend/apps/home/migrations/0043_experiencepillar_youtube_url.py`, `backend/apps/home/serializers.py`, `backend/apps/dashboard_api/serializers.py`, `backend/apps/dashboard_api/views.py`, `frontend/components/ExperiencePillars.tsx`, `frontend/app/dream-car-house.css`, `frontend/lib/types.ts`, `frontend/lib/server/api.ts`, `dashboard/lib/navigation.ts`, `dashboard/app/workspace/page.tsx`, `dashboard/lib/types.ts`, `dashboard/app/actions/consultation_experience.ts`, `dashboard/app/workspace/content/experience/page.tsx`, `dashboard/app/workspace/content/experience/experience-client.tsx`
 
+5. **Fix `Show on Homepage` Toggle for Showrooms Section**
+   - **What was done:**
+     - Removed static `defaultPillars` fallback rendering from `ExperiencePillars.tsx` when the section is unpublished (`experience === null`), so turning OFF `Show on Homepage` genuinely hides the Showrooms section instead of showing fallback dummy images.
+     - Updated the `Show on Homepage` switch in `/workspace/content/experience` to auto-save and immediately update the homepage live.
+   - **Files:** `frontend/components/ExperiencePillars.tsx`, `dashboard/app/workspace/content/experience/experience-client.tsx`
+
+
 
 

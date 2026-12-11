@@ -51,39 +51,12 @@ export default function ExperiencePillars({
 } = {}) {
   const { openAppointmentModal, openVideoModal } = useUI();
 
-  const title = experience?.title || "Inside Our Showrooms";
+  if (!experience || !experience.pillars || experience.pillars.length === 0) {
+    return null;
+  }
 
-  const defaultPillars: PublicExperiencePillar[] = [
-    {
-      id: 1,
-      pillar_number: "01",
-      badge: "MAIN FLAGSHIP",
-      title: "Kakrail Flagship Showroom",
-      description: "18, Shaheed Captain Monsur Ali Soroni, Kakrail, Dhaka",
-      image: "/assets/dch-night-showroom.webp",
-      youtube_url: "",
-      tags: ["Main Display Floor", "Handover Vault"],
-      order: 1,
-    },
-    {
-      id: 2,
-      pillar_number: "02",
-      badge: "GULSHAN AVENUE",
-      title: "Gulshan Avenue Showroom",
-      description: "House #07, Road #127, Gulshan Avenue, Dhaka",
-      image: "https://images.unsplash.com/photo-1568605117036-5fe5e7bab0b7?auto=format&fit=crop&w=1200&q=85",
-      youtube_url: "",
-      tags: ["Executive Consultation", "VIP Coffee Bar"],
-      order: 2,
-    },
-  ];
-
-  // Exactly 2 showroom cards
-  const rawPillars =
-    experience?.pillars && experience.pillars.length > 0
-      ? experience.pillars
-      : defaultPillars;
-  const pillars = rawPillars.slice(0, 2);
+  const title = experience.title || "Inside Our Showrooms";
+  const pillars = experience.pillars.slice(0, 2);
 
   const handleCardActivate = (pillar: PublicExperiencePillar) => {
     const embedUrl = extractYoutubeEmbedUrl(pillar.youtube_url);

@@ -171,8 +171,7 @@ export function ExperienceClient({
     updateSlot(idx, { imageFile: file, imagePreview: previewUrl, dirty: true });
   };
 
-  const handleSaveSection = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const saveSectionSettings = async (nextTitle: string, nextActive: boolean) => {
     if (!canChange) {
       showToast({
         type: "error",
@@ -184,25 +183,27 @@ export function ExperienceClient({
     setSavingSection(true);
     try {
       const fd = new FormData();
-      fd.append("title", sectionData.title);
+      fd.append("title", nextTitle);
       fd.append("subtitle", "");
       fd.append("video_cta_label", "");
       fd.append("video_target", "");
-      fd.append("is_active", sectionData.is_active ? "true" : "false");
+      fd.append("is_active", nextActive ? "true" : "false");
 
       const res = await updateExperienceSectionAction(fd);
       if (res.ok) {
         showToast({
           type: "success",
-          title: "Heading Saved",
-          message: "Homepage Showroom section heading updated live.",
+          title: nextActive ? "Showrooms Visible" : "Showrooms Hidden",
+          message: nextActive
+            ? "Inside Our Showrooms is now visible on the homepage."
+            : "Inside Our Showrooms is now hidden from the homepage.",
         });
         router.refresh();
       } else {
         showToast({
           type: "error",
           title: "Save Failed",
-          message: res.error.message || "Could not update section heading.",
+          message: res.error.message || "Could not update section settings.",
         });
       }
     } catch (err: unknown) {
@@ -214,6 +215,11 @@ export function ExperienceClient({
     } finally {
       setSavingSection(false);
     }
+  };
+
+  const handleSaveSection = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await saveSectionSettings(sectionData.title, sectionData.is_active);
   };
 
   const saveSingleShowroom = async (idx: 0 | 1, showSuccessToast = true): Promise<boolean> => {
@@ -354,8 +360,12 @@ export function ExperienceClient({
           <Switch
             id="showroom-section-visible"
             checked={sectionData.is_active}
-            onChange={(e) => setSectionData({ ...sectionData, is_active: e.target.checked })}
-            disabled={!canChange}
+            onChange={(e) => {
+              const nextActive = e.target.checked;
+              setSectionData({ ...sectionData, is_active: nextActive });
+              saveSectionSettings(sectionData.title, nextActive);
+            }}
+            disabled={!canChange || savingSection}
             label="Show on Homepage"
           />
         </div>
