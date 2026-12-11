@@ -36,14 +36,24 @@ export async function getVisualChroniclesSectionDashboardAction(): Promise<ApiRe
 }
 
 export async function updateVisualChroniclesSectionAction(
-  formData: FormData
+  payload: Record<string, unknown> | FormData
 ): Promise<ApiResult<VisualChroniclesSectionItem>> {
   const { origin, cookieHeader, csrftoken } = await getAuthContext();
+  const body =
+    payload instanceof FormData
+      ? Object.fromEntries(
+          Array.from(payload.entries()).map(([k, v]) => [
+            k,
+            k === "is_active" ? v === "true" : String(v),
+          ])
+        )
+      : payload;
+
   const res = await requestDashboard<VisualChroniclesSectionItem>({
     origin,
     path: "visual-chronicles/",
     method: "POST",
-    body: formData,
+    body,
     cookie: cookieHeader,
     csrfToken: csrftoken,
     decode: (val) => val as VisualChroniclesSectionItem,

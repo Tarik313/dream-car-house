@@ -1908,6 +1908,16 @@ class VisualChroniclesSectionManagementSerializer(serializers.ModelSerializer):
             "updated_at",
         ]
         read_only_fields = ["id", "items", "updated_at"]
+        extra_kwargs = {
+            "heading": {"required": False, "allow_blank": False},
+            "subtitle": {"required": False, "allow_blank": True},
+            "stats_number": {"required": False, "allow_blank": True},
+            "stats_label": {"required": False, "allow_blank": True},
+            "archive_tag": {"required": False, "allow_blank": True},
+            "archive_description": {"required": False, "allow_blank": True},
+            "archive_cta_label": {"required": False, "allow_blank": True},
+            "archive_cta_url": {"required": False, "allow_blank": True},
+        }
 
     def validate(self, attrs):
         is_active = attrs.get("is_active", self.instance.is_active if self.instance else False)

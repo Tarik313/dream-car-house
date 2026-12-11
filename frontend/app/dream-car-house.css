@@ -5542,6 +5542,15 @@ button {
   }
 }
 
+.atelier-media-footer--cta-only,
+[data-theme="light"] .atelier-media-footer--cta-only {
+  background: transparent !important;
+  border: none !important;
+  padding: 0.25rem 0 0 !important;
+  justify-content: center !important;
+  box-shadow: none !important;
+}
+
 .media-footer-info {
   display: flex;
   flex-direction: column;

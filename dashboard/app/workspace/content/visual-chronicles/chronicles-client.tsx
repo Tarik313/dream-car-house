@@ -53,17 +53,15 @@ export function ChroniclesClient({
   const [isPending, startTransition] = useTransition();
   const [togglingId, setTogglingId] = useState<number | null>(null);
 
-  // Section fields
-  const [heading, setHeading] = useState(section.heading || "Media & Gallery");
-  const [subtitle, setSubtitle] = useState(section.subtitle || "");
-  const [statsNumber] = useState(section.stats_number || "-");
-  const [statsLabel] = useState(section.stats_label || "Showroom Gallery");
-  const [archiveTag, setArchiveTag] = useState(section.archive_tag || "SHOWROOM ARCHIVE EDITIONS");
-  const [archiveDesc, setArchiveDesc] = useState(section.archive_description || "");
-  const [archiveCtaLabel, setArchiveCtaLabel] = useState(
-    section.archive_cta_label || "See All Gallery & Media"
-  );
-  const [archiveCtaUrl, setArchiveCtaUrl] = useState(section.archive_cta_url || "/gallery");
+  // Section fields (use ?? so intentional empty strings persist after reload)
+  const [heading, setHeading] = useState(section.heading ?? "Media & Gallery");
+  const [subtitle, setSubtitle] = useState(section.subtitle ?? "");
+  const [statsNumber] = useState(section.stats_number ?? "-");
+  const [statsLabel] = useState(section.stats_label ?? "Showroom Gallery");
+  const [archiveTag, setArchiveTag] = useState(section.archive_tag ?? "");
+  const [archiveDesc, setArchiveDesc] = useState(section.archive_description ?? "");
+  const [archiveCtaLabel, setArchiveCtaLabel] = useState(section.archive_cta_label ?? "");
+  const [archiveCtaUrl, setArchiveCtaUrl] = useState(section.archive_cta_url ?? "/gallery");
   const [isActive, setIsActive] = useState(section.is_active);
 
   const sortedItems = [...section.items].sort((a, b) => a.order - b.order || a.id - b.id);
@@ -74,20 +72,26 @@ export function ChroniclesClient({
     if (!canChange) return;
 
     startTransition(async () => {
-      const formData = new FormData();
-      formData.set("heading", heading);
-      formData.set("subtitle", subtitle);
-      formData.set("stats_number", statsNumber);
-      formData.set("stats_label", statsLabel);
-      formData.set("archive_tag", archiveTag);
-      formData.set("archive_description", archiveDesc);
-      formData.set("archive_cta_label", archiveCtaLabel);
-      formData.set("archive_cta_url", archiveCtaUrl);
-      formData.set("is_active", isActive ? "true" : "false");
-
-      const res = await updateVisualChroniclesSectionAction(formData);
+      const res = await updateVisualChroniclesSectionAction({
+        heading: heading.trim() || "Media & Gallery",
+        subtitle: subtitle.trim(),
+        stats_number: statsNumber,
+        stats_label: statsLabel,
+        archive_tag: archiveTag.trim(),
+        archive_description: archiveDesc.trim(),
+        archive_cta_label: archiveCtaLabel.trim(),
+        archive_cta_url: archiveCtaUrl.trim() || "/gallery",
+        is_active: isActive,
+      });
       if (res.ok) {
         setSection(res.data);
+        setHeading(res.data.heading ?? "");
+        setSubtitle(res.data.subtitle ?? "");
+        setArchiveTag(res.data.archive_tag ?? "");
+        setArchiveDesc(res.data.archive_description ?? "");
+        setArchiveCtaLabel(res.data.archive_cta_label ?? "");
+        setArchiveCtaUrl(res.data.archive_cta_url ?? "/gallery");
+        setIsActive(Boolean(res.data.is_active));
         showToast({
           type: "success",
           title: "Settings Saved",
@@ -270,7 +274,7 @@ export function ChroniclesClient({
           <FormField
             label="Footer Live Tag"
             id="mg-archive-tag"
-            description="Total count is prepended automatically"
+            description="Total count is prepended automatically. Leave blank to hide."
           >
             <Input
               id="mg-archive-tag"
@@ -306,7 +310,11 @@ export function ChroniclesClient({
           </FormField>
         </div>
 
-        <FormField label="Footer Description" id="mg-archive-desc">
+        <FormField
+          label="Footer Description"
+          id="mg-archive-desc"
+          description="Leave blank to hide on the homepage."
+        >
           <Input
             id="mg-archive-desc"
             value={archiveDesc}

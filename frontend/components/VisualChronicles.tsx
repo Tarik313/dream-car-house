@@ -25,10 +25,11 @@ export default function VisualChronicles({
   const rawSubtitle = chronicles?.subtitle || "";
   const subtitle = rawSubtitle.includes("Curated high-resolution photography") ? "" : rawSubtitle;
 
-  const archiveDesc =
-    chronicles?.archive_description ||
-    "Explore high-definition exterior profiles, handcrafted cockpits, and delivery chronicles.";
-  const archiveUrl = chronicles?.archive_cta_url || "/gallery";
+  const hasSectionRecord = Boolean(chronicles);
+  const archiveDesc = hasSectionRecord
+    ? (chronicles?.archive_description ?? "").trim()
+    : "Explore high-definition exterior profiles, handcrafted cockpits, and delivery chronicles.";
+  const archiveUrl = (chronicles?.archive_cta_url || "/gallery").trim() || "/gallery";
 
   const defaultItems: PublicVisualChroniclesItem[] = [
     {
@@ -127,21 +128,25 @@ export default function VisualChronicles({
       ? totalGalleryPhotos
       : sourceItems.length;
 
-  const rawTag = (chronicles?.archive_tag || "SHOWROOM ARCHIVE EDITIONS").trim();
-  const cleanTagBase =
-    rawTag
-      .replace(/\{count\}/gi, "")
-      .replace(/^\d+\+?\s*/, "")
-      .trim() || "SHOWROOM ARCHIVE EDITIONS";
-  const archiveTag = `${dynamicPhotoCount} ${cleanTagBase}`;
+  const rawTag = hasSectionRecord
+    ? (chronicles?.archive_tag ?? "").trim()
+    : "SHOWROOM ARCHIVE EDITIONS";
+  const cleanTagBase = rawTag
+    .replace(/\{count\}/gi, "")
+    .replace(/^\d+\+?\s*/, "")
+    .trim();
+  const archiveTag = cleanTagBase ? `${dynamicPhotoCount} ${cleanTagBase}` : "";
 
-  const rawCta = (chronicles?.archive_cta_label || "See All Gallery & Media").trim();
-  const cleanCtaBase =
-    rawCta
-      .replace(/\(\s*(?:\{count\}|\d+\+?)\s*Photos?\s*\)/gi, "")
-      .replace(/\{count\}/gi, "")
-      .trim() || "See All Gallery & Media";
-  const archiveCta = `${cleanCtaBase} (${dynamicPhotoCount} Photos)`;
+  const rawCta = hasSectionRecord
+    ? (chronicles?.archive_cta_label ?? "").trim()
+    : "See All Gallery & Media";
+  const cleanCtaBase = rawCta
+    .replace(/\(\s*(?:\{count\}|\d+\+?)\s*Photos?\s*\)/gi, "")
+    .replace(/\{count\}/gi, "")
+    .trim();
+  const archiveCta = cleanCtaBase ? `${cleanCtaBase} (${dynamicPhotoCount} Photos)` : "";
+  const hasFooterInfo = Boolean(archiveTag || archiveDesc);
+  const showFooterBar = Boolean(hasFooterInfo || archiveCta);
 
   return (
     <section className="socials-section w-full" id="socials">
@@ -178,24 +183,32 @@ export default function VisualChronicles({
           })}
         </div>
 
-        {/* Atelier Media Footer with Dynamic Count */}
-        <div className="atelier-media-footer">
-          <div className="media-footer-info">
-            <div className="media-live-status">
-              <span className="media-count-tag">{archiveTag}</span>
-            </div>
-            <p className="media-footer-desc">{archiveDesc}</p>
+        {/* Atelier Media Footer (hides cleared fields dynamically) */}
+        {showFooterBar ? (
+          <div className={`atelier-media-footer ${!hasFooterInfo ? "atelier-media-footer--cta-only" : ""}`}>
+            {hasFooterInfo ? (
+              <div className="media-footer-info">
+                {archiveTag ? (
+                  <div className="media-live-status">
+                    <span className="media-count-tag">{archiveTag}</span>
+                  </div>
+                ) : null}
+                {archiveDesc ? <p className="media-footer-desc">{archiveDesc}</p> : null}
+              </div>
+            ) : null}
+            {archiveCta ? (
+              <div className="media-footer-action">
+                <Link href={archiveUrl} className="atelier-see-all-cta">
+                  <span>{archiveCta}</span>
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                    <line x1="5" y1="12" x2="19" y2="12"></line>
+                    <polyline points="12 5 19 12 12 19"></polyline>
+                  </svg>
+                </Link>
+              </div>
+            ) : null}
           </div>
-          <div className="media-footer-action">
-            <Link href={archiveUrl} className="atelier-see-all-cta">
-              <span>{archiveCta}</span>
-              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                <line x1="5" y1="12" x2="19" y2="12"></line>
-                <polyline points="12 5 19 12 12 19"></polyline>
-              </svg>
-            </Link>
-          </div>
-        </div>
+        ) : null}
       </div>
     </section>
   );

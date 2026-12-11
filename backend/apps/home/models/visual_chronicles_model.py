@@ -36,30 +36,36 @@ class VisualChroniclesSection(models.Model):
     stats_number = models.CharField(
         max_length=50,
         default="19+",
+        blank=True,
         verbose_name=_("Stats Number Badge"),
     )
     stats_label = models.CharField(
         max_length=100,
         default="Curated Masterpieces",
+        blank=True,
         verbose_name=_("Stats Label"),
     )
     archive_tag = models.CharField(
         max_length=100,
-        default="19+ SHOWROOM ARCHIVE EDITIONS",
+        default="",
+        blank=True,
         verbose_name=_("Footer Archive Tag"),
     )
     archive_description = models.TextField(
-        default="Explore high-definition exterior profiles, handcrafted cockpits, and delivery chronicles.",
+        default="",
+        blank=True,
         verbose_name=_("Footer Archive Description"),
     )
     archive_cta_label = models.CharField(
         max_length=150,
-        default="See All Gallery & Media (19+ Photos)",
+        default="See All Gallery & Media",
+        blank=True,
         verbose_name=_("Footer CTA Label"),
     )
     archive_cta_url = models.CharField(
         max_length=255,
         default="/gallery",
+        blank=True,
         verbose_name=_("Footer CTA Destination URL"),
     )
     is_active = models.BooleanField(
