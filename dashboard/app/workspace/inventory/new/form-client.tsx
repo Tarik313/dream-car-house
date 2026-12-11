@@ -325,7 +325,7 @@ export function InventoryFormClient({
             <Input name="name" defaultValue={initialCar?.name || ""} required placeholder="e.g. 2023 Toyota Land Cruiser ZX" />
           </FormField>
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-4)" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))", gap: "var(--space-4)" }}>
             <FormField label="Brand" required error={fieldErrors.brand}>
               <Select
                 name="brand_select"
@@ -350,7 +350,7 @@ export function InventoryFormClient({
             </FormField>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-4)" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))", gap: "var(--space-4)" }}>
             <FormField label="Model Name (Override/Custom)" error={fieldErrors.model_name} description="Auto-populated from generation if left blank">
               <Input name="model_name" defaultValue={initialCar?.model_name || ""} placeholder="e.g. LC300 ZX" />
             </FormField>
@@ -368,7 +368,7 @@ export function InventoryFormClient({
             </FormField>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-4)" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))", gap: "var(--space-4)" }}>
             <FormField label="Reg. Year" error={fieldErrors.year}>
               <Input name="year" type="number" defaultValue={initialCar?.year ? String(initialCar.year) : ""} placeholder="e.g. 2023" />
             </FormField>
@@ -386,7 +386,7 @@ export function InventoryFormClient({
             </FormField>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-4)" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))", gap: "var(--space-4)" }}>
             <FormField label="Body Style" error={fieldErrors.body_style}>
               <Select
                 name="body_style"
@@ -426,7 +426,7 @@ export function InventoryFormClient({
 
       {/* 2. Specifications Tab */}
       <div style={{ display: activeTab === "specs" ? "flex" : "none", flexDirection: "column", gap: "var(--space-4)", background: "var(--surface)", padding: "var(--space-4)", borderRadius: "var(--radius-sm)", border: "1px solid var(--border)" }}>
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-4)" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))", gap: "var(--space-4)" }}>
             <FormField
               label="Engine Capacity / Battery"
               error={fieldErrors.engine_capacity}
@@ -444,7 +444,7 @@ export function InventoryFormClient({
             </FormField>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-4)" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))", gap: "var(--space-4)" }}>
             <FormField label="Fuel Type" required error={fieldErrors.fuel_type}>
               <Select
                 name="fuel_type"
@@ -467,7 +467,7 @@ export function InventoryFormClient({
             </FormField>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "var(--space-4)" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 200px), 1fr))", gap: "var(--space-4)" }}>
             <FormField label="Exterior Color" error={fieldErrors.color}>
               <Input name="color" defaultValue={initialCar?.color || ""} maxLength={50} placeholder="e.g. Obsidian Black, Pearl White" />
             </FormField>
@@ -513,7 +513,7 @@ export function InventoryFormClient({
             </p>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-4)" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))", gap: "var(--space-4)" }}>
             <FormField label="Reg. year (Registration Year)" error={fieldErrors.registration_number} description="Short 4-digit registration year shown in Specification (e.g. 2024)">
               <Input
                 name="registration_number"
@@ -598,7 +598,7 @@ export function InventoryFormClient({
                     </span>
                   )}
                 </div>
-                <div style={{ display: "flex", gap: "var(--space-2)", alignItems: "center" }}>
+                <div style={{ display: "flex", flexWrap: "wrap", gap: "var(--space-2)", alignItems: "center" }}>
                   <Button
                     type="button"
                     variant="primary"
@@ -625,7 +625,7 @@ export function InventoryFormClient({
               {galleryImages.length === 0 ? (
                 <p className="muted" style={{ fontSize: "var(--font-size-sm)" }}>No gallery photos uploaded yet.</p>
               ) : (
-                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(220px, 1fr))", gap: "var(--space-3)" }}>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(min(100%, 220px), 1fr))", gap: "var(--space-3)" }}>
                   {galleryImages.map((img, index) => (
                     <div
                       key={img.id}
@@ -778,7 +778,7 @@ export function InventoryFormClient({
             <Input name="target_keyword" defaultValue={initialCar?.target_keyword || ""} maxLength={120} placeholder="e.g. toyota land cruiser zx price bd" />
           </FormField>
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-4)" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))", gap: "var(--space-4)" }}>
             <FormField label="Meta Title" error={fieldErrors.meta_title} description="Auto-generated if left blank (max 70 chars)">
               <Input name="meta_title" defaultValue={initialCar?.meta_title || ""} maxLength={70} />
             </FormField>
@@ -792,7 +792,7 @@ export function InventoryFormClient({
             <Textarea name="meta_description" defaultValue={initialCar?.meta_description || ""} rows={3} maxLength={500} />
           </FormField>
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-4)" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))", gap: "var(--space-4)" }}>
             <FormField label="Canonical URL" error={fieldErrors.canonical_url} description="Auto-generated based on authoritative base domain">
               <Input name="canonical_url" defaultValue={initialCar?.canonical_url || ""} maxLength={500} />
             </FormField>
@@ -810,7 +810,7 @@ export function InventoryFormClient({
             </FormField>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-4)" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))", gap: "var(--space-4)" }}>
             <FormField label="Featured Image Alt Text" error={fieldErrors.featured_image_alt}>
               <Input name="featured_image_alt" defaultValue={initialCar?.featured_image_alt || ""} maxLength={200} />
             </FormField>

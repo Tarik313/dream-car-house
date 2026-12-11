@@ -4,6 +4,21 @@ import { useState, useRef, type ChangeEvent, type DragEvent } from "react";
 import { UploadCloud, X } from "lucide-react";
 import { Button } from "./Button";
 
+function formatAcceptHint(accept?: string): string {
+  if (!accept) return "All supported file types";
+  const parts = accept
+    .split(",")
+    .map((p) => p.trim())
+    .filter(Boolean);
+  const exts = parts
+    .filter((p) => p.startsWith("."))
+    .map((p) => p.toUpperCase());
+  if (exts.length > 0) {
+    return `Supported formats: ${Array.from(new Set(exts)).join(", ")}`;
+  }
+  return `Supported formats: ${parts.join(", ")}`;
+}
+
 export interface UploadProps {
   id?: string;
   name?: string;
@@ -115,7 +130,7 @@ export function Upload({
             <strong>Click to upload</strong> or drag and drop
           </p>
           <p className="ui-upload-hint">
-            {accept ? `Supported formats: ${accept}` : "All supported file types"} (up to {Math.round(maxSizeBytes / (1024 * 1024))}MB)
+            {formatAcceptHint(accept)} (up to {Math.round(maxSizeBytes / (1024 * 1024))}MB)
           </p>
         </div>
       </div>

@@ -275,7 +275,7 @@ export function SiteSettingsClient({
             Dream Car House features an adaptive Day/Night Luxury Orb switcher. Provide optimized logos for both light and dark backgrounds.
           </p>
 
-          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(320px, 1fr))", gap: "1.25rem" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 300px), 1fr))", gap: "1.25rem" }}>
             {/* 1. Night Mode Logo (Dark Theme / Default) */}
             <div
               style={{
@@ -436,7 +436,7 @@ export function SiteSettingsClient({
               Shown centered in the mobile navigation bar instead of the wide horizontal logo. Square transparent SVG/PNG emblem or monogram recommended (e.g. 48x48 or 120x120).
             </p>
 
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "1.25rem" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: "1.25rem" }}>
               {/* Mobile Night Mode Icon */}
               <div
                 style={{
@@ -646,7 +646,7 @@ export function SiteSettingsClient({
               Displayed in the showroom footer. In Day Mode, the footer switches to brushed platinum/light background; in Night Mode, it is obsidian black. Falls back to Header logos if left empty.
             </p>
 
-            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))", gap: "1.25rem" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 280px), 1fr))", gap: "1.25rem" }}>
               {/* Footer Night Mode Logo */}
               <div
                 style={{
@@ -814,7 +814,7 @@ export function SiteSettingsClient({
               padding: "1.25rem",
               background: "var(--surface-secondary)",
               display: "grid",
-              gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))",
+              gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 260px), 1fr))",
               gap: "1.25rem",
               alignItems: "start",
             }}
@@ -955,7 +955,7 @@ export function SiteSettingsClient({
             </h3>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))", gap: "1rem" }}>
             <FormField label="Showroom / Business Name" required error={formErrors.name}>
               <Input
                 name="name"
@@ -1015,7 +1015,7 @@ export function SiteSettingsClient({
             </h3>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr 1fr", gap: "1rem" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 220px), 1fr))", gap: "1rem" }}>
             <FormField label="Hotline (Priority Line)" required error={formErrors.hotline}>
               <Input
                 name="hotline"
@@ -1050,7 +1050,7 @@ export function SiteSettingsClient({
             </FormField>
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginTop: "1rem" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))", gap: "1rem", marginTop: "1rem" }}>
             <FormField label="Official Contact Email" required error={formErrors.email}>
               <Input
                 name="email"
@@ -1111,7 +1111,7 @@ export function SiteSettingsClient({
             />
           </FormField>
 
-          <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem", marginTop: "1rem" }}>
+          <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))", gap: "1rem", marginTop: "1rem" }}>
             <FormField
               label="Footer Tagline (Shown in Website Footer)"
               error={formErrors.footer_tagline}
@@ -1143,7 +1143,7 @@ export function SiteSettingsClient({
             <h4 style={{ margin: "0 0 0.75rem 0", fontSize: "14px", fontWeight: 600, color: "var(--text-primary)" }}>
               Footer Call-to-Action Banner
             </h4>
-            <div style={{ display: "grid", gridTemplateColumns: "2fr 1fr", gap: "1rem" }}>
+            <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))", gap: "1rem" }}>
               <FormField label="CTA Main Heading" error={formErrors.footer_cta_title}>
                 <Input
                   name="footer_cta_title"

@@ -155,7 +155,7 @@ export function Shell({
     }
   }
   useEffect(() => {
-    const media = window.matchMedia("(min-width: 768px)");
+    const media = window.matchMedia("(min-width: 901px)");
     const closeOnDesktop = () => {
       if (media.matches) drawer.current?.close();
     };
@@ -203,7 +203,6 @@ export function Shell({
             aria-label="Open navigation"
             aria-haspopup="dialog"
             onClick={() => drawer.current?.showModal()}
-            style={{ display: "inline-flex", alignItems: "center", justifyContent: "center" }}
           >
             <span aria-hidden="true">
               <Menu size={20} />
