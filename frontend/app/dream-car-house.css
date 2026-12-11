@@ -5663,7 +5663,7 @@ button {
   font-weight: 800;
   color: #ffffff;
   letter-spacing: -0.02em;
-  margin-bottom: 0.45rem;
+  margin-bottom: 0;
 }
 
 .gallery-hero-desc {
@@ -6101,7 +6101,7 @@ button {
   font-size: 1.35rem;
   font-weight: 800;
   color: #ffffff;
-  margin-bottom: 0.4rem;
+  margin-bottom: 0;
 }
 
 .gallery-invite-desc {

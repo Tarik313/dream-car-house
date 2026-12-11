@@ -45,14 +45,7 @@ export default function GalleryClient({
 
         <div className="gallery-header-main">
           <div>
-            <div className="gallery-eyebrow">
-              <span className="experience-pulse-dot"></span>
-              <span>SHOWROOM MEDIA ARCHIVE</span>
-            </div>
             <h1 className="gallery-hero-title">Media &amp; Gallery</h1>
-            <p className="gallery-hero-desc">
-              Curated automotive spotlights and social media features from our Kakrail &amp; Gulshan showrooms.
-            </p>
           </div>
 
           <div className="gallery-stats-counter">
@@ -94,10 +87,6 @@ export default function GalleryClient({
       <div className="gallery-invitation-banner">
         <div className="gallery-invite-text">
           <h3 className="gallery-invite-title">Experience These Masterpieces In Person</h3>
-          <p className="gallery-invite-desc">
-            Private viewings, mechanical diagnostic inspections, and trade-in valuations
-            available daily across our Kakrail and Gulshan showrooms.
-          </p>
         </div>
         <div className="gallery-invite-actions">
           <button

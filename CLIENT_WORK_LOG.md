@@ -50,3 +50,7 @@ This log tracks every task and update implemented from **2026-12-11 (19:38 BST)*
 
 
 
+7. **Clean Up `/gallery` Header & Bottom Banner Copy**
+   - **What was done:**
+     - Removed `SHOWROOM MEDIA ARCHIVE` eyebrow badge, `Curated automotive spotlights and social media features from our Kakrail & Gulshan showrooms.` subtitle, and `Private viewings, mechanical diagnostic inspections, and trade-in valuations available daily across our Kakrail and Gulshan showrooms.` paragraph from `/gallery` (`GalleryClient.tsx`), and zeroed bottom title margins for balanced alignment.
+   - **Files:** `frontend/app/gallery/GalleryClient.tsx`, `frontend/app/dream-car-house.css`
