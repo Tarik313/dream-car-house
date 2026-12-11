@@ -11280,10 +11280,10 @@ button {
   font-weight: 600;
 }
 
-/* 5. Story & Financing Suite (Wide Left Description + Balanced 440px Right EMI) */
+/* 5. Story & Financing Suite (Wide Left Description + Aligned 350px Right EMI) */
 .dch-story-financing-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 440px;
+  grid-template-columns: minmax(0, 1fr) 350px;
   gap: 2.25rem;
   margin-top: 2rem;
   align-items: start;
@@ -11484,6 +11484,12 @@ button {
   box-sizing: border-box;
 }
 
+@media (max-width: 480px) {
+  .dch-calculator-card {
+    padding: 1rem;
+  }
+}
+
 .dch-calc-inputs-grid {
   display: flex;
   flex-direction: column;
@@ -11501,6 +11507,8 @@ button {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  flex-wrap: wrap;
+  gap: 0.4rem;
   font-size: 0.8rem;
   font-weight: 600;
   color: #d1d5db;
@@ -11539,6 +11547,8 @@ button {
   font-size: 0.88rem;
   font-weight: 600;
   width: 100%;
+  min-width: 0;
+  flex: 1;
   font-family: inherit;
   letter-spacing: 0.3px;
 }
