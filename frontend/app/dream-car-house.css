@@ -13061,62 +13061,69 @@ button {
   flex-wrap: wrap;
 }
 
-/* Bespoke Luxury WhatsApp Button */
+/* Bespoke Luxury WhatsApp Button (matches Car Detail sidebar .dch-btn-whatsapp) */
 .footer-cta-btn-wa {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.65rem;
-  padding: 11px 22px;
-  border-radius: 8px;
-  background: rgba(37, 211, 102, 0.12);
-  color: #ffffff;
-  font-size: 0.88rem;
-  font-weight: 500;
+  gap: 0.6rem;
+  padding: 0.75rem 1.35rem;
+  border-radius: 10px;
+  background: #25d366;
+  color: #08140c;
+  font-size: 0.875rem;
+  font-weight: 400;
+  letter-spacing: 0.02em;
   text-decoration: none;
-  transition: all 0.25s ease;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   box-shadow: none !important;
   text-shadow: none !important;
-  border: 1px solid rgba(37, 211, 102, 0.35);
+  border: 1px solid transparent;
   white-space: nowrap;
 }
 
 .footer-cta-btn-wa:hover {
-  background: #25d366;
-  border-color: #25d366;
-  color: #05070a;
-  transform: translateY(-1px);
+  background: #3ee07c;
+  border-color: transparent;
+  color: #08140c;
+  transform: translateY(-2px);
+}
+
+.footer-cta-btn-wa svg {
+  fill: #08140c;
+  flex-shrink: 0;
 }
 
 .footer-cta-btn-wa:hover svg {
-  fill: #05070a;
+  fill: #08140c;
 }
 
-/* Luxury Outline Hotline Button */
+/* Luxury Outline Call Us Button (matches Car Detail sidebar .dch-btn-outline) */
 .footer-cta-btn-phone {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 0.65rem;
-  padding: 11px 22px;
-  border-radius: 8px;
-  background: rgba(255, 255, 255, 0.04);
+  gap: 0.6rem;
+  padding: 0.75rem 1.35rem;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.05);
   border: 1px solid rgba(255, 255, 255, 0.16);
-  color: #f1f5f9;
-  font-size: 0.88rem;
-  font-weight: 400;
+  color: #ffffff;
+  font-size: 0.875rem;
+  font-weight: 500;
+  letter-spacing: 0.02em;
   text-decoration: none;
-  transition: all 0.25s ease;
+  transition: all 0.25s cubic-bezier(0.16, 1, 0.3, 1);
   box-shadow: none !important;
   text-shadow: none !important;
   white-space: nowrap;
 }
 
 .footer-cta-btn-phone:hover {
-  background: rgba(255, 255, 255, 0.1);
-  border-color: rgba(255, 255, 255, 0.35);
+  background: rgba(255, 255, 255, 0.12);
+  border-color: rgba(255, 255, 255, 0.3);
   color: #ffffff;
-  transform: translateY(-1px);
+  transform: translateY(-2px);
 }
 
 /* Shifting Discovery column gracefully right */
@@ -13141,31 +13148,32 @@ button {
 }
 
 [data-theme="light"] .footer-cta-btn-wa {
-  background: rgba(37, 211, 102, 0.14);
-  border-color: rgba(37, 211, 102, 0.45);
-  color: #064e3b;
+  background: #25d366;
+  border-color: transparent;
+  color: #08140c;
 }
 
 [data-theme="light"] .footer-cta-btn-wa:hover {
-  background: #25d366;
-  border-color: #25d366;
-  color: #ffffff;
+  background: #3ee07c;
+  border-color: transparent;
+  color: #08140c;
 }
 
+[data-theme="light"] .footer-cta-btn-wa svg,
 [data-theme="light"] .footer-cta-btn-wa:hover svg {
-  fill: #ffffff;
+  fill: #08140c;
 }
 
 [data-theme="light"] .footer-cta-btn-phone {
-  background: rgba(15, 23, 42, 0.04);
-  border-color: rgba(15, 23, 42, 0.2);
-  color: #0a0f1d;
+  background: #f1f5f9;
+  border-color: #cbd5e1;
+  color: #0f172a;
 }
 
 [data-theme="light"] .footer-cta-btn-phone:hover {
-  background: rgba(15, 23, 42, 0.08);
-  border-color: #0a0f1d;
-  color: #0a0f1d;
+  background: #e2e8f0;
+  border-color: #94a3b8;
+  color: #0f172a;
 }
 
 .footer-social-section {
