@@ -19,3 +19,11 @@ This log tracks every task and update implemented from **2026-12-11 (19:38 BST)*
      - Updated Tablet (`640px`–`1023px`) 6-column grid to `span 3 + span 3` for Card 1 and Card 2 (`span 2` × 3 below) and kept single-column stacking on Mobile (`<= 639px`).
    - **Files:** `frontend/app/dream-car-house.css`, `frontend/components/VisualChronicles.tsx`
 
+3. **Remove `19+ Curated Masterpieces` Badge & Make Gallery Photo Counts 100% Dynamic**
+   - **What was done:**
+     - Removed the top-right `19+ / Curated Masterpieces` stats badge from the homepage `Media & Gallery` (`VisualChronicles`) section and dashboard form.
+     - Replaced all static `19+` strings in both the footer archive tag and `"See All Gallery & Media"` CTA button with the live dynamic photo count calculated directly from active Visual Chronicles items and published inventory images (`totalGalleryPhotos`, matching `/gallery`'s live photo count).
+     - Cleaned static `19+` strings from database record, seed command, and dashboard placeholders.
+   - **Files:** `frontend/app/page.tsx`, `frontend/components/VisualChronicles.tsx`, `dashboard/app/workspace/content/visual-chronicles/chronicles-client.tsx`, `backend/apps/home/management/commands/seed_chronicles_sanctuary.py`
+
+

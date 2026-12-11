@@ -91,6 +91,17 @@ export default async function HomePage() {
 
   const carouselVehicles = featuredCars.length > 0 ? featuredCars : allPublishedCars;
 
+  let totalGalleryPhotos =
+    chroniclesData?.items?.filter((item) => Boolean(item.image)).length ?? 0;
+  for (const car of allPublishedCars) {
+    if (car.image) totalGalleryPhotos += 1;
+    if (Array.isArray(car.images)) {
+      totalGalleryPhotos += car.images.filter(
+        (img) => Boolean(img.url) && img.url !== car.image
+      ).length;
+    }
+  }
+
   return (
     <div id="view-home">
       {/* 1. Hero Flagship Cinema */}
@@ -112,7 +123,10 @@ export default async function HomePage() {
       <ExperiencePillars experience={experienceData} />
 
       {/* 6. Showroom Atelier Visual Chronicles (Interactive 3D Flip Cards) */}
-      <VisualChronicles chronicles={chroniclesData} />
+      <VisualChronicles
+        chronicles={chroniclesData}
+        totalGalleryPhotos={totalGalleryPhotos}
+      />
     </div>
   );
 }

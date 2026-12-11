@@ -7,8 +7,10 @@ import type { PublicVisualChroniclesSection, PublicVisualChroniclesItem } from "
 
 export default function VisualChronicles({
   chronicles,
+  totalGalleryPhotos,
 }: {
   chronicles?: PublicVisualChroniclesSection | null;
+  totalGalleryPhotos?: number;
 } = {}) {
   const [flippedCards, setFlippedCards] = useState<Record<number, boolean>>({});
 
@@ -22,15 +24,10 @@ export default function VisualChronicles({
   const heading = chronicles?.heading || "DREAM CAR HOUSE Visual Chronicles";
   const rawSubtitle = chronicles?.subtitle || "";
   const subtitle = rawSubtitle.includes("Curated high-resolution photography") ? "" : rawSubtitle;
-  const statsNumber = chronicles?.stats_number || "19+";
-  const statsLabel = chronicles?.stats_label || "Curated Masterpieces";
 
-  const archiveTag = chronicles?.archive_tag || "19+ SHOWROOM ARCHIVE EDITIONS";
   const archiveDesc =
     chronicles?.archive_description ||
     "Explore high-definition exterior profiles, handcrafted cockpits, and delivery chronicles.";
-  const archiveCta =
-    chronicles?.archive_cta_label || "See All Gallery & Media (19+ Photos)";
   const archiveUrl = chronicles?.archive_cta_url || "/gallery";
 
   const defaultItems: PublicVisualChroniclesItem[] = [
@@ -149,6 +146,27 @@ export default function VisualChronicles({
   );
   const activeTriItems = triItems.length > 0 ? triItems : defaultItems.slice(2, 5);
 
+  const dynamicPhotoCount =
+    typeof totalGalleryPhotos === "number" && totalGalleryPhotos > 0
+      ? totalGalleryPhotos
+      : items.filter((i) => Boolean(i.image)).length;
+
+  const rawTag = (chronicles?.archive_tag || "SHOWROOM ARCHIVE EDITIONS").trim();
+  const cleanTagBase =
+    rawTag
+      .replace(/\{count\}/gi, "")
+      .replace(/^\d+\+?\s*/, "")
+      .trim() || "SHOWROOM ARCHIVE EDITIONS";
+  const archiveTag = `${dynamicPhotoCount} ${cleanTagBase}`;
+
+  const rawCta = (chronicles?.archive_cta_label || "See All Gallery & Media").trim();
+  const cleanCtaBase =
+    rawCta
+      .replace(/\(\s*(?:\{count\}|\d+\+?)\s*Photos?\s*\)/gi, "")
+      .replace(/\{count\}/gi, "")
+      .trim() || "See All Gallery & Media";
+  const archiveCta = `${cleanCtaBase} (${dynamicPhotoCount} Photos)`;
+
   return (
     <section className="socials-section w-full" id="socials">
       <div className="luxury-container px-4 sm:px-6 lg:px-8">
@@ -158,10 +176,6 @@ export default function VisualChronicles({
               {heading}
             </h2>
             {subtitle ? <p className="socials-subtitle">{subtitle}</p> : null}
-          </div>
-          <div className="socials-stats-badge">
-            <span className="stats-num">{statsNumber}</span>
-            <span className="stats-label">{statsLabel}</span>
           </div>
         </div>
 

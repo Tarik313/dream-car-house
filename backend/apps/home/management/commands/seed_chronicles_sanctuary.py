@@ -18,11 +18,11 @@ class Command(BaseCommand):
             defaults={
                 "heading": "DREAM CAR HOUSE Visual Chronicles",
                 "subtitle": "Curated high-resolution photography, delivery spotlights, and automotive cinema from our Kakrail & Gulshan showrooms.",
-                "stats_number": "19+",
-                "stats_label": "Curated Masterpieces",
-                "archive_tag": "19+ SHOWROOM ARCHIVE EDITIONS",
+                "stats_number": "-",
+                "stats_label": "Showroom Gallery",
+                "archive_tag": "SHOWROOM ARCHIVE EDITIONS",
                 "archive_description": "Explore high-definition exterior profiles, handcrafted cockpits, and delivery chronicles.",
-                "archive_cta_label": "See All Gallery & Media (19+ Photos)",
+                "archive_cta_label": "See All Gallery & Media",
                 "archive_cta_url": "/gallery",
                 "is_active": True,
             },
@@ -30,11 +30,11 @@ class Command(BaseCommand):
         if not created:
             section.heading = "DREAM CAR HOUSE Visual Chronicles"
             section.subtitle = "Curated high-resolution photography, delivery spotlights, and automotive cinema from our Kakrail & Gulshan showrooms."
-            section.stats_number = "19+"
-            section.stats_label = "Curated Masterpieces"
-            section.archive_tag = "19+ SHOWROOM ARCHIVE EDITIONS"
+            section.stats_number = "-"
+            section.stats_label = "Showroom Gallery"
+            section.archive_tag = "SHOWROOM ARCHIVE EDITIONS"
             section.archive_description = "Explore high-definition exterior profiles, handcrafted cockpits, and delivery chronicles."
-            section.archive_cta_label = "See All Gallery & Media (19+ Photos)"
+            section.archive_cta_label = "See All Gallery & Media"
             section.archive_cta_url = "/gallery"
             section.is_active = True
             section.save()

@@ -31,9 +31,9 @@ export function ChroniclesClient({ initialData, userPermissions }: ChroniclesCli
   // Section fields
   const [heading, setHeading] = useState(section.heading || "");
   const [subtitle, setSubtitle] = useState(section.subtitle || "");
-  const [statsNumber, setStatsNumber] = useState(section.stats_number || "19+");
-  const [statsLabel, setStatsLabel] = useState(section.stats_label || "Curated Masterpieces");
-  const [archiveTag, setArchiveTag] = useState(section.archive_tag || "19+ SHOWROOM ARCHIVE EDITIONS");
+  const [statsNumber] = useState(section.stats_number || "-");
+  const [statsLabel] = useState(section.stats_label || "Showroom Gallery");
+  const [archiveTag, setArchiveTag] = useState(section.archive_tag || "SHOWROOM ARCHIVE EDITIONS");
   const [archiveDesc, setArchiveDesc] = useState(section.archive_description || "");
   const [archiveCtaLabel, setArchiveCtaLabel] = useState(section.archive_cta_label || "See All Gallery & Media");
   const [archiveCtaUrl, setArchiveCtaUrl] = useState(section.archive_cta_url || "/gallery");
@@ -145,7 +145,7 @@ export function ChroniclesClient({ initialData, userPermissions }: ChroniclesCli
         </h3>
 
         <form onSubmit={handleSaveSection} style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "1rem" }}>
-          <div style={{ display: "flex", flexDirection: "column", gap: "0.35rem" }}>
+          <div style={{ gridColumn: "span 2", display: "flex", flexDirection: "column", gap: "0.35rem" }}>
             <label style={{ fontSize: "0.85rem", color: "#a1a1aa" }}>Section Title / Heading</label>
             <input
               type="text"
@@ -155,26 +155,6 @@ export function ChroniclesClient({ initialData, userPermissions }: ChroniclesCli
               style={{ background: "#09090b", border: "1px solid #3f3f46", color: "#f4f4f5", padding: "0.5rem" }}
               required
             />
-          </div>
-
-          <div style={{ display: "flex", flexDirection: "column", gap: "0.35rem" }}>
-            <label style={{ fontSize: "0.85rem", color: "#a1a1aa" }}>Stats Number & Label (Badge)</label>
-            <div style={{ display: "flex", gap: "0.5rem" }}>
-              <input
-                type="text"
-                value={statsNumber}
-                onChange={(e) => setStatsNumber(e.target.value)}
-                placeholder="19+"
-                style={{ width: "30%", background: "#09090b", border: "1px solid #3f3f46", color: "#f4f4f5", padding: "0.5rem" }}
-              />
-              <input
-                type="text"
-                value={statsLabel}
-                onChange={(e) => setStatsLabel(e.target.value)}
-                placeholder="Curated Masterpieces"
-                style={{ width: "70%", background: "#09090b", border: "1px solid #3f3f46", color: "#f4f4f5", padding: "0.5rem" }}
-              />
-            </div>
           </div>
 
           <div style={{ gridColumn: "span 2", display: "flex", flexDirection: "column", gap: "0.35rem" }}>
@@ -188,18 +168,22 @@ export function ChroniclesClient({ initialData, userPermissions }: ChroniclesCli
           </div>
 
           <div style={{ display: "flex", flexDirection: "column", gap: "0.35rem" }}>
-            <label style={{ fontSize: "0.85rem", color: "#a1a1aa" }}>Footer Live Tag</label>
+            <label style={{ fontSize: "0.85rem", color: "#a1a1aa" }}>
+              Footer Live Tag <span style={{ color: "#71717a" }}>(Live photo count prepended automatically)</span>
+            </label>
             <input
               type="text"
               value={archiveTag}
               onChange={(e) => setArchiveTag(e.target.value)}
-              placeholder="19+ SHOWROOM ARCHIVE EDITIONS"
+              placeholder="SHOWROOM ARCHIVE EDITIONS"
               style={{ background: "#09090b", border: "1px solid #3f3f46", color: "#f4f4f5", padding: "0.5rem" }}
             />
           </div>
 
           <div style={{ display: "flex", flexDirection: "column", gap: "0.35rem" }}>
-            <label style={{ fontSize: "0.85rem", color: "#a1a1aa" }}>Footer CTA Label & URL</label>
+            <label style={{ fontSize: "0.85rem", color: "#a1a1aa" }}>
+              Footer CTA Label & URL <span style={{ color: "#71717a" }}>(Live photo count appended automatically)</span>
+            </label>
             <div style={{ display: "flex", gap: "0.5rem" }}>
               <input
                 type="text"
