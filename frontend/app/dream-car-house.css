@@ -11280,10 +11280,10 @@ button {
   font-weight: 600;
 }
 
-/* 5. Story & Financing Suite (Wide Left Description + Compact 350px Right EMI) */
+/* 5. Story & Financing Suite (Wide Left Description + Balanced 440px Right EMI) */
 .dch-story-financing-grid {
   display: grid;
-  grid-template-columns: minmax(0, 1fr) 350px;
+  grid-template-columns: minmax(0, 1fr) 440px;
   gap: 2.25rem;
   margin-top: 2rem;
   align-items: start;
@@ -12123,8 +12123,99 @@ button {
 }
 
 [data-theme="light"] .dch-calc-result-box {
-  background: rgba(201, 176, 122, 0.08) !important;
-  border-color: rgba(201, 176, 122, 0.25) !important;
+  background: rgba(201, 176, 122, 0.1) !important;
+  border-color: rgba(153, 115, 35, 0.28) !important;
+}
+
+[data-theme="light"] .dch-calc-label-row {
+  color: #1e293b !important;
+}
+
+[data-theme="light"] .dch-calc-value-badge {
+  color: #8b6b23 !important;
+  background: rgba(153, 115, 35, 0.12) !important;
+  border-color: rgba(153, 115, 35, 0.3) !important;
+}
+
+[data-theme="light"] .dch-calc-input-wrap {
+  background: #f8fafc !important;
+  border-color: #cbd5e1 !important;
+}
+
+[data-theme="light"] .dch-calc-input-wrap:focus-within {
+  border-color: #997323 !important;
+  background: #ffffff !important;
+}
+
+[data-theme="light"] .dch-calc-number-input {
+  color: #0f172a !important;
+}
+
+[data-theme="light"] .dch-calc-number-input::placeholder {
+  color: #94a3b8 !important;
+}
+
+[data-theme="light"] .dch-calc-input-prefix,
+[data-theme="light"] .dch-calc-input-suffix {
+  color: #8b6b23 !important;
+}
+
+[data-theme="light"] .dch-calc-reset-btn {
+  background: #e2e8f0 !important;
+  border-color: #cbd5e1 !important;
+  color: #1e293b !important;
+}
+
+[data-theme="light"] .dch-calc-reset-btn:hover {
+  background: #0f172a !important;
+  color: #ffffff !important;
+}
+
+[data-theme="light"] .dch-slider {
+  accent-color: #997323;
+}
+
+[data-theme="light"] .dch-calc-sub-amount {
+  color: #475569 !important;
+}
+
+[data-theme="light"] .dch-tenure-pill {
+  background: #f1f5f9 !important;
+  border-color: #cbd5e1 !important;
+  color: #334155 !important;
+}
+
+[data-theme="light"] .dch-tenure-pill:hover,
+[data-theme="light"] .dch-tenure-pill.is-selected {
+  background: #997323 !important;
+  border-color: #997323 !important;
+  color: #ffffff !important;
+}
+
+[data-theme="light"] .dch-metric-card {
+  background: #ffffff !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+}
+
+[data-theme="light"] .dch-metric-card.is-primary {
+  background: rgba(201, 176, 122, 0.14) !important;
+  border-color: rgba(153, 115, 35, 0.35) !important;
+}
+
+[data-theme="light"] .dch-metric-label {
+  color: #475569 !important;
+}
+
+[data-theme="light"] .dch-metric-val {
+  color: #0f172a !important;
+}
+
+[data-theme="light"] .dch-metric-val.is-gold {
+  color: #997323 !important;
+}
+
+[data-theme="light"] .dch-metric-sub {
+  color: #64748b !important;
 }
 
 [data-theme="light"] .dch-btn-outline {
