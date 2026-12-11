@@ -54,3 +54,8 @@ This log tracks every task and update implemented from **2026-12-11 (19:38 BST)*
    - **What was done:**
      - Removed `SHOWROOM MEDIA ARCHIVE` eyebrow badge, `Curated automotive spotlights and social media features from our Kakrail & Gulshan showrooms.` subtitle, and `Private viewings, mechanical diagnostic inspections, and trade-in valuations available daily across our Kakrail and Gulshan showrooms.` paragraph from `/gallery` (`GalleryClient.tsx`), and zeroed bottom title margins for balanced alignment.
    - **Files:** `frontend/app/gallery/GalleryClient.tsx`, `frontend/app/dream-car-house.css`
+8. **Unified Responsive Inventory & Category Grids Across Mobile, Tablet/iPad, and Desktop**
+   - **What was done:**
+     - Replaced the legacy portrait `.inventory-card-box` markup inside `InventoryClient.tsx` (`/inventory/` and `/cars/`) with the shared `VehicleCard` component (`layout="grid"`), matching the Homepage `"Choose per your preference"` card layout across every listing route (`/inventory/`, `/cars/`, `/cars/brand-new/`, `/cars/reconditioned/`, `/cars/pre-owned/`, `/byd-cars/`, `/cars/brand/[brandSlug]/`, and detail page similar vehicles).
+     - Unified `.cars-grid-layout` and `.preference-showcase-grid` in `dream-car-house.css` to use identical device breakpoints: 2 compact columns (`gap: 0.5rem`, compact typography/specs/WhatsApp button) on Mobile (`<= 639px`), 2 columns (`gap: 1.5rem`) on Tablet/iPad (`640px–1023px`), and 3 columns (`gap: 1.75rem`) on Desktop (`>= 1024px`) while still displaying all matching inventory items.
+   - **Files:** `frontend/app/inventory/InventoryClient.tsx`, `frontend/app/dream-car-house.css`

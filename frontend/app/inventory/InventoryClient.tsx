@@ -1,10 +1,10 @@
 "use client";
 
-import Link from "next/link";
 import React, { useState, useMemo, useEffect, useRef, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { VEHICLE_DATA, Vehicle, SHOWROOM_BRANCHES } from "@/lib/showroomData";
-import { formatVehiclePrice, parseVehiclePriceNumber } from "@/lib/utils";
+import { VEHICLE_DATA, Vehicle } from "@/lib/showroomData";
+import { parseVehiclePriceNumber } from "@/lib/utils";
+import VehicleCard from "@/components/VehicleCard";
 import type {
   PublicVehicle,
   PublicInventoryFilterOptions,
@@ -623,61 +623,9 @@ function InventoryContent({
       {/* Cars Grid */}
       <div id="inventory-grid" className="cars-grid-layout">
         {filteredVehicles.length > 0 ? (
-          filteredVehicles.map((car) => {
-            const branchId = car.branch_id || car.branch?.branch_id || "kakrail";
-            const branch =
-              SHOWROOM_BRANCHES[branchId] || SHOWROOM_BRANCHES.kakrail;
-
-            const carSlug = car.slug || String(car.id);
-            const displayPrice = formatVehiclePrice(car.price, car.is_call_for_price, "Call for Price");
-
-            return (
-              <Link
-                href={`/cars/${carSlug}/`}
-                prefetch={true}
-                scroll={true}
-                key={car.id}
-                onMouseEnter={() => {
-                  if (typeof window !== "undefined" && car.image) {
-                    const img = new window.Image();
-                    img.src = car.image;
-                  }
-                }}
-                onTouchStart={() => {
-                  if (typeof window !== "undefined" && car.image) {
-                    const img = new window.Image();
-                    img.src = car.image;
-                  }
-                }}
-                className="group inventory-card-box block"
-                style={{ textDecoration: "none", color: "inherit" }}
-              >
-                <div className="portrait-image-wrapper">
-                  <img src={car.image} alt={car.name} loading="lazy" />
-                  <span className="card-branch-tag">{branch.short_name}</span>
-                </div>
-                <div className="card-car-meta">
-                  {car.brand} • {car.year}
-                </div>
-                <h3 className="card-car-title">{car.name}</h3>
-                <div className="card-car-footer">
-                  <span className="card-car-mileage">
-                    {car.mileage ? String(car.mileage).replace(/km/i, "").trim() + " km" : "—"}
-                  </span>
-                  <span
-                    className="card-car-price"
-                    style={{
-                      fontWeight: 600,
-                      color: "#facc15",
-                      fontSize: "0.85rem",
-                    }}
-                  >
-                    {displayPrice}
-                  </span>
-                </div>
-              </Link>
-            );
-          })
+          filteredVehicles.map((car) => (
+            <VehicleCard key={car.id} car={car} layout="grid" />
+          ))
         ) : (
           <div
             className="inventory-empty-state"
