@@ -1293,14 +1293,17 @@ button {
 .hero-content {
   position: absolute;
   bottom: 2.5rem;
-  left: 50%;
-  transform: translateX(-50%);
+  left: 0;
+  right: 0;
+  margin: 0 auto;
   z-index: 20;
   display: flex;
   flex-direction: column;
   align-items: center;
-  width: auto;
-  max-width: calc(100% - 24px);
+  width: 100%;
+  max-width: 100%;
+  padding: 0 16px;
+  box-sizing: border-box;
   pointer-events: auto;
 }
 
@@ -1362,25 +1365,25 @@ button {
 }
 
 [data-theme="light"] .hero-pill-btn {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.22) 0%, rgba(255, 255, 255, 0.08) 100%) !important;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.82) 0%, rgba(255, 255, 255, 0.58) 100%) !important;
   backdrop-filter: blur(12px) saturate(170%) !important;
   -webkit-backdrop-filter: blur(12px) saturate(170%) !important;
   color: #0b0f19 !important;
   font-family: "Outfit", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif !important;
   font-weight: 700 !important;
   letter-spacing: 0.14em;
-  border: 1.5px solid rgba(255, 255, 255, 0.75) !important;
-  box-shadow: none !important;
+  border: 1.5px solid rgba(255, 255, 255, 0.9) !important;
+  box-shadow: 0 4px 16px rgba(15, 23, 42, 0.15) !important;
   opacity: 1 !important;
   text-shadow: none !important;
 }
 
 [data-theme="light"] .hero-pill-btn:hover {
-  background: linear-gradient(135deg, rgba(255, 255, 255, 0.35) 0%, rgba(255, 255, 255, 0.15) 100%) !important;
+  background: linear-gradient(135deg, rgba(255, 255, 255, 0.94) 0%, rgba(255, 255, 255, 0.74) 100%) !important;
   color: #000000 !important;
-  border-color: rgba(255, 255, 255, 0.95) !important;
+  border-color: #ffffff !important;
   transform: translateY(-2px);
-  box-shadow: none !important;
+  box-shadow: 0 8px 20px rgba(15, 23, 42, 0.2) !important;
 }
 
 /* Responsive Breakpoints for Tablet & Mobile (Full-screen 100svh like Beg Autos) */
@@ -1418,10 +1421,12 @@ button {
   }
   .hero-content {
     bottom: 2.25rem;
+    padding: 0 12px;
   }
   .hero-pills {
-    gap: 0.5rem;
+    gap: 0.45rem;
     flex-wrap: wrap;
+    max-width: 100%;
   }
   .hero-pill-btn {
     padding: 0.56rem 1.05rem;
@@ -1442,16 +1447,17 @@ button {
   }
   .hero-content {
     bottom: 2rem;
-    max-width: calc(100% - 20px);
+    padding: 0 10px;
   }
   .hero-pills {
-    gap: 0.45rem;
+    gap: 0.4rem;
     flex-wrap: wrap;
+    max-width: 100%;
   }
   .hero-pill-btn {
-    padding: 0.5rem 0.85rem;
-    font-size: 0.66rem;
-    letter-spacing: 0.08em;
+    padding: 0.48rem 0.78rem;
+    font-size: 0.64rem;
+    letter-spacing: 0.06em;
   }
 }
 
