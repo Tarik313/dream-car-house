@@ -97,3 +97,7 @@ This log tracks every task and update implemented from **2026-12-11 (19:38 BST)*
       - Updated `.hero-showcase-section` in `dream-car-house.css` from the cropped `aspect-ratio: 1920 / 738` banner sizing back to full-viewport `100vh` / `100svh` across Desktop, Tablet (`<= 1024px`), and Mobile (`<= 768px`, `<= 480px`) so the Hero section occupies the complete first screen on every device and `Current Inventory` stays cleanly below the fold until scrolling (matching Beg Autos).
       - Refined `.hero-content` and `.hero-pill-btn` sizing/wrapping on mobile (`<= 768px`, `<= 480px`) in both Night & Day modes (removed conflicting `letter-spacing: 0.14em !important` in Day Mode and prevented edge overflow via `max-width: calc(100% - 24px)`), and centered `object-position: center center` on Hero `<video>` elements in `Hero.tsx`.
     - **Files:** `frontend/app/dream-car-house.css`, `frontend/components/Hero.tsx`
+16. **Equal-Sized & Centered Footer CTA Buttons (`Chat on WhatsApp` & `Call Us`) Across All Devices**
+    - **What was done:**
+      - Converted `.footer-cta-actions` in `dream-car-house.css` to an equal-column CSS Grid (`repeat(2, minmax(0, 1fr))` side-by-side on tablet/desktop, `1fr` stacked full-width on `<= 540px` mobile) with `width: 100%`, `min-height: 46px`, balanced horizontal padding (`0.72rem 1.1rem`), and centered content (`justify-content: center; text-align: center;`) on both `.footer-cta-btn-wa` and `.footer-cta-btn-phone`.
+    - **Files:** `frontend/app/dream-car-house.css`
