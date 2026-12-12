@@ -385,14 +385,18 @@ export default function BrandRunway({
     return activeBrandList[idx] || activeBrandList[0];
   });
 
+  const displayHeading = (heading ?? "Prestigious Automotive Marques").trim();
+
   return (
     <section className="brand-strip-section" id="brand-runway-section">
       <div className="luxury-container px-4 sm:px-6 lg:px-8">
-        <div className="runway-header">
-          <h2 className="section-h2" style={{ marginBottom: "0.35rem" }}>
-            {heading?.trim() || "Prestigious Automotive Marques"}
-          </h2>
-        </div>
+        {displayHeading ? (
+          <div className="runway-header">
+            <h2 className="section-h2" style={{ marginBottom: "0.35rem" }}>
+              {displayHeading}
+            </h2>
+          </div>
+        ) : null}
 
         {/* Asphalt Runway Track */}
         <div

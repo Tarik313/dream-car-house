@@ -252,12 +252,17 @@ export function BrandListClient({
     if (!canEditHeading) return;
     setSavingHeading(true);
     const fd = new FormData();
-    fd.set("brand_runway_title", runwayHeading.trim() || "Prestigious Automotive Marques");
+    fd.set("brand_runway_title", runwayHeading.trim());
     const res = await updateSiteSettingsAction(fd);
     setSavingHeading(false);
     if (res.ok) {
-      setRunwayHeading(res.data.brand_runway_title || "Prestigious Automotive Marques");
-      showToast("Homepage Brand Runway heading updated!", "success");
+      setRunwayHeading(res.data.brand_runway_title ?? "");
+      showToast(
+        (res.data.brand_runway_title ?? "").trim()
+          ? "Homepage Brand Runway heading updated!"
+          : "Homepage Brand Runway heading cleared (hidden on homepage).",
+        "success"
+      );
       router.refresh();
     } else {
       showToast(res.error.message || "Failed to update section heading.", "error");
@@ -281,7 +286,7 @@ export function BrandListClient({
           <FormField
             label="Homepage Section Heading"
             id="brand-runway-heading-input"
-            description='Heading displayed above the brand runway right below the Hero section (e.g. "Prestigious Automotive Marques").'
+            description='Heading displayed above the brand runway right below the Hero section (leave blank to hide on the homepage).'
           >
             <Input
               id="brand-runway-heading-input"

@@ -53,7 +53,7 @@ export function SiteSettingsClient({
     primary_address: initialSettings.primary_address || "",
     opening_hours_text: initialSettings.opening_hours_text || "",
     footer_tagline: initialSettings.footer_tagline || "",
-    brand_runway_title: initialSettings.brand_runway_title || "Prestigious Automotive Marques",
+    brand_runway_title: initialSettings.brand_runway_title ?? "Prestigious Automotive Marques",
     footer_cta_title: initialSettings.footer_cta_title || "Your dream car is one step away.",
     footer_cta_btn_text: initialSettings.footer_cta_btn_text || "Chat on WhatsApp",
     footer_copy_text: initialSettings.footer_copy_text || "",

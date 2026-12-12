@@ -50,7 +50,7 @@ export default async function BrandsPage({
   }
 
   const { results, total_rows, current_page, page_size } = res.data;
-  const runwayTitle = settingsRes?.ok ? (settingsRes.data.brand_runway_title || "Prestigious Automotive Marques") : "Prestigious Automotive Marques";
+  const runwayTitle = settingsRes?.ok ? (settingsRes.data.brand_runway_title ?? "Prestigious Automotive Marques") : "Prestigious Automotive Marques";
   const canEditHeading =
     access.data.user.permissions.includes("*") ||
     access.data.user.permissions.includes("home.change_sitesettings");
