@@ -101,3 +101,7 @@ This log tracks every task and update implemented from **2026-12-11 (19:38 BST)*
     - **What was done:**
       - Converted `.footer-cta-actions` in `dream-car-house.css` to an equal-column CSS Grid (`repeat(2, minmax(0, 1fr))` side-by-side on tablet/desktop, `1fr` stacked full-width on `<= 540px` mobile) with `width: 100%`, `min-height: 46px`, balanced horizontal padding (`0.72rem 1.1rem`), and centered content (`justify-content: center; text-align: center;`) on both `.footer-cta-btn-wa` and `.footer-cta-btn-phone`.
     - **Files:** `frontend/app/dream-car-house.css`
+17. **Single-Line Fluid Scaling for Footer CTA Heading Across All Viewports**
+    - **What was done:**
+      - Updated `.footer-cta-title` and `.footer-cta-text-wrap` in `dream-car-house.css` with fluid viewport-scaled typography (`clamp(0.75rem, 4.35vw, 2.05rem)` on mobile/tablet and `clamp(1.25rem, 2.15vw, 2.15rem)` at `>= 992px`), `white-space: nowrap`, and `min-width: 0` on the flex wrapper so `"Your dream car is one step away."` scales down proportionally on smaller screens and stays on one clean line without overflow.
+    - **Files:** `frontend/app/dream-car-house.css`

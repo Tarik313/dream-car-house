@@ -13051,7 +13051,7 @@ button {
   display: flex;
   flex-direction: column;
   gap: 1.5rem;
-  padding: clamp(1.5rem, 3vw, 2.25rem) clamp(1.5rem, 3.5vw, 2.75rem);
+  padding: clamp(1.35rem, 3vw, 2.25rem) clamp(1rem, 3.5vw, 2.75rem);
   margin-bottom: clamp(2.5rem, 4vw, 3.5rem);
   background: rgba(255, 255, 255, 0.02);
   border: 1px solid rgba(255, 255, 255, 0.08);
@@ -13070,17 +13070,26 @@ button {
 
 .footer-cta-text-wrap {
   flex: 1;
+  min-width: 0;
 }
 
 .footer-cta-title {
-  font-size: clamp(1.35rem, 2.5vw, 2.15rem);
+  font-size: clamp(0.75rem, 4.35vw, 2.05rem);
   font-weight: 300;
   line-height: 1.25;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.015em;
+  white-space: nowrap;
   color: #ffffff;
   margin: 0;
   box-shadow: none !important;
   text-shadow: none !important;
+}
+
+@media (min-width: 992px) {
+  .footer-cta-title {
+    font-size: clamp(1.25rem, 2.15vw, 2.15rem);
+    letter-spacing: -0.01em;
+  }
 }
 
 .footer-cta-em {
