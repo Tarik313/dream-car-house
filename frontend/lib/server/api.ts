@@ -71,6 +71,9 @@ export const defaultSiteSettings: PublicSiteSettings = {
   social_media: {
     facebook: "https://www.facebook.com/dreamcarhousebd",
     instagram: "https://www.instagram.com/dreamcarhousebd",
+    youtube: "https://www.youtube.com",
+    tiktok: "https://www.tiktok.com",
+    threads: "https://www.threads.net",
     whatsapp: SHOWROOM.whatsapp,
   },
 };

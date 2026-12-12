@@ -4,6 +4,8 @@ export interface PublicSocialMedia {
   instagram?: string;
   twitter?: string;
   youtube?: string;
+  tiktok?: string;
+  threads?: string;
   linkedin?: string;
   whatsapp?: string;
 }

@@ -51,7 +51,7 @@ class SliderSerializer(serializers.ModelSerializer, OptimizedImageSerializerMixi
 class SocialMediaSerializer(serializers.ModelSerializer):
     class Meta:
         model = SocialMedia
-        fields = ['facebook', 'instagram', 'twitter', 'youtube']
+        fields = ['facebook', 'instagram', 'twitter', 'youtube', 'tiktok', 'threads']
 
 
 class SellYourCarImageSerializer(serializers.ModelSerializer, OptimizedImageSerializerMixin):

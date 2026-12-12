@@ -2280,21 +2280,7 @@ button {
   color: #64748b !important;
 }
 
-[data-theme="light"] .atelier-social-icon-btn {
-  background: #f1f5f9 !important;
-  border-color: #cbd5e1 !important;
-  color: #0f172a !important;
-}
-
-[data-theme="light"] .atelier-social-icon-btn.is-active:hover {
-  background: #0f172a !important;
-  border-color: #0f172a !important;
-  color: #ffffff !important;
-}
-
-[data-theme="light"] .atelier-social-icon-btn.is-disabled {
-  opacity: 0.35;
-}
+/* Day Mode Atelier social icons inherit permanent company brand colors above */
 
 [data-theme="light"] .atelier-media-footer {
   background: #ffffff !important;
@@ -2534,16 +2520,12 @@ button {
 }
 
 [data-theme="light"] .stair-social-icon {
-  background: rgba(15, 23, 42, 0.04) !important;
-  border-color: rgba(148, 163, 184, 0.3) !important;
-  color: #475569 !important;
   box-shadow: none !important; /* ZERO SHADOW */
 }
 
 [data-theme="light"] .stair-social-icon:hover {
-  background: #0f172a !important;
-  border-color: #0f172a !important;
-  color: #ffffff !important;
+  transform: translateY(-2px) scale(1.06);
+  filter: brightness(1.08);
   box-shadow: none !important;
 }
 
@@ -2848,28 +2830,9 @@ button {
   color: #d97706 !important;
 }
 
-[data-theme="light"] .social-icon-circle {
-  background: rgba(15, 23, 42, 0.05) !important;
-  border: 1px solid rgba(15, 23, 42, 0.16) !important;
-  color: #475569 !important;
-}
-
-[data-theme="light"] .social-icon-circle.social-fb:hover {
-  background: #1877f2 !important;
-  border-color: #1877f2 !important;
-  color: #ffffff !important;
-}
-
-[data-theme="light"] .social-icon-circle.social-ig:hover {
-  background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%) !important;
-  border-color: transparent !important;
-  color: #ffffff !important;
-}
-
-[data-theme="light"] .social-icon-circle.social-yt:hover {
-  background: #ff0000 !important;
-  border-color: #ff0000 !important;
-  color: #ffffff !important;
+[data-theme="light"] .social-icon-circle:hover {
+  transform: translateY(-2px) scale(1.06);
+  filter: brightness(1.08);
 }
 
 [data-theme="light"] .footer-bottom-modern,
@@ -5513,19 +5476,86 @@ button {
   box-shadow: none !important;
 }
 
+/* ================= Official Company Brand Colors for All 5 Social Platforms ================= */
+/* Footer, NavDrawer & Media Gallery / New Arrival Cards */
+.social-icon-circle.social-fb,
+.atelier-social-icon-btn.is-facebook,
+.stair-social-icon.social-fb,
+[data-theme="light"] .social-icon-circle.social-fb,
+[data-theme="light"] .atelier-social-icon-btn.is-facebook,
+[data-theme="light"] .stair-social-icon.social-fb {
+  background: #1877f2 !important;
+  border-color: #1877f2 !important;
+  color: #ffffff !important;
+}
+
+.social-icon-circle.social-ig,
+.atelier-social-icon-btn.is-instagram,
+.stair-social-icon.social-ig,
+[data-theme="light"] .social-icon-circle.social-ig,
+[data-theme="light"] .atelier-social-icon-btn.is-instagram,
+[data-theme="light"] .stair-social-icon.social-ig {
+  background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%) !important;
+  border-color: transparent !important;
+  color: #ffffff !important;
+}
+
+.social-icon-circle.social-yt,
+.atelier-social-icon-btn.is-youtube,
+.stair-social-icon.social-yt,
+[data-theme="light"] .social-icon-circle.social-yt,
+[data-theme="light"] .atelier-social-icon-btn.is-youtube,
+[data-theme="light"] .stair-social-icon.social-yt {
+  background: #ff0000 !important;
+  border-color: #ff0000 !important;
+  color: #ffffff !important;
+}
+
+.social-icon-circle.social-tt,
+.atelier-social-icon-btn.is-tiktok,
+.stair-social-icon.social-tt {
+  background: #010101 !important;
+  border: 1px solid rgba(255, 255, 255, 0.28) !important;
+  color: #ffffff !important;
+}
+
+[data-theme="light"] .social-icon-circle.social-tt,
+[data-theme="light"] .atelier-social-icon-btn.is-tiktok,
+[data-theme="light"] .stair-social-icon.social-tt {
+  background: #010101 !important;
+  border-color: #010101 !important;
+  color: #ffffff !important;
+}
+
+.social-icon-circle.social-th,
+.atelier-social-icon-btn.is-threads,
+.stair-social-icon.social-th {
+  background: #000000 !important;
+  border: 1px solid rgba(255, 255, 255, 0.3) !important;
+  color: #ffffff !important;
+}
+
+[data-theme="light"] .social-icon-circle.social-th,
+[data-theme="light"] .atelier-social-icon-btn.is-threads,
+[data-theme="light"] .stair-social-icon.social-th {
+  background: #000000 !important;
+  border-color: #000000 !important;
+  color: #ffffff !important;
+}
+
 .atelier-social-icon-btn.is-active {
   cursor: pointer;
 }
 
-.atelier-social-icon-btn.is-active:hover {
-  transform: translateY(-3px) scale(1.06);
-  background: #e5cf9b;
-  border-color: #e5cf9b;
-  color: #050608;
+.atelier-social-icon-btn.is-active:hover,
+[data-theme="light"] .atelier-social-icon-btn.is-active:hover {
+  transform: translateY(-3px) scale(1.08);
+  filter: brightness(1.08);
 }
 
-.atelier-social-icon-btn.is-disabled {
-  opacity: 0.28;
+.atelier-social-icon-btn.is-disabled,
+[data-theme="light"] .atelier-social-icon-btn.is-disabled {
+  opacity: 0.42 !important;
   cursor: default;
 }
 
@@ -7221,7 +7251,8 @@ button {
 .footer-social-icons-row {
   display: flex;
   align-items: center;
-  gap: 0.75rem;
+  flex-wrap: wrap;
+  gap: 0.65rem;
   padding-top: 0.25rem;
 }
 
@@ -7234,39 +7265,16 @@ button {
   border-radius: 50%;
   background: rgba(255, 255, 255, 0.04);
   border: 1px solid rgba(255, 255, 255, 0.16);
-  color: #9ca3af;
+  color: #ffffff;
   text-decoration: none;
-  transition: all 0.24s cubic-bezier(0.16, 1, 0.3, 1);
+  transition: transform 0.24s cubic-bezier(0.16, 1, 0.3, 1), filter 0.24s ease;
   box-sizing: border-box;
   flex-shrink: 0;
 }
 
-.social-icon-circle svg {
-  fill: currentColor !important;
-  width: 16px;
-  height: 16px;
-  transition: transform 0.2s ease;
-}
-
-.social-icon-circle.social-fb:hover {
-  background: rgba(24, 119, 242, 0.15) !important;
-  border-color: #1877f2 !important;
-  color: #1877f2 !important;
-  transform: translateY(-2px);
-}
-
-.social-icon-circle.social-ig:hover {
-  background: rgba(225, 48, 108, 0.15) !important;
-  border-color: #e1306c !important;
-  color: #e1306c !important;
-  transform: translateY(-2px);
-}
-
-.social-icon-circle.social-yt:hover {
-  background: rgba(255, 0, 0, 0.15) !important;
-  border-color: #ff0000 !important;
-  color: #ff0000 !important;
-  transform: translateY(-2px);
+.social-icon-circle:hover {
+  transform: translateY(-2px) scale(1.06);
+  filter: brightness(1.08);
 }
 
 .footer-heading {

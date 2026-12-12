@@ -1,8 +1,5 @@
 from django.db import models
 from django.utils.translation import gettext_lazy as _
-from django.core.validators import FileExtensionValidator
-
-from core.utils import images_path_dir
 
 
 class SocialMedia(models.Model):
@@ -27,6 +24,18 @@ class SocialMedia(models.Model):
         null=True,
         blank=True,
         verbose_name=_("Youtube")
+    )
+    tiktok = models.URLField(
+        max_length=300,
+        null=True,
+        blank=True,
+        verbose_name=_("TikTok")
+    )
+    threads = models.URLField(
+        max_length=300,
+        null=True,
+        blank=True,
+        verbose_name=_("Threads")
     )
 
     class Meta:

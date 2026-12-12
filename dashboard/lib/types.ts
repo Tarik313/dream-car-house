@@ -229,6 +229,8 @@ export type SocialMediaItem = {
   instagram: string | null;
   twitter: string | null;
   youtube: string | null;
+  tiktok: string | null;
+  threads: string | null;
   is_public_active: boolean;
 };
 

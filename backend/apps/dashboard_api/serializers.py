@@ -771,12 +771,23 @@ class SocialMediaManagementSerializer(serializers.ModelSerializer):
 
     class Meta:
         model = SocialMedia
-        fields = ["id", "facebook", "instagram", "twitter", "youtube", "is_public_active"]
+        fields = ["id", "facebook", "instagram", "twitter", "youtube", "tiktok", "threads", "is_public_active"]
         read_only_fields = ["id", "is_public_active"]
 
     def get_is_public_active(self, obj):
         last = SocialMedia.objects.order_by("id").last()
         return bool(last and last.id == obj.id)
+
+    @staticmethod
+    def _validate_optional_http_url(value):
+        if not value:
+            return None
+        val = value.strip()
+        if not val:
+            return None
+        if not (val.startswith("http://") or val.startswith("https://")):
+            raise serializers.ValidationError("Please provide a valid URL starting with http:// or https://")
+        return val
 
     def validate_facebook(self, value):
         val = value.strip()
@@ -785,28 +796,19 @@ class SocialMediaManagementSerializer(serializers.ModelSerializer):
         return val
 
     def validate_instagram(self, value):
-        if not value:
-            return value
-        val = value.strip()
-        if not (val.startswith("http://") or val.startswith("https://")):
-            raise serializers.ValidationError("Please provide a valid URL starting with http:// or https://")
-        return val
+        return self._validate_optional_http_url(value)
 
     def validate_twitter(self, value):
-        if not value:
-            return value
-        val = value.strip()
-        if not (val.startswith("http://") or val.startswith("https://")):
-            raise serializers.ValidationError("Please provide a valid URL starting with http:// or https://")
-        return val
+        return self._validate_optional_http_url(value)
 
     def validate_youtube(self, value):
-        if not value:
-            return value
-        val = value.strip()
-        if not (val.startswith("http://") or val.startswith("https://")):
-            raise serializers.ValidationError("Please provide a valid URL starting with http:// or https://")
-        return val
+        return self._validate_optional_http_url(value)
+
+    def validate_tiktok(self, value):
+        return self._validate_optional_http_url(value)
+
+    def validate_threads(self, value):
+        return self._validate_optional_http_url(value)
 
 
 class PeopleTalkAboutUsManagementSerializer(serializers.ModelSerializer):

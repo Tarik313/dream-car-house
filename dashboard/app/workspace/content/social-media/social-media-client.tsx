@@ -75,6 +75,8 @@ export function SocialMediaClient({
     instagram: "",
     twitter: "",
     youtube: "",
+    tiktok: "",
+    threads: "",
   });
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
@@ -84,6 +86,8 @@ export function SocialMediaClient({
       instagram: "",
       twitter: "",
       youtube: "",
+      tiktok: "",
+      threads: "",
     });
     setFormErrors({});
   };
@@ -113,6 +117,8 @@ export function SocialMediaClient({
       instagram: item.instagram || "",
       twitter: item.twitter || "",
       youtube: item.youtube || "",
+      tiktok: item.tiktok || "",
+      threads: item.threads || "",
     });
     setFormErrors({});
     setIsEditOpen(true);
@@ -136,9 +142,11 @@ export function SocialMediaClient({
     try {
       const res = await createSocialMediaAction({
         facebook: formData.facebook.trim(),
-        instagram: formData.instagram.trim() || undefined,
-        twitter: formData.twitter.trim() || undefined,
-        youtube: formData.youtube.trim() || undefined,
+        instagram: formData.instagram.trim() || null,
+        twitter: formData.twitter.trim() || null,
+        youtube: formData.youtube.trim() || null,
+        tiktok: formData.tiktok.trim() || null,
+        threads: formData.threads.trim() || null,
       });
 
       if (!res.ok) {
@@ -174,9 +182,11 @@ export function SocialMediaClient({
     try {
       const res = await updateSocialMediaAction(activeItem.id, {
         facebook: formData.facebook.trim(),
-        instagram: formData.instagram.trim() || undefined,
-        twitter: formData.twitter.trim() || undefined,
-        youtube: formData.youtube.trim() || undefined,
+        instagram: formData.instagram.trim() || null,
+        twitter: formData.twitter.trim() || null,
+        youtube: formData.youtube.trim() || null,
+        tiktok: formData.tiktok.trim() || null,
+        threads: formData.threads.trim() || null,
       });
 
       if (!res.ok) {
@@ -353,6 +363,66 @@ export function SocialMediaClient({
             title={item.youtube}
           >
             <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{item.youtube}</span>
+            <ExternalLink size={11} style={{ flexShrink: 0 }} />
+          </a>
+        ) : (
+          <span className="muted" style={{ fontSize: "var(--font-size-xs)" }}>—</span>
+        ),
+    },
+    {
+      id: "tiktok",
+      header: "TikTok",
+      accessor: (item) =>
+        item.tiktok ? (
+          <a
+            href={item.tiktok}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{
+              color: "var(--primary)",
+              textDecoration: "underline",
+              fontSize: "var(--font-size-xs)",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "4px",
+              maxWidth: "180px",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
+            }}
+            title={item.tiktok}
+          >
+            <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{item.tiktok}</span>
+            <ExternalLink size={11} style={{ flexShrink: 0 }} />
+          </a>
+        ) : (
+          <span className="muted" style={{ fontSize: "var(--font-size-xs)" }}>—</span>
+        ),
+    },
+    {
+      id: "threads",
+      header: "Threads",
+      accessor: (item) =>
+        item.threads ? (
+          <a
+            href={item.threads}
+            target="_blank"
+            rel="noopener noreferrer"
+            style={{
+              color: "var(--primary)",
+              textDecoration: "underline",
+              fontSize: "var(--font-size-xs)",
+              display: "inline-flex",
+              alignItems: "center",
+              gap: "4px",
+              maxWidth: "180px",
+              overflow: "hidden",
+              textOverflow: "ellipsis",
+              whiteSpace: "nowrap",
+            }}
+            title={item.threads}
+          >
+            <span style={{ overflow: "hidden", textOverflow: "ellipsis" }}>{item.threads}</span>
             <ExternalLink size={11} style={{ flexShrink: 0 }} />
           </a>
         ) : (
@@ -621,6 +691,46 @@ export function SocialMediaClient({
                   )}
                 </p>
               </div>
+
+              <div>
+                <span className="muted" style={{ fontSize: "var(--font-size-xs)" }}>
+                  TikTok URL
+                </span>
+                <p style={{ margin: "2px 0 0 0", wordBreak: "break-all" }}>
+                  {activeItem.tiktok ? (
+                    <a
+                      href={activeItem.tiktok}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ color: "var(--primary)", textDecoration: "underline" }}
+                    >
+                      {activeItem.tiktok} <ExternalLink size={12} style={{ display: "inline" }} />
+                    </a>
+                  ) : (
+                    <span className="muted">Not configured</span>
+                  )}
+                </p>
+              </div>
+
+              <div>
+                <span className="muted" style={{ fontSize: "var(--font-size-xs)" }}>
+                  Threads URL
+                </span>
+                <p style={{ margin: "2px 0 0 0", wordBreak: "break-all" }}>
+                  {activeItem.threads ? (
+                    <a
+                      href={activeItem.threads}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      style={{ color: "var(--primary)", textDecoration: "underline" }}
+                    >
+                      {activeItem.threads} <ExternalLink size={12} style={{ display: "inline" }} />
+                    </a>
+                  ) : (
+                    <span className="muted">Not configured</span>
+                  )}
+                </p>
+              </div>
             </div>
 
             <div style={{ display: "flex", gap: "var(--space-2)", justifyContent: "flex-end" }}>
@@ -687,6 +797,26 @@ export function SocialMediaClient({
             />
           </FormField>
 
+          <FormField label="TikTok URL (Optional)" error={formErrors.tiktok}>
+            <Input
+              type="url"
+              placeholder="https://tiktok.com/@dreamcarhouse"
+              value={formData.tiktok}
+              onChange={(e) => setFormData({ ...formData, tiktok: e.target.value })}
+              disabled={submitting}
+            />
+          </FormField>
+
+          <FormField label="Threads URL (Optional)" error={formErrors.threads}>
+            <Input
+              type="url"
+              placeholder="https://threads.net/@dreamcarhouse"
+              value={formData.threads}
+              onChange={(e) => setFormData({ ...formData, threads: e.target.value })}
+              disabled={submitting}
+            />
+          </FormField>
+
           <div style={{ display: "flex", gap: "var(--space-2)", justifyContent: "flex-end", marginTop: "var(--space-2)" }}>
             <Button type="button" variant="ghost" onClick={() => setIsCreateOpen(false)} disabled={submitting}>
               Cancel
@@ -733,6 +863,26 @@ export function SocialMediaClient({
               placeholder="https://youtube.com/@dreamcarhouse"
               value={formData.youtube}
               onChange={(e) => setFormData({ ...formData, youtube: e.target.value })}
+              disabled={submitting}
+            />
+          </FormField>
+
+          <FormField label="TikTok URL (Optional)" error={formErrors.tiktok}>
+            <Input
+              type="url"
+              placeholder="https://tiktok.com/@dreamcarhouse"
+              value={formData.tiktok}
+              onChange={(e) => setFormData({ ...formData, tiktok: e.target.value })}
+              disabled={submitting}
+            />
+          </FormField>
+
+          <FormField label="Threads URL (Optional)" error={formErrors.threads}>
+            <Input
+              type="url"
+              placeholder="https://threads.net/@dreamcarhouse"
+              value={formData.threads}
+              onChange={(e) => setFormData({ ...formData, threads: e.target.value })}
               disabled={submitting}
             />
           </FormField>
