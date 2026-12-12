@@ -467,6 +467,9 @@ class PublicNewArrivalSectionSerializer(PublicVisualChroniclesSectionSerializer)
     def get_all_items(self, obj):
         all_active = obj.items.filter(is_active=True).order_by('order', 'id')
         return PublicNewArrivalItemSerializer(all_active, many=True, context=self.context).data
+
+
+class PublicVipSanctuarySectionSerializer(serializers.ModelSerializer, OptimizedImageSerializerMixin):
     background_image = serializers.SerializerMethodField()
     location_text = serializers.SerializerMethodField()
     hours_text = serializers.SerializerMethodField()
