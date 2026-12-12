@@ -201,6 +201,7 @@ class PublicSiteSettingsSerializer(serializers.ModelSerializer):
             'website',
             'primary_address',
             'footer_tagline',
+            'brand_runway_title',
             'footer_cta_tagline',
             'footer_cta_title',
             'footer_cta_btn_text',

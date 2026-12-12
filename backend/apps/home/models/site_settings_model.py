@@ -111,6 +111,12 @@ class SiteSettings(BaseModel):
         default="Where Extraordinary Dreams Meet The Road • Kakrail & Gulshan, Dhaka.",
         verbose_name=_("Footer Tagline"),
     )
+    brand_runway_title = models.CharField(
+        max_length=200,
+        blank=True,
+        default="Prestigious Automotive Marques",
+        verbose_name=_("Brand Runway Heading"),
+    )
     footer_cta_tagline = models.CharField(
         max_length=150,
         blank=True,

@@ -1,6 +1,6 @@
 import { redirect } from "next/navigation";
 import { getManagementAccess } from "@/lib/server/api";
-import { getBrands } from "@/lib/server/inventory";
+import { getBrands, getSiteSettings } from "@/lib/server/inventory";
 import { PageHeader } from "@/components/page-header";
 import { State } from "@/components/states";
 import { BrandListClient } from "./brand-client";
@@ -28,12 +28,15 @@ export default async function BrandsPage({
   }
 
   const sp = await searchParams;
-  const res = await getBrands({
-    q: sp.q,
-    status: sp.status,
-    segment: sp.segment,
-    page: sp.page,
-  });
+  const [res, settingsRes] = await Promise.all([
+    getBrands({
+      q: sp.q,
+      status: sp.status,
+      segment: sp.segment,
+      page: sp.page,
+    }),
+    getSiteSettings().catch(() => null),
+  ]);
 
   if (!res.ok) {
     return (
@@ -47,6 +50,10 @@ export default async function BrandsPage({
   }
 
   const { results, total_rows, current_page, page_size } = res.data;
+  const runwayTitle = settingsRes?.ok ? (settingsRes.data.brand_runway_title || "Prestigious Automotive Marques") : "Prestigious Automotive Marques";
+  const canEditHeading =
+    access.data.user.permissions.includes("*") ||
+    access.data.user.permissions.includes("home.change_sitesettings");
 
   return (
     <>
@@ -62,6 +69,8 @@ export default async function BrandsPage({
         q={sp.q || ""}
         status={sp.status || ""}
         segment={sp.segment || ""}
+        initialRunwayTitle={runwayTitle}
+        canEditHeading={canEditHeading}
       />
     </>
   );

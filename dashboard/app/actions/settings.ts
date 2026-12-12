@@ -5,6 +5,19 @@ import { getDashboardActionAuthContext as getAuthContext } from "@/lib/server/au
 import { requestDashboard, type ApiResult } from "@/lib/server/transport";
 import type { SiteSettingsItem, ShowroomBranchItem } from "@/lib/types";
 
+function revalidateFrontendSiteSettings(): void {
+  try {
+    const frontendUrl = process.env.FRONTEND_INTERNAL_URL || "http://frontend:3000";
+    const secret = process.env.REVALIDATE_SECRET || "eb1135ca6af00c3bb94920940351dc12";
+    fetch(`${frontendUrl}/api/revalidate?path=/&tag=site-settings`, {
+      headers: { Authorization: `Bearer ${secret}` },
+      signal: AbortSignal.timeout(3000),
+    }).catch(() => {});
+  } catch {
+    // Fire-and-forget fallback
+  }
+}
+
 // ----------------- Site Settings Actions -----------------
 export async function updateSiteSettingsAction(formData: FormData): Promise<ApiResult<SiteSettingsItem>> {
   const { origin, cookieHeader, csrftoken } = await getAuthContext();
@@ -19,6 +32,8 @@ export async function updateSiteSettingsAction(formData: FormData): Promise<ApiR
   });
   if (res.ok) {
     revalidatePath("/workspace/site-settings");
+    revalidatePath("/workspace/brands");
+    revalidateFrontendSiteSettings();
   }
   return res;
 }

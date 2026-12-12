@@ -62,6 +62,7 @@ export const defaultSiteSettings: PublicSiteSettings = {
   website: SHOWROOM.website,
   primary_address: SHOWROOM.address,
   footer_tagline: "Where Extraordinary Dreams Meet The Road",
+  brand_runway_title: "Prestigious Automotive Marques",
   footer_cta_tagline: "",
   footer_cta_title: "Your dream car is one message away.",
   footer_cta_btn_text: "Chat on WhatsApp",

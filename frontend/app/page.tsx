@@ -6,6 +6,7 @@ import type {
   PublicBrand,
   PublicExperienceSection,
   PublicVisualChroniclesSection,
+  PublicSiteSettings,
 } from "@/lib/types";
 import Hero from "@/components/Hero";
 import InventoryCarousel from "@/components/InventoryCarousel";
@@ -69,9 +70,10 @@ export default async function HomePage() {
   let experienceData: PublicExperienceSection | null = null;
   let newArrivalsData: PublicVisualChroniclesSection | null = null;
   let chroniclesData: PublicVisualChroniclesSection | null = null;
+  let siteSettingsData: PublicSiteSettings = defaultSiteSettings;
 
   try {
-    const [hero, featured, inventory, preference, brands, experience, newArrivals, chronicles] =
+    const [hero, featured, inventory, preference, brands, experience, newArrivals, chronicles, siteSettings] =
       await Promise.all([
         getHeroSlider().catch(() => null),
         getFeaturedInventory().catch(() => []),
@@ -81,6 +83,7 @@ export default async function HomePage() {
         getExperienceSection().catch(() => null),
         getNewArrivalSection().catch(() => null),
         getVisualChroniclesSection().catch(() => null),
+        getSiteSettings().catch(() => defaultSiteSettings),
       ]);
     heroData = hero;
     featuredCars = featured;
@@ -90,6 +93,7 @@ export default async function HomePage() {
     experienceData = experience;
     newArrivalsData = newArrivals;
     chroniclesData = chronicles;
+    siteSettingsData = siteSettings || defaultSiteSettings;
   } catch (error) {
     console.error("[HomePage] Failed to fetch homepage data:", error);
   }
@@ -106,17 +110,20 @@ export default async function HomePage() {
       {/* 1. Hero Flagship Cinema */}
       <Hero initialData={heroData} />
 
-      {/* 2. Current Inventory Carousel */}
+      {/* 2. Prestigious Automotive Marques Runway (Directly Below Hero) */}
+      <BrandRunway
+        brands={runwayBrands}
+        heading={siteSettingsData.brand_runway_title}
+      />
+
+      {/* 3. Current Inventory Carousel */}
       <InventoryCarousel vehicles={carouselVehicles} />
 
-      {/* 3. Studio Preference Switcher (Brand New vs Pre-Owned) */}
+      {/* 4. Studio Preference Switcher (Brand New vs Pre-Owned) */}
       <PreferenceSection
         vehicles={allPublishedCars}
         sectionData={preferenceSectionData}
       />
-
-      {/* 4. Prestigious Automotive Marques Runway */}
-      <BrandRunway brands={runwayBrands} />
 
       {/* 5. Inside Our Showrooms: Experience Pillars */}
       <ExperiencePillars experience={experienceData} />

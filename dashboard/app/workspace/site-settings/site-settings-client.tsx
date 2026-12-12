@@ -53,6 +53,7 @@ export function SiteSettingsClient({
     primary_address: initialSettings.primary_address || "",
     opening_hours_text: initialSettings.opening_hours_text || "",
     footer_tagline: initialSettings.footer_tagline || "",
+    brand_runway_title: initialSettings.brand_runway_title || "Prestigious Automotive Marques",
     footer_cta_title: initialSettings.footer_cta_title || "Your dream car is one step away.",
     footer_cta_btn_text: initialSettings.footer_cta_btn_text || "Chat on WhatsApp",
     footer_copy_text: initialSettings.footer_copy_text || "",
@@ -1134,6 +1135,19 @@ export function SiteSettingsClient({
                 placeholder="© 2026 DREAM CAR HOUSE. All rights reserved."
                 disabled={!canChange || submitting}
                 required
+              />
+            </FormField>
+            <FormField
+              label="Homepage Brand Runway Heading"
+              error={formErrors.brand_runway_title}
+              description="Heading displayed above the Brand Runway right below the Hero section."
+            >
+              <Input
+                name="brand_runway_title"
+                value={formData.brand_runway_title}
+                onChange={(e) => setFormData({ ...formData, brand_runway_title: e.target.value })}
+                placeholder="Prestigious Automotive Marques"
+                disabled={!canChange || submitting}
               />
             </FormField>
           </div>

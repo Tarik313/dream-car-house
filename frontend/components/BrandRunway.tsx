@@ -109,8 +109,10 @@ const CAR_SVG_DEPLOYER = `
 
 export default function BrandRunway({
   brands = [],
+  heading,
 }: {
   brands?: PublicBrand[];
+  heading?: string;
 } = {}) {
   const router = useRouter();
 
@@ -118,7 +120,16 @@ export default function BrandRunway({
     const svgMap: Record<string, string> = {};
     ALL_RUNWAY_BRANDS.forEach((b) => {
       svgMap[b.name.toLowerCase()] = b.svg;
-      svgMap[b.filterBrand.toLowerCase()] = b.svg;
+    });
+    if (svgMap["mercedes"]) {
+      svgMap["mercedes-benz"] = svgMap["mercedes"];
+    }
+    svgMap["nissan"] = `<svg viewBox="0 0 64 48" class="brand-svg-wide"><path d="M16 18 A18 18 0 0 1 48 18" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><path d="M48 30 A18 18 0 0 1 16 30" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/><line x1="8" y1="20" x2="56" y2="20" stroke="currentColor" stroke-width="1.6"/><line x1="8" y1="28" x2="56" y2="28" stroke="currentColor" stroke-width="1.6"/><text x="32" y="26.5" text-anchor="middle" fill="currentColor" font-size="7.5" font-family="sans-serif" font-weight="800" letter-spacing="2.2">NISSAN</text></svg>`;
+    ALL_RUNWAY_BRANDS.forEach((b) => {
+      const fb = b.filterBrand.toLowerCase();
+      if (!svgMap[fb]) {
+        svgMap[fb] = b.svg;
+      }
     });
 
     const source = brands && brands.length > 0 ? brands : ALL_RUNWAY_BRANDS;
@@ -379,7 +390,7 @@ export default function BrandRunway({
       <div className="luxury-container px-4 sm:px-6 lg:px-8">
         <div className="runway-header">
           <h2 className="section-h2" style={{ marginBottom: "0.35rem" }}>
-            Prestigious Automotive Marques
+            {heading?.trim() || "Prestigious Automotive Marques"}
           </h2>
         </div>
 

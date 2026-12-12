@@ -15,8 +15,9 @@ import { Select } from "@/components/ui/Select";
 import { Textarea } from "@/components/ui/Textarea";
 import { Upload } from "@/components/ui/Upload";
 import { useToast } from "@/components/ui/Toast";
-import { Plus, Trash2, Edit, AlertTriangle } from "lucide-react";
+import { Plus, Trash2, Edit, AlertTriangle, Save } from "lucide-react";
 import { createBrandAction, deleteBrandAction, getBrandCascadeImpactAction } from "@/app/actions/inventory";
+import { updateSiteSettingsAction } from "@/app/actions/settings";
 import type { BrandItem, BrandCascadeImpact } from "@/lib/types";
 
 export function BrandListClient({
@@ -27,6 +28,8 @@ export function BrandListClient({
   q,
   status,
   segment,
+  initialRunwayTitle = "Prestigious Automotive Marques",
+  canEditHeading = true,
 }: {
   initialBrands: BrandItem[];
   totalRows: number;
@@ -35,9 +38,14 @@ export function BrandListClient({
   q: string;
   status: string;
   segment: string;
+  initialRunwayTitle?: string;
+  canEditHeading?: boolean;
 }) {
   const router = useRouter();
   const { showToast } = useToast();
+
+  const [runwayHeading, setRunwayHeading] = useState(initialRunwayTitle);
+  const [savingHeading, setSavingHeading] = useState(false);
 
   const [createOpen, setCreateOpen] = useState(false);
   const [createSubmitting, setCreateSubmitting] = useState(false);
@@ -239,8 +247,62 @@ export function BrandListClient({
     },
   ];
 
+  const handleSaveRunwayHeading = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!canEditHeading) return;
+    setSavingHeading(true);
+    const fd = new FormData();
+    fd.set("brand_runway_title", runwayHeading.trim() || "Prestigious Automotive Marques");
+    const res = await updateSiteSettingsAction(fd);
+    setSavingHeading(false);
+    if (res.ok) {
+      setRunwayHeading(res.data.brand_runway_title || "Prestigious Automotive Marques");
+      showToast("Homepage Brand Runway heading updated!", "success");
+      router.refresh();
+    } else {
+      showToast(res.error.message || "Failed to update section heading.", "error");
+    }
+  };
+
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
+      <form
+        onSubmit={handleSaveRunwayHeading}
+        className="card"
+        style={{
+          padding: "var(--space-3) var(--space-4)",
+          display: "flex",
+          flexWrap: "wrap",
+          alignItems: "flex-end",
+          gap: "var(--space-3)",
+        }}
+      >
+        <div style={{ flex: "1 1 280px", minWidth: 0 }}>
+          <FormField
+            label="Homepage Section Heading"
+            id="brand-runway-heading-input"
+            description='Heading displayed above the brand runway right below the Hero section (e.g. "Prestigious Automotive Marques").'
+          >
+            <Input
+              id="brand-runway-heading-input"
+              value={runwayHeading}
+              onChange={(e) => setRunwayHeading(e.target.value)}
+              placeholder="Prestigious Automotive Marques"
+              disabled={!canEditHeading || savingHeading}
+            />
+          </FormField>
+        </div>
+        <Button
+          type="submit"
+          variant="secondary"
+          disabled={!canEditHeading || savingHeading}
+          isLoading={savingHeading}
+          style={{ display: "inline-flex", alignItems: "center", gap: "6px" }}
+        >
+          <Save size={14} /> Save Heading
+        </Button>
+      </form>
+
       <FilterBar
         searchValue={q}
         onSearchChange={handleSearch}

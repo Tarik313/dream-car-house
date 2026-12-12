@@ -28,6 +28,7 @@ export interface PublicSiteSettings {
   website: string;
   primary_address: string;
   footer_tagline: string;
+  brand_runway_title?: string;
   footer_cta_tagline?: string;
   footer_cta_title?: string;
   footer_cta_btn_text?: string;
