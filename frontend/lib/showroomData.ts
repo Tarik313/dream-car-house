@@ -692,7 +692,7 @@ export const RUNWAY_BATCHES: RunwayBatch[] = [
       {
         name: "LAND ROVER",
         filterBrand: "Land Rover",
-        svg: `<svg viewBox="0 0 54 32" class="brand-svg-wide"><ellipse cx="27" cy="16" rx="25" ry="14" fill="none" stroke="#22c55e" stroke-width="2.2"/><text x="27" y="19" text-anchor="middle" fill="#4ade80" font-size="8.5" font-family="sans-serif" font-weight="800" letter-spacing="1">LAND ROVER</text></svg>`,
+        svg: `<svg viewBox="0 0 72 32" class="brand-svg-wide"><ellipse cx="36" cy="16" rx="33" ry="14" fill="none" stroke="#22c55e" stroke-width="2.2"/><text x="36" y="18.5" text-anchor="middle" fill="#4ade80" font-size="6.8" font-family="sans-serif" font-weight="800" letter-spacing="1.1">LAND ROVER</text></svg>`,
       },
       {
         name: "BYD",

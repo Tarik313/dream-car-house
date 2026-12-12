@@ -165,8 +165,8 @@ export function BrandEditClient({ brand }: { brand: BrandItem }) {
 
           <FormField label="Brand Logo" error={fieldErrors.image} description="SVG, PNG, WEBP, or JPG (max 10MB). Leave blank to keep existing logo.">
             {brand.image && (
-              <div style={{ marginBottom: "var(--space-2)", padding: "var(--space-2)", background: "#0f172a", borderRadius: "var(--radius-sm)", display: "inline-block" }}>
-                <img src={brand.image} alt={brand.logo_alt || brand.name} style={{ maxHeight: "60px", objectFit: "contain" }} />
+              <div style={{ marginBottom: "var(--space-2)", padding: "var(--space-2)", background: "#0f172a", borderRadius: "var(--radius-sm)", display: "inline-flex", alignItems: "center", justifyContent: "center", minHeight: "72px", minWidth: "72px" }}>
+                <img src={brand.image} alt={brand.logo_alt || brand.name} style={{ height: "56px", width: "auto", maxWidth: "160px", objectFit: "contain", display: "block" }} />
               </div>
             )}
             <Upload name="image" accept="image/*,.svg" />
