@@ -119,7 +119,7 @@ export default function Hero({ initialData }: HeroProps = {}) {
                 playsInline
                 preload="auto"
                 poster={theme === "dark" ? nightSrc : daySrc}
-                style={{ width: "100%", height: "100%", objectFit: "cover" }}
+                style={{ width: "100%", height: "100%", objectFit: "cover", objectPosition: "center center" }}
               />
             ) : youtubeId ? (
               <iframe
