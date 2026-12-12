@@ -118,3 +118,9 @@ This log tracks every task and update implemented from **2026-12-11 (19:38 BST)*
       - Replaced falsy `|| "Prestigious Automotive Marques"` fallbacks with nullish coalescing (`??`) and explicit blank-string preservation across `BrandListClient` (`brand-client.tsx`), `BrandsPage` (`brands/page.tsx`), `SiteSettingsClient` (`site-settings-client.tsx`), and `BrandRunway.tsx`.
       - When `Homepage Section Heading` is cleared and saved from Dashboard (`Brands` or `Site Settings`), `""` persists across reloads and `.runway-header` hides cleanly on the homepage rather than reverting to `"Prestigious Automotive Marques"`.
     - **Files:** `dashboard/app/workspace/brands/brand-client.tsx`, `dashboard/app/workspace/brands/page.tsx`, `dashboard/app/workspace/site-settings/site-settings-client.tsx`, `frontend/components/BrandRunway.tsx`
+20. **Gari-Import Style Step-Pause & Swipeable Brand Carousel (No Animated Cars)**
+    - **What was done:**
+      - Replaced the sweeper/deployer car animations and dissolve effects in `BrandRunway.tsx` and `dream-car-house.css` with a smooth infinite step-and-pause brand carousel matching `gari-import.com.bd` (`1` brand card advances over `1.6s ease`, pauses for `3.4s`, `5s` per cycle).
+      - Implemented full touch-swipe and desktop pointer drag (`touch-action: pan-y` to preserve vertical scroll, 1:1 pointer tracking, magnetic snap-to-card on release, drag threshold so clicks still navigate cleanly to `/inventory/?brand=<name>`).
+      - Preserved all existing brand card designs/logos and responsive visible counts (`8` Desktop, `6` Tablet, `3` Mobile) in both Night & Day modes.
+    - **Files:** `frontend/components/BrandRunway.tsx`, `frontend/app/dream-car-house.css`

@@ -3728,58 +3728,63 @@ button {
   line-height: 1.5;
 }
 
-/* The Runway Track - Asphalt road simulation with neon guide rails */
+/* Luxury Brand Track Container */
 .runway-track-wrapper {
   position: relative;
   width: 100%;
   background: #000000;
   border: 1px solid rgba(255, 255, 255, 0.10);
   border-radius: 16px;
-  padding: 2.5rem 1rem;
+  padding: 1.75rem 1rem;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   overflow: hidden;
 }
 
-/* Subtle road markings and speed lines */
-.runway-road-surface {
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  background:
-    linear-gradient(90deg, rgba(255, 255, 255, 0.03) 1px, transparent 1px) 0 0 / 24px 100%,
-    linear-gradient(rgba(255, 255, 255, 0.02) 1px, transparent 1px) 0 0 / 100% 24px;
-}
-
-.runway-speed-lines {
-  position: absolute;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.5), transparent);
-}
-
-.runway-center-dashes {
-  position: absolute;
-  bottom: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.4), transparent);
-}
-
-/* Single-Line Brand Logos Container */
-/* Single-Line Brand Logos Grid (Responsive: 8 on Desktop, 6 on Tablet, 3 on Mobile) */
-.brand-runway-row {
+/* Swipeable Step-Pause Brand Carousel Viewport & Track */
+.brand-carousel-viewport {
   position: relative;
-  display: grid;
-  grid-template-columns: repeat(var(--runway-cols, 8), minmax(0, 1fr));
-  align-items: stretch;
-  gap: 0.75rem;
   width: 100%;
-  z-index: 10;
-  padding: 0.5rem 0.25rem;
-  overflow: visible;
+  overflow: hidden;
+  padding: 10px 0;
+  cursor: grab;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.brand-carousel-viewport.is-dragging {
+  cursor: grabbing;
+}
+
+.brand-carousel-track {
+  --runway-cols: 8;
+  --runway-gap: 12px;
+  display: flex;
+  flex-direction: row;
+  align-items: stretch;
+  gap: var(--runway-gap);
+  width: 100%;
+  will-change: transform;
+}
+
+.brand-carousel-slide {
+  flex: 0 0 calc((100% - (var(--runway-cols) - 1) * var(--runway-gap)) / var(--runway-cols));
+  min-width: 0;
+  display: flex;
+}
+
+@media (max-width: 1023px) {
+  .brand-carousel-track {
+    --runway-cols: 6;
+    --runway-gap: 10px;
+  }
+}
+
+@media (max-width: 639px) {
+  .brand-carousel-track {
+    --runway-cols: 3;
+    --runway-gap: 8px;
+  }
 }
 
 /* Individual Brand Badge Card (#101012 Titanium Obsidian) */
@@ -3938,7 +3943,7 @@ button {
 
 @media (max-width: 640px) {
   .runway-track-wrapper {
-    padding: 1.8rem 0.6rem;
+    padding: 1.25rem 0.65rem;
     border-radius: 12px;
   }
 
