@@ -24,6 +24,8 @@ from apps.home.models import (
     ExperiencePillar,
     VisualChroniclesSection,
     VisualChroniclesItem,
+    NewArrivalSection,
+    NewArrivalItem,
     VipSanctuarySection,
     AboutSection,
 )
@@ -1940,6 +1942,42 @@ class VisualChroniclesSectionManagementSerializer(serializers.ModelSerializer):
     def get_items(self, obj):
         items = obj.items.all().order_by("order", "id")
         return VisualChroniclesItemManagementSerializer(items, many=True, context=self.context).data
+
+
+class NewArrivalItemManagementSerializer(VisualChroniclesItemManagementSerializer):
+    class Meta(VisualChroniclesItemManagementSerializer.Meta):
+        model = NewArrivalItem
+
+    def validate(self, attrs):
+        is_featured = attrs.get(
+            "is_featured",
+            self.instance.is_featured if self.instance else False,
+        )
+        is_active = attrs.get(
+            "is_active",
+            self.instance.is_active if self.instance else True,
+        )
+        if is_featured and is_active:
+            qs = NewArrivalItem.objects.filter(is_featured=True, is_active=True)
+            if self.instance:
+                qs = qs.exclude(pk=self.instance.pk)
+            if qs.count() >= 2:
+                raise serializers.ValidationError({
+                    "is_featured": "Maximum 2 cards can be featured on the Homepage New Arrival section. Please unfeature one existing card first."
+                })
+        return attrs
+
+
+class NewArrivalSectionManagementSerializer(VisualChroniclesSectionManagementSerializer):
+    class Meta(VisualChroniclesSectionManagementSerializer.Meta):
+        model = NewArrivalSection
+
+    def validate(self, attrs):
+        return attrs
+
+    def get_items(self, obj):
+        items = obj.items.all().order_by("order", "id")
+        return NewArrivalItemManagementSerializer(items, many=True, context=self.context).data
 
 
 class VipSanctuarySectionManagementSerializer(serializers.ModelSerializer, OptimizedImageSerializerMixin):

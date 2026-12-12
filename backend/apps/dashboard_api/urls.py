@@ -57,6 +57,9 @@ from .views import (
     VisualChroniclesSectionManagementView,
     VisualChroniclesItemListCreateView,
     VisualChroniclesItemDetailView,
+    NewArrivalSectionManagementView,
+    NewArrivalItemListCreateView,
+    NewArrivalItemDetailView,
     VipSanctuarySectionManagementView,
     AboutSectionManagementView,
     ShowroomStoryListCreateView,
@@ -173,6 +176,11 @@ urlpatterns = [
     path("visual-chronicles/", VisualChroniclesSectionManagementView.as_view(), name="visual_chronicles"),
     path("visual-chronicles/items/", VisualChroniclesItemListCreateView.as_view(), name="visual_chronicles_items"),
     path("visual-chronicles/items/<int:pk>/", VisualChroniclesItemDetailView.as_view(), name="visual_chronicles_item_detail"),
+
+    # Homepage New Arrival Section (home.NewArrivalSection, home.NewArrivalItem)
+    path("new-arrivals/", NewArrivalSectionManagementView.as_view(), name="new_arrivals"),
+    path("new-arrivals/items/", NewArrivalItemListCreateView.as_view(), name="new_arrivals_items"),
+    path("new-arrivals/items/<int:pk>/", NewArrivalItemDetailView.as_view(), name="new_arrivals_item_detail"),
 
     # Homepage VIP Sanctuary Section (home.VipSanctuarySection)
     path("vip-sanctuary/", VipSanctuarySectionManagementView.as_view(), name="vip_sanctuary"),

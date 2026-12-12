@@ -904,65 +904,82 @@ export const getExperienceSection = cache(async (): Promise<PublicExperienceSect
 /**
  * Deduplicated, server-only public Visual Chronicles Section fetcher.
  */
-export const getVisualChroniclesSection = cache(
-  async (): Promise<PublicVisualChroniclesSection | null> => {
-    const origin = getBackendOrigin();
-    const url = `${origin}/api/v1/home/visual-chronicles/`;
+async function fetchMediaShowcaseSection(
+  endpointPath: string,
+  sectionLabel: string
+): Promise<PublicVisualChroniclesSection | null> {
+  const origin = getBackendOrigin();
+  const url = `${origin}/api/v1/home/${endpointPath}/`;
 
-    let res: Response;
-    try {
-      res = await fetch(url, {
-        next: { revalidate: 300, tags: ["home-sections"] },
-        headers: { Accept: "application/json" },
-        signal: AbortSignal.timeout(5000),
-      });
-    } catch (err: unknown) {
-      const message = err instanceof Error ? err.message : String(err);
-      throw new Error(`Backend unavailable at ${origin}: ${message}`);
-    }
-
-    if (res.status === 404) {
-      return null;
-    }
-
-    if (res.status === 422) {
-      const errorJson = (await res.json().catch(() => ({}))) as { error?: { message?: string } | string };
-      const msg = typeof errorJson.error === "object" ? errorJson.error?.message : errorJson.error;
-      throw new Error(msg || "Visual Chronicles section configuration error: requires at least 1 active story card item (HTTP 422 Unprocessable Entity).");
-    }
-
-    if (!res.ok) {
-      throw new Error(`Failed to fetch visual chronicles section: HTTP ${res.status}`);
-    }
-
-    const json = (await res.json()) as {
-      success?: boolean;
-      data?: PublicVisualChroniclesSection;
-    };
-    if (!json || json.success !== true || !json.data) {
-      throw new Error("Invalid visual chronicles response payload.");
-    }
-
-    const d = json.data;
-    const items = Array.isArray(d.items) ? d.items : [];
-    const allItems = Array.isArray(d.all_items) ? d.all_items : items;
-    const totalCount =
-      typeof d.total_count === "number" ? d.total_count : allItems.length;
-
-    return {
-      heading: typeof d.heading === "string" ? d.heading : "",
-      subtitle: typeof d.subtitle === "string" ? d.subtitle : "",
-      stats_number: typeof d.stats_number === "string" ? d.stats_number : "",
-      stats_label: typeof d.stats_label === "string" ? d.stats_label : "",
-      archive_tag: typeof d.archive_tag === "string" ? d.archive_tag : "",
-      archive_description: typeof d.archive_description === "string" ? d.archive_description : "",
-      archive_cta_label: typeof d.archive_cta_label === "string" ? d.archive_cta_label : "",
-      archive_cta_url: typeof d.archive_cta_url === "string" ? d.archive_cta_url : "",
-      total_count: totalCount,
-      items,
-      all_items: allItems,
-    };
+  let res: Response;
+  try {
+    res = await fetch(url, {
+      next: { revalidate: 300, tags: ["home-sections"] },
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(5000),
+    });
+  } catch (err: unknown) {
+    const message = err instanceof Error ? err.message : String(err);
+    throw new Error(`Backend unavailable at ${origin}: ${message}`);
   }
+
+  if (res.status === 404) {
+    return null;
+  }
+
+  if (res.status === 422) {
+    const errorJson = (await res.json().catch(() => ({}))) as { error?: { message?: string } | string };
+    const msg = typeof errorJson.error === "object" ? errorJson.error?.message : errorJson.error;
+    throw new Error(msg || `${sectionLabel} section configuration error (HTTP 422 Unprocessable Entity).`);
+  }
+
+  if (!res.ok) {
+    throw new Error(`Failed to fetch ${sectionLabel} section: HTTP ${res.status}`);
+  }
+
+  const json = (await res.json()) as {
+    success?: boolean;
+    data?: PublicVisualChroniclesSection;
+  };
+  if (!json || json.success !== true || !json.data) {
+    throw new Error(`Invalid ${sectionLabel} response payload.`);
+  }
+
+  const d = json.data;
+  const items = Array.isArray(d.items) ? d.items : [];
+  const allItems = Array.isArray(d.all_items) ? d.all_items : items;
+  const totalCount =
+    typeof d.total_count === "number" ? d.total_count : allItems.length;
+
+  return {
+    heading: typeof d.heading === "string" ? d.heading : "",
+    subtitle: typeof d.subtitle === "string" ? d.subtitle : "",
+    stats_number: typeof d.stats_number === "string" ? d.stats_number : "",
+    stats_label: typeof d.stats_label === "string" ? d.stats_label : "",
+    archive_tag: typeof d.archive_tag === "string" ? d.archive_tag : "",
+    archive_description: typeof d.archive_description === "string" ? d.archive_description : "",
+    archive_cta_label: typeof d.archive_cta_label === "string" ? d.archive_cta_label : "",
+    archive_cta_url: typeof d.archive_cta_url === "string" ? d.archive_cta_url : "",
+    total_count: totalCount,
+    items,
+    all_items: allItems,
+  };
+}
+
+/**
+ * Deduplicated, server-only public Visual Chronicles Section fetcher.
+ */
+export const getVisualChroniclesSection = cache(
+  async (): Promise<PublicVisualChroniclesSection | null> =>
+    fetchMediaShowcaseSection("visual-chronicles", "visual chronicles")
+);
+
+/**
+ * Deduplicated, server-only public New Arrival Section fetcher.
+ */
+export const getNewArrivalSection = cache(
+  async (): Promise<PublicVisualChroniclesSection | null> =>
+    fetchMediaShowcaseSection("new-arrivals", "new arrival")
 );
 
 /**

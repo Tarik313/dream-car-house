@@ -1106,19 +1106,27 @@ export async function getExperienceSectionDashboard(): Promise<ApiResult<Experie
 }
 
 // ----------------- Visual Chronicles Section (home.VisualChroniclesSection, home.VisualChroniclesItem) -----------------
-export async function getVisualChroniclesSectionDashboard(): Promise<ApiResult<VisualChroniclesSectionItem>> {
+async function getMediaSectionDashboard(path: string): Promise<ApiResult<VisualChroniclesSectionItem>> {
   const access = await getManagementAccess();
   if (!access.ok) return access;
 
   const { origin, cookieHeader, csrftoken } = await getAuthHeaders();
   return requestDashboard<VisualChroniclesSectionItem>({
     origin,
-    path: "visual-chronicles/",
+    path,
     method: "GET",
     cookie: cookieHeader,
     csrfToken: csrftoken,
     decode: (val) => val as VisualChroniclesSectionItem,
   });
+}
+
+export async function getVisualChroniclesSectionDashboard(): Promise<ApiResult<VisualChroniclesSectionItem>> {
+  return getMediaSectionDashboard("visual-chronicles/");
+}
+
+export async function getNewArrivalSectionDashboard(): Promise<ApiResult<VisualChroniclesSectionItem>> {
+  return getMediaSectionDashboard("new-arrivals/");
 }
 
 // ----------------- VIP Sanctuary Section (home.VipSanctuarySection) -----------------

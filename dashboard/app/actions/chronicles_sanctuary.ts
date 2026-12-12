@@ -9,12 +9,12 @@ import type {
   VipSanctuarySectionItem,
 } from "@/lib/types";
 
-// ----------------- Visual Chronicles Section Actions -----------------
+// ----------------- Visual Chronicles & New Arrival Section Actions -----------------
 function revalidateFrontendMedia(): void {
   try {
     const frontendUrl = process.env.FRONTEND_INTERNAL_URL || "http://frontend:3000";
     const secret = process.env.REVALIDATE_SECRET || "eb1135ca6af00c3bb94920940351dc12";
-    fetch(`${frontendUrl}/api/revalidate?path=/&path=/gallery/&tag=home-sections`, {
+    fetch(`${frontendUrl}/api/revalidate?path=/&path=/gallery/&path=/new-arrivals/&tag=home-sections`, {
       headers: { Authorization: `Bearer ${secret}` },
       signal: AbortSignal.timeout(3000),
     }).catch(() => {});
@@ -23,11 +23,11 @@ function revalidateFrontendMedia(): void {
   }
 }
 
-export async function getVisualChroniclesSectionDashboardAction(): Promise<ApiResult<VisualChroniclesSectionItem>> {
+async function getMediaSectionDashboard(apiPrefix: string): Promise<ApiResult<VisualChroniclesSectionItem>> {
   const { origin, cookieHeader, csrftoken } = await getAuthContext();
   return requestDashboard<VisualChroniclesSectionItem>({
     origin,
-    path: "visual-chronicles/",
+    path: `${apiPrefix}/`,
     method: "GET",
     cookie: cookieHeader,
     csrfToken: csrftoken,
@@ -35,7 +35,9 @@ export async function getVisualChroniclesSectionDashboardAction(): Promise<ApiRe
   });
 }
 
-export async function updateVisualChroniclesSectionAction(
+async function updateMediaSection(
+  apiPrefix: string,
+  dashboardPath: string,
   payload: Record<string, unknown> | FormData
 ): Promise<ApiResult<VisualChroniclesSectionItem>> {
   const { origin, cookieHeader, csrftoken } = await getAuthContext();
@@ -51,7 +53,7 @@ export async function updateVisualChroniclesSectionAction(
 
   const res = await requestDashboard<VisualChroniclesSectionItem>({
     origin,
-    path: "visual-chronicles/",
+    path: `${apiPrefix}/`,
     method: "POST",
     body,
     cookie: cookieHeader,
@@ -59,20 +61,22 @@ export async function updateVisualChroniclesSectionAction(
     decode: (val) => val as VisualChroniclesSectionItem,
   });
   if (res.ok) {
-    revalidatePath("/workspace/content/visual-chronicles");
+    revalidatePath(dashboardPath);
     revalidateFrontendMedia();
   }
   return res;
 }
 
-export async function updateVisualChroniclesItemAction(
+async function updateMediaItem(
+  apiPrefix: string,
+  dashboardPath: string,
   id: number,
   formData: FormData
 ): Promise<ApiResult<VisualChroniclesItemData>> {
   const { origin, cookieHeader, csrftoken } = await getAuthContext();
   const res = await requestDashboard<VisualChroniclesItemData>({
     origin,
-    path: `visual-chronicles/items/${id}/`,
+    path: `${apiPrefix}/items/${id}/`,
     method: "PATCH",
     body: formData,
     cookie: cookieHeader,
@@ -80,19 +84,21 @@ export async function updateVisualChroniclesItemAction(
     decode: (val) => val as VisualChroniclesItemData,
   });
   if (res.ok) {
-    revalidatePath("/workspace/content/visual-chronicles");
+    revalidatePath(dashboardPath);
     revalidateFrontendMedia();
   }
   return res;
 }
 
-export async function createVisualChroniclesItemAction(
+async function createMediaItem(
+  apiPrefix: string,
+  dashboardPath: string,
   formData: FormData
 ): Promise<ApiResult<VisualChroniclesItemData>> {
   const { origin, cookieHeader, csrftoken } = await getAuthContext();
   const res = await requestDashboard<VisualChroniclesItemData>({
     origin,
-    path: "visual-chronicles/items/",
+    path: `${apiPrefix}/items/`,
     method: "POST",
     body: formData,
     cookie: cookieHeader,
@@ -100,29 +106,89 @@ export async function createVisualChroniclesItemAction(
     decode: (val) => val as VisualChroniclesItemData,
   });
   if (res.ok) {
-    revalidatePath("/workspace/content/visual-chronicles");
+    revalidatePath(dashboardPath);
     revalidateFrontendMedia();
   }
   return res;
 }
 
-export async function deleteVisualChroniclesItemAction(
+async function deleteMediaItem(
+  apiPrefix: string,
+  dashboardPath: string,
   id: number
 ): Promise<ApiResult<{ success: boolean }>> {
   const { origin, cookieHeader, csrftoken } = await getAuthContext();
   const res = await requestDashboard<{ success: boolean }>({
     origin,
-    path: `visual-chronicles/items/${id}/`,
+    path: `${apiPrefix}/items/${id}/`,
     method: "DELETE",
     cookie: cookieHeader,
     csrfToken: csrftoken,
     decode: () => ({ success: true }),
   });
   if (res.ok) {
-    revalidatePath("/workspace/content/visual-chronicles");
+    revalidatePath(dashboardPath);
     revalidateFrontendMedia();
   }
   return res;
+}
+
+export async function getVisualChroniclesSectionDashboardAction(): Promise<ApiResult<VisualChroniclesSectionItem>> {
+  return getMediaSectionDashboard("visual-chronicles");
+}
+
+export async function updateVisualChroniclesSectionAction(
+  payload: Record<string, unknown> | FormData
+): Promise<ApiResult<VisualChroniclesSectionItem>> {
+  return updateMediaSection("visual-chronicles", "/workspace/content/visual-chronicles", payload);
+}
+
+export async function updateVisualChroniclesItemAction(
+  id: number,
+  formData: FormData
+): Promise<ApiResult<VisualChroniclesItemData>> {
+  return updateMediaItem("visual-chronicles", "/workspace/content/visual-chronicles", id, formData);
+}
+
+export async function createVisualChroniclesItemAction(
+  formData: FormData
+): Promise<ApiResult<VisualChroniclesItemData>> {
+  return createMediaItem("visual-chronicles", "/workspace/content/visual-chronicles", formData);
+}
+
+export async function deleteVisualChroniclesItemAction(
+  id: number
+): Promise<ApiResult<{ success: boolean }>> {
+  return deleteMediaItem("visual-chronicles", "/workspace/content/visual-chronicles", id);
+}
+
+export async function getNewArrivalSectionDashboardAction(): Promise<ApiResult<VisualChroniclesSectionItem>> {
+  return getMediaSectionDashboard("new-arrivals");
+}
+
+export async function updateNewArrivalSectionAction(
+  payload: Record<string, unknown> | FormData
+): Promise<ApiResult<VisualChroniclesSectionItem>> {
+  return updateMediaSection("new-arrivals", "/workspace/content/new-arrivals", payload);
+}
+
+export async function updateNewArrivalItemAction(
+  id: number,
+  formData: FormData
+): Promise<ApiResult<VisualChroniclesItemData>> {
+  return updateMediaItem("new-arrivals", "/workspace/content/new-arrivals", id, formData);
+}
+
+export async function createNewArrivalItemAction(
+  formData: FormData
+): Promise<ApiResult<VisualChroniclesItemData>> {
+  return createMediaItem("new-arrivals", "/workspace/content/new-arrivals", formData);
+}
+
+export async function deleteNewArrivalItemAction(
+  id: number
+): Promise<ApiResult<{ success: boolean }>> {
+  return deleteMediaItem("new-arrivals", "/workspace/content/new-arrivals", id);
 }
 
 // ----------------- VIP Sanctuary Section Actions -----------------

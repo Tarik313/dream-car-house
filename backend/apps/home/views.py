@@ -12,7 +12,7 @@ from apps.home.models import (
     Slider, SocialMedia, SellCar, SellYourCarImages, PeopleTalkAboutUs, Subscriber, SalesRepresentative,
     ContactMessage, SiteSettings, ShowroomBranch, PreferenceSection, PreferenceCategory,
     ConsultationSection, ExperienceSection,
-    VisualChroniclesSection, VipSanctuarySection,
+    VisualChroniclesSection, NewArrivalSection, VipSanctuarySection,
 )
 
 from apps.home.serializers import (
@@ -21,7 +21,7 @@ from apps.home.serializers import (
     ContactMessageSerializer, PublicSiteSettingsSerializer, PublicShowroomBranchSerializer,
     PublicPreferenceSectionSerializer, PublicPreferenceCategorySerializer,
     PublicConsultationSectionSerializer, PublicExperienceSectionSerializer,
-    PublicVisualChroniclesSectionSerializer, PublicVipSanctuarySectionSerializer,
+    PublicVisualChroniclesSectionSerializer, PublicNewArrivalSectionSerializer, PublicVipSanctuarySectionSerializer,
 )
 
 
@@ -321,6 +321,24 @@ class PublicVisualChroniclesSectionAPIView(APIView):
                 status=status.HTTP_422_UNPROCESSABLE_ENTITY,
             )
         serializer = PublicVisualChroniclesSectionSerializer(section, context={"request": request})
+        return Response({"success": True, "data": serializer.data}, status=status.HTTP_200_OK)
+
+
+class PublicNewArrivalSectionAPIView(APIView):
+    def get(self, request, format=None):
+        section = NewArrivalSection.objects.filter(is_active=True).first()
+        if not section:
+            return Response(
+                {
+                    "success": False,
+                    "error": {
+                        "code": "NOT_FOUND",
+                        "message": "New Arrival section is not published.",
+                    },
+                },
+                status=status.HTTP_404_NOT_FOUND,
+            )
+        serializer = PublicNewArrivalSectionSerializer(section, context={"request": request})
         return Response({"success": True, "data": serializer.data}, status=status.HTTP_200_OK)
 
 

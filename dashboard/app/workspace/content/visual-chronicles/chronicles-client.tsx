@@ -7,6 +7,7 @@ import { FormField } from "@/components/ui/FormField";
 import { Input } from "@/components/ui/Input";
 import { Switch } from "@/components/ui/Switch";
 import { useToast } from "@/components/ui/Toast";
+import type { ApiResult } from "@/lib/server/transport";
 import type {
   VisualChroniclesSectionItem,
   VisualChroniclesItemData,
@@ -16,6 +17,10 @@ import {
   updateVisualChroniclesItemAction,
   createVisualChroniclesItemAction,
   deleteVisualChroniclesItemAction,
+  updateNewArrivalSectionAction,
+  updateNewArrivalItemAction,
+  createNewArrivalItemAction,
+  deleteNewArrivalItemAction,
 } from "@/app/actions/chronicles_sanctuary";
 import {
   Save,
@@ -32,20 +37,34 @@ import {
   ExternalLink,
 } from "lucide-react";
 
+export type ShowcaseMode = "visual-chronicles" | "new-arrivals";
+
 export function ChroniclesClient({
   initialData,
   userPermissions,
+  mode = "visual-chronicles",
 }: {
   initialData: VisualChroniclesSectionItem;
   userPermissions: string[];
+  mode?: ShowcaseMode;
 }) {
   const router = useRouter();
   const { showToast } = useToast();
 
+  const isNewArrivals = mode === "new-arrivals";
+  const maxFeatured = isNewArrivals ? 2 : 5;
+  const sectionLabel = isNewArrivals ? "New Arrival" : "Media & Gallery";
+  const archiveRoute = isNewArrivals ? "/new-arrivals" : "/gallery";
+  const defaultCtaLabel = isNewArrivals ? "See All New Arrivals" : "See All Gallery & Media";
+  const archiveBadgeText = isNewArrivals ? "Arrivals Page Only" : "Gallery Page Only";
+
   const canChange =
     userPermissions.includes("*") ||
-    userPermissions.includes("home.change_visualchroniclessection") ||
-    userPermissions.includes("home.change_visualchroniclesitem");
+    (isNewArrivals
+      ? userPermissions.includes("home.change_newarrivalsection") ||
+        userPermissions.includes("home.change_newarrivalitem")
+      : userPermissions.includes("home.change_visualchroniclessection") ||
+        userPermissions.includes("home.change_visualchroniclesitem"));
 
   const [section, setSection] = useState<VisualChroniclesSectionItem>(initialData);
   const [editingItem, setEditingItem] = useState<VisualChroniclesItemData | null>(null);
@@ -54,15 +73,30 @@ export function ChroniclesClient({
   const [togglingId, setTogglingId] = useState<number | null>(null);
 
   // Section fields (use ?? so intentional empty strings persist after reload)
-  const [heading, setHeading] = useState(section.heading ?? "Media & Gallery");
+  const [heading, setHeading] = useState(section.heading ?? sectionLabel);
   const [subtitle, setSubtitle] = useState(section.subtitle ?? "");
   const [statsNumber] = useState(section.stats_number ?? "-");
-  const [statsLabel] = useState(section.stats_label ?? "Showroom Gallery");
+  const [statsLabel] = useState(
+    section.stats_label ?? (isNewArrivals ? "New Arrivals" : "Showroom Gallery")
+  );
   const [archiveTag, setArchiveTag] = useState(section.archive_tag ?? "");
   const [archiveDesc, setArchiveDesc] = useState(section.archive_description ?? "");
   const [archiveCtaLabel, setArchiveCtaLabel] = useState(section.archive_cta_label ?? "");
-  const [archiveCtaUrl, setArchiveCtaUrl] = useState(section.archive_cta_url ?? "/gallery");
+  const [archiveCtaUrl, setArchiveCtaUrl] = useState(section.archive_cta_url ?? archiveRoute);
   const [isActive, setIsActive] = useState(section.is_active);
+
+  const updateSectionAction = isNewArrivals
+    ? updateNewArrivalSectionAction
+    : updateVisualChroniclesSectionAction;
+  const updateItemAction = isNewArrivals
+    ? updateNewArrivalItemAction
+    : updateVisualChroniclesItemAction;
+  const createItemAction = isNewArrivals
+    ? createNewArrivalItemAction
+    : createVisualChroniclesItemAction;
+  const deleteItemAction = isNewArrivals
+    ? deleteNewArrivalItemAction
+    : deleteVisualChroniclesItemAction;
 
   const sortedItems = [...section.items].sort((a, b) => a.order - b.order || a.id - b.id);
   const featuredCount = sortedItems.filter((i) => i.is_featured && i.is_active).length;
@@ -72,15 +106,15 @@ export function ChroniclesClient({
     if (!canChange) return;
 
     startTransition(async () => {
-      const res = await updateVisualChroniclesSectionAction({
-        heading: heading.trim() || "Media & Gallery",
+      const res = await updateSectionAction({
+        heading: heading.trim() || sectionLabel,
         subtitle: subtitle.trim(),
         stats_number: statsNumber,
         stats_label: statsLabel,
         archive_tag: archiveTag.trim(),
         archive_description: archiveDesc.trim(),
         archive_cta_label: archiveCtaLabel.trim(),
-        archive_cta_url: archiveCtaUrl.trim() || "/gallery",
+        archive_cta_url: archiveCtaUrl.trim() || archiveRoute,
         is_active: isActive,
       });
       if (res.ok) {
@@ -90,12 +124,12 @@ export function ChroniclesClient({
         setArchiveTag(res.data.archive_tag ?? "");
         setArchiveDesc(res.data.archive_description ?? "");
         setArchiveCtaLabel(res.data.archive_cta_label ?? "");
-        setArchiveCtaUrl(res.data.archive_cta_url ?? "/gallery");
+        setArchiveCtaUrl(res.data.archive_cta_url ?? archiveRoute);
         setIsActive(Boolean(res.data.is_active));
         showToast({
           type: "success",
           title: "Settings Saved",
-          message: "Media & Gallery section settings updated live.",
+          message: `${sectionLabel} section settings updated live.`,
         });
         router.refresh();
       } else {
@@ -110,11 +144,11 @@ export function ChroniclesClient({
 
   const handleToggleFeatured = async (item: VisualChroniclesItemData, nextFeatured: boolean) => {
     if (!canChange) return;
-    if (nextFeatured && featuredCount >= 5 && !item.is_featured) {
+    if (nextFeatured && featuredCount >= maxFeatured && !item.is_featured) {
       showToast({
         type: "error",
-        title: "Limit Reached (Max 5)",
-        message: "Only 5 cards can be featured on the homepage. Unfeature one card first.",
+        title: `Limit Reached (Max ${maxFeatured})`,
+        message: `Only ${maxFeatured} cards can be featured on the homepage. Unfeature one card first.`,
       });
       return;
     }
@@ -123,7 +157,7 @@ export function ChroniclesClient({
     try {
       const fd = new FormData();
       fd.set("is_featured", nextFeatured ? "true" : "false");
-      const res = await updateVisualChroniclesItemAction(item.id, fd);
+      const res = await updateItemAction(item.id, fd);
       if (res.ok) {
         setSection((prev) => ({
           ...prev,
@@ -133,8 +167,8 @@ export function ChroniclesClient({
           type: "success",
           title: nextFeatured ? "Featured on Homepage" : "Moved to Archive Only",
           message: nextFeatured
-            ? `"${item.title}" will show on the homepage Media & Gallery.`
-            : `"${item.title}" removed from homepage (still inside /gallery).`,
+            ? `"${item.title}" will show on the homepage ${sectionLabel}.`
+            : `"${item.title}" removed from homepage (still inside ${archiveRoute}).`,
         });
         router.refresh();
       } else {
@@ -163,8 +197,8 @@ export function ChroniclesClient({
       fd2.set("order", String(item.order));
 
       await Promise.all([
-        updateVisualChroniclesItemAction(item.id, fd1),
-        updateVisualChroniclesItemAction(swapItem.id, fd2),
+        updateItemAction(item.id, fd1),
+        updateItemAction(swapItem.id, fd2),
       ]);
 
       setSection((prev) => ({
@@ -181,10 +215,10 @@ export function ChroniclesClient({
 
   const handleDeleteItem = (item: VisualChroniclesItemData) => {
     if (!canChange) return;
-    if (!confirm(`Delete "${item.title}" from Media & Gallery?`)) return;
+    if (!confirm(`Delete "${item.title}" from ${sectionLabel}?`)) return;
 
     startTransition(async () => {
-      const res = await deleteVisualChroniclesItemAction(item.id);
+      const res = await deleteItemAction(item.id);
       if (res.ok) {
         setSection((prev) => ({
           ...prev,
@@ -241,7 +275,7 @@ export function ChroniclesClient({
               Section Settings
             </h2>
             <p style={{ margin: "4px 0 0", fontSize: "12px", color: "var(--text-secondary)" }}>
-              Heading and footer settings for the homepage Media &amp; Gallery section.
+              Heading and footer settings for the homepage {sectionLabel} section.
             </p>
           </div>
           <Switch
@@ -265,7 +299,7 @@ export function ChroniclesClient({
               id="mg-heading"
               value={heading}
               onChange={(e) => setHeading(e.target.value)}
-              placeholder="Media & Gallery"
+              placeholder={sectionLabel}
               required
               disabled={!canChange}
             />
@@ -294,7 +328,7 @@ export function ChroniclesClient({
               id="mg-cta-label"
               value={archiveCtaLabel}
               onChange={(e) => setArchiveCtaLabel(e.target.value)}
-              placeholder="See All Gallery & Media"
+              placeholder={defaultCtaLabel}
               disabled={!canChange}
             />
           </FormField>
@@ -304,7 +338,7 @@ export function ChroniclesClient({
               id="mg-cta-url"
               value={archiveCtaUrl}
               onChange={(e) => setArchiveCtaUrl(e.target.value)}
-              placeholder="/gallery"
+              placeholder={archiveRoute}
               disabled={!canChange}
             />
           </FormField>
@@ -352,16 +386,16 @@ export function ChroniclesClient({
         >
           <div>
             <h2 style={{ margin: 0, fontSize: "16px", fontWeight: 600, color: "var(--text-primary)" }}>
-              Media &amp; Gallery Cards ({sortedItems.length})
+              {sectionLabel} Cards ({sortedItems.length})
             </h2>
             <p style={{ margin: "4px 0 0", fontSize: "12px", color: "var(--text-secondary)" }}>
-              Pick up to <strong>5 Featured</strong> cards to show on the Homepage. All cards appear inside <code>/gallery</code> with identical design (Photo + Title + Watch More + 5 platform icons).
+              Pick up to <strong>{maxFeatured} Featured</strong> cards to show on the Homepage. All cards appear inside <code>{archiveRoute}</code> with identical design (Photo + Title + Watch More + 5 platform icons).
             </p>
           </div>
 
           <div style={{ display: "flex", alignItems: "center", gap: "10px", flexWrap: "wrap" }}>
-            <span className={`ui-badge ${featuredCount === 5 ? "ui-badge--success" : "ui-badge--accent"}`}>
-              Featured on Homepage: {featuredCount} / 5
+            <span className={`ui-badge ${featuredCount === maxFeatured ? "ui-badge--success" : "ui-badge--accent"}`}>
+              Featured on Homepage: {featuredCount} / {maxFeatured}
             </span>
             <Button
               type="button"
@@ -374,7 +408,7 @@ export function ChroniclesClient({
               }}
               leftIcon={<Plus size={14} />}
             >
-              Add New Media Card
+              {isNewArrivals ? "Add New Arrival Card" : "Add New Media Card"}
             </Button>
           </div>
         </div>
@@ -484,7 +518,7 @@ export function ChroniclesClient({
                           <Star size={11} fill="currentColor" /> Featured (Homepage)
                         </span>
                       ) : (
-                        <span className="ui-badge ui-badge--neutral">Gallery Page Only</span>
+                        <span className="ui-badge ui-badge--neutral">{archiveBadgeText}</span>
                       )}
                       {!item.is_active ? (
                         <span className="ui-badge ui-badge--warning">Hidden</span>
@@ -550,11 +584,17 @@ export function ChroniclesClient({
       {/* 3. Add / Edit Modal */}
       {(editingItem || isCreatingItem) && (
         <MediaCardModal
+          mode={mode}
+          maxFeatured={maxFeatured}
+          sectionLabel={sectionLabel}
+          archiveRoute={archiveRoute}
           sectionId={section.id || 1}
           item={editingItem}
           isCreating={isCreatingItem}
           featuredCount={featuredCount}
           nextOrder={sortedItems.length + 1}
+          createAction={createItemAction}
+          updateAction={updateItemAction}
           onClose={() => {
             setEditingItem(null);
             setIsCreatingItem(false);
@@ -584,19 +624,31 @@ export function ChroniclesClient({
 }
 
 function MediaCardModal({
+  mode,
+  maxFeatured,
+  sectionLabel,
+  archiveRoute,
   sectionId,
   item,
   isCreating,
   featuredCount,
   nextOrder,
+  createAction,
+  updateAction,
   onClose,
   onSaved,
 }: {
+  mode: ShowcaseMode;
+  maxFeatured: number;
+  sectionLabel: string;
+  archiveRoute: string;
   sectionId: number;
   item: VisualChroniclesItemData | null;
   isCreating: boolean;
   featuredCount: number;
   nextOrder: number;
+  createAction: (formData: FormData) => Promise<ApiResult<VisualChroniclesItemData>>;
+  updateAction: (id: number, formData: FormData) => Promise<ApiResult<VisualChroniclesItemData>>;
   onClose: () => void;
   onSaved: (item: VisualChroniclesItemData) => void;
 }) {
@@ -621,7 +673,7 @@ function MediaCardModal({
 
   const existingPreview = item?.image_url || item?.front_image_url || item?.front_image || "";
   const activePreview = previewUrl || frontImageUrl || existingPreview;
-  const cannotFeatureMore = !item?.is_featured && featuredCount >= 5;
+  const cannotFeatureMore = !item?.is_featured && featuredCount >= maxFeatured;
 
   const handleFilePick = (picked: File | null) => {
     if (!picked) return;
@@ -640,7 +692,7 @@ function MediaCardModal({
       return;
     }
     if (isFeatured && cannotFeatureMore) {
-      setError("Maximum 5 cards can be featured on the Homepage. Unfeature one card first.");
+      setError(`Maximum ${maxFeatured} cards can be featured on the Homepage. Unfeature one card first.`);
       return;
     }
 
@@ -667,7 +719,7 @@ function MediaCardModal({
     fd.set("description", "");
     fd.set("specs", "[]");
     fd.set("cta_label", "");
-    fd.set("cta_url", "/gallery");
+    fd.set("cta_url", archiveRoute);
 
     if (file) {
       fd.set("front_image", file);
@@ -675,9 +727,9 @@ function MediaCardModal({
 
     try {
       const res = isCreating
-        ? await createVisualChroniclesItemAction(fd)
+        ? await createAction(fd)
         : item
-        ? await updateVisualChroniclesItemAction(item.id, fd)
+        ? await updateAction(item.id, fd)
         : null;
 
       if (res?.ok) {
@@ -730,7 +782,7 @@ function MediaCardModal({
           }}
         >
           <h3 style={{ margin: 0, fontSize: "16px", fontWeight: 700, color: "var(--text-primary)" }}>
-            {isCreating ? "Add New Media & Gallery Card" : `Edit: ${item?.title}`}
+            {isCreating ? `Add New ${sectionLabel} Card` : `Edit: ${item?.title}`}
           </h3>
           <button
             type="button"
@@ -892,11 +944,11 @@ function MediaCardModal({
               checked={isFeatured}
               disabled={cannotFeatureMore && !isFeatured}
               onChange={(e) => setIsFeatured(e.target.checked)}
-              label={`Feature on Homepage (${featuredCount}/5 used)`}
+              label={`Feature on Homepage (${featuredCount}/${maxFeatured} used)`}
               description={
                 cannotFeatureMore && !isFeatured
-                  ? "5 cards already featured — unfeature another first"
-                  : "Shown in the 5 homepage cards (otherwise appears in /gallery)"
+                  ? `${maxFeatured} cards already featured — unfeature another first`
+                  : `Shown in the ${maxFeatured} homepage cards (otherwise appears in ${archiveRoute})`
               }
             />
             <Switch
@@ -999,7 +1051,11 @@ function MediaCardModal({
               disabled={isSubmitting}
               leftIcon={<Save size={14} />}
             >
-              {isCreating ? "Add Media Card" : "Save Changes"}
+              {isCreating
+                ? mode === "new-arrivals"
+                  ? "Add Arrival Card"
+                  : "Add Media Card"
+                : "Save Changes"}
             </Button>
           </div>
         </form>

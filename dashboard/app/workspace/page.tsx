@@ -20,6 +20,7 @@ import {
   Settings,
   Layers,
   Camera,
+  Sparkles,
 } from "lucide-react";
 import { getManagementAccess } from "@/lib/server/api";
 import { hasPermission } from "@/lib/server/auth";
@@ -486,6 +487,27 @@ export default async function WorkspacePage() {
                 style={{ fontSize: "var(--font-size-xs)", display: "inline-flex", alignItems: "center", gap: "var(--space-2)", width: "fit-content" }}
               >
                 Manage Showrooms <ArrowRight size={14} />
+              </Link>
+            </div>
+          )}
+
+          {hasPermission(user, "home.view_newarrivalsection") && (
+            <div style={{ padding: "var(--space-3)", border: "1px solid var(--border)", borderRadius: "var(--radius-sm)", background: "var(--surface)", display: "flex", flexDirection: "column", justifyContent: "space-between" }}>
+              <div>
+                <div style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", marginBottom: "var(--space-1)" }}>
+                  <Sparkles size={18} style={{ color: "var(--accent)" }} />
+                  <h3 style={{ margin: 0, fontSize: "var(--font-size-md)" }}>New Arrival</h3>
+                </div>
+                <p className="muted" style={{ fontSize: "var(--font-size-sm)", margin: "0 0 var(--space-3) 0" }}>
+                  Upload new arrival cards, add Facebook/Instagram/YouTube/TikTok/Threads links, and pick 2 featured cards for the homepage.
+                </p>
+              </div>
+              <Link
+                href="/workspace/content/new-arrivals"
+                className="btn-secondary"
+                style={{ width: "100%", textAlign: "center", textDecoration: "none", display: "block", fontSize: "var(--font-size-sm)", padding: "6px 12px" }}
+              >
+                Manage New Arrival
               </Link>
             </div>
           )}

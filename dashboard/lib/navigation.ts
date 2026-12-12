@@ -14,7 +14,8 @@ export type NavigationItem = Readonly<{
     | "/workspace/content/preferences"
   // | "/workspace/content/consultation"
     | "/workspace/content/experience"
-    | "/workspace/content/visual-chronicles"
+    | "/workspace/content/new-arrivals"
+  | "/workspace/content/visual-chronicles"
   // | "/workspace/content/vip-sanctuary"
     | "/workspace/content/about-us"
     | "/workspace/content/social-media"
@@ -49,6 +50,7 @@ export const navigation: readonly NavigationItem[] = [
   { href: "/workspace/content/preferences", label: "Preference Section", symbol: "âš™ï¸", permission: "home.view_preferencesection" },
   // { href: "/workspace/content/consultation", label: "Consultation", symbol: "ðŸ’¬", permission: "home.view_consultationsection" },
   { href: "/workspace/content/experience", label: "Inside Our Showrooms", symbol: "ðŸ›ï¸", permission: "home.view_experiencesection" },
+  { href: "/workspace/content/new-arrivals", label: "New Arrival", symbol: "✨", permission: "home.view_newarrivalsection" },
   { href: "/workspace/content/visual-chronicles", label: "Media & Gallery", symbol: "ðŸ“¸", permission: "home.view_visualchroniclessection" },
   // { href: "/workspace/content/vip-sanctuary", label: "VIP Sanctuary", symbol: "ðŸ‘‘", permission: "home.view_vipsanctuarysection" },
   { href: "/workspace/content/about-us", label: "About Us Page", symbol: "ðŸ“–", permission: "home.view_aboutsection" },
@@ -79,6 +81,7 @@ export const allRoutes: Record<string, { label: string; symbol: string }> = {
   "/workspace/content/preferences": { label: "Preference Section", symbol: "âš™ï¸" },
   // "/workspace/content/consultation": { label: "Consultation Section", symbol: "ðŸ’¬" },
   "/workspace/content/experience": { label: "Inside Our Showrooms", symbol: "ðŸ›ï¸" },
+  "/workspace/content/new-arrivals": { label: "New Arrival", symbol: "✨" },
   "/workspace/content/visual-chronicles": { label: "Media & Gallery", symbol: "ðŸ“¸" },
   // "/workspace/content/vip-sanctuary": { label: "VIP Sanctuary", symbol: "ðŸ‘‘" },
   "/workspace/content/about-us": { label: "About Us Page", symbol: "ðŸ“–" },

@@ -31,6 +31,8 @@ from apps.home.models import (
     ExperiencePillar,
     VisualChroniclesSection,
     VisualChroniclesItem,
+    NewArrivalSection,
+    NewArrivalItem,
     VipSanctuarySection,
     AboutSection,
 )
@@ -69,6 +71,8 @@ from .serializers import (
     ExperiencePillarManagementSerializer,
     VisualChroniclesItemManagementSerializer,
     VisualChroniclesSectionManagementSerializer,
+    NewArrivalItemManagementSerializer,
+    NewArrivalSectionManagementSerializer,
     VipSanctuarySectionManagementSerializer,
     AboutSectionManagementSerializer,
 )
@@ -2492,6 +2496,91 @@ class VisualChroniclesItemDetailView(DashboardBaseAPIView):
             "success": True,
             "data": {
                 "message": f"Chronicles tile '{title}' deleted successfully.",
+                "deleted_id": int(pk),
+            }
+        })
+
+
+class NewArrivalSectionManagementView(DashboardBaseAPIView):
+    permission_classes = (IsActiveStaff, DashboardModelPermission)
+    model = NewArrivalSection
+
+    def get(self, request):
+        section = NewArrivalSection.objects.first()
+        if not section:
+            section = NewArrivalSection.objects.create(heading="New Arrival")
+        serializer = NewArrivalSectionManagementSerializer(section, context={"request": request})
+        return Response({"success": True, "data": serializer.data})
+
+    def post(self, request):
+        section = NewArrivalSection.objects.first()
+        if section:
+            serializer = NewArrivalSectionManagementSerializer(section, data=request.data, partial=True, context={"request": request})
+        else:
+            serializer = NewArrivalSectionManagementSerializer(data=request.data, context={"request": request})
+        serializer.is_valid(raise_exception=True)
+        saved = serializer.save()
+        return Response(
+            {"success": True, "data": NewArrivalSectionManagementSerializer(saved, context={"request": request}).data},
+            status=status.HTTP_200_OK if section else status.HTTP_201_CREATED,
+        )
+
+    def patch(self, request):
+        section = NewArrivalSection.objects.first()
+        if not section:
+            section = NewArrivalSection.objects.create(heading="New Arrival")
+        serializer = NewArrivalSectionManagementSerializer(section, data=request.data, partial=True, context={"request": request})
+        serializer.is_valid(raise_exception=True)
+        saved = serializer.save()
+        return Response({"success": True, "data": NewArrivalSectionManagementSerializer(saved, context={"request": request}).data})
+
+
+class NewArrivalItemListCreateView(DashboardBaseAPIView):
+    permission_classes = (IsActiveStaff, DashboardModelPermission)
+    model = NewArrivalItem
+
+    def get(self, request):
+        qs = NewArrivalItem.objects.all().order_by("order", "id")
+        serializer = NewArrivalItemManagementSerializer(qs, many=True, context={"request": request})
+        return Response({"success": True, "data": serializer.data})
+
+    def post(self, request):
+        data = request.data.copy() if hasattr(request.data, "copy") else dict(request.data)
+        if not data.get("section"):
+            section = NewArrivalSection.objects.first() or NewArrivalSection.objects.create(heading="New Arrival")
+            data["section"] = section.id
+        serializer = NewArrivalItemManagementSerializer(data=data, context={"request": request})
+        serializer.is_valid(raise_exception=True)
+        item = serializer.save()
+        return Response(
+            {"success": True, "data": NewArrivalItemManagementSerializer(item, context={"request": request}).data},
+            status=status.HTTP_201_CREATED,
+        )
+
+
+class NewArrivalItemDetailView(DashboardBaseAPIView):
+    permission_classes = (IsActiveStaff, DashboardModelPermission)
+    model = NewArrivalItem
+
+    def get(self, request, pk):
+        item = get_object_or_404(NewArrivalItem, pk=pk)
+        return Response({"success": True, "data": NewArrivalItemManagementSerializer(item, context={"request": request}).data})
+
+    def patch(self, request, pk):
+        item = get_object_or_404(NewArrivalItem, pk=pk)
+        serializer = NewArrivalItemManagementSerializer(item, data=request.data, partial=True, context={"request": request})
+        serializer.is_valid(raise_exception=True)
+        updated = serializer.save()
+        return Response({"success": True, "data": NewArrivalItemManagementSerializer(updated, context={"request": request}).data})
+
+    def delete(self, request, pk):
+        item = get_object_or_404(NewArrivalItem, pk=pk)
+        title = item.title
+        item.delete()
+        return Response({
+            "success": True,
+            "data": {
+                "message": f"New Arrival card '{title}' deleted successfully.",
                 "deleted_id": int(pk),
             }
         })

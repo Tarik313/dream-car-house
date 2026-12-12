@@ -12,6 +12,7 @@ import InventoryCarousel from "@/components/InventoryCarousel";
 import PreferenceSection from "@/components/PreferenceSection";
 import BrandRunway from "@/components/BrandRunway";
 import ExperiencePillars from "@/components/ExperiencePillars";
+import NewArrivalsSection from "@/components/NewArrivalsSection";
 import VisualChronicles from "@/components/VisualChronicles";
 import {
   getHeroSlider,
@@ -20,6 +21,7 @@ import {
   getPreferenceSection,
   getRunwayBrands,
   getExperienceSection,
+  getNewArrivalSection,
   getVisualChroniclesSection,
   getPageSEO,
   getSiteSettings,
@@ -65,10 +67,11 @@ export default async function HomePage() {
   let preferenceSectionData: PublicPreferenceSection | null = null;
   let runwayBrands: PublicBrand[] = [];
   let experienceData: PublicExperienceSection | null = null;
+  let newArrivalsData: PublicVisualChroniclesSection | null = null;
   let chroniclesData: PublicVisualChroniclesSection | null = null;
 
   try {
-    const [hero, featured, inventory, preference, brands, experience, chronicles] =
+    const [hero, featured, inventory, preference, brands, experience, newArrivals, chronicles] =
       await Promise.all([
         getHeroSlider().catch(() => null),
         getFeaturedInventory().catch(() => []),
@@ -76,6 +79,7 @@ export default async function HomePage() {
         getPreferenceSection().catch(() => null),
         getRunwayBrands().catch(() => []),
         getExperienceSection().catch(() => null),
+        getNewArrivalSection().catch(() => null),
         getVisualChroniclesSection().catch(() => null),
       ]);
     heroData = hero;
@@ -84,6 +88,7 @@ export default async function HomePage() {
     preferenceSectionData = preference;
     runwayBrands = brands;
     experienceData = experience;
+    newArrivalsData = newArrivals;
     chroniclesData = chronicles;
   } catch (error) {
     console.error("[HomePage] Failed to fetch homepage data:", error);
@@ -116,7 +121,10 @@ export default async function HomePage() {
       {/* 5. Inside Our Showrooms: Experience Pillars */}
       <ExperiencePillars experience={experienceData} />
 
-      {/* 6. Showroom Atelier Visual Chronicles (Interactive 3D Flip Cards) */}
+      {/* 6. New Arrival Showcase (2 Featured Cards, Identical Design Above Media & Gallery) */}
+      <NewArrivalsSection arrivals={newArrivalsData} />
+
+      {/* 7. Showroom Atelier Media & Gallery (5 Featured Cards) */}
       <VisualChronicles
         chronicles={chroniclesData}
         totalGalleryPhotos={totalGalleryPhotos}

@@ -5,7 +5,7 @@ from apps.home.views import (
     SalesRepresentativeListAPI, ContactMessageCreateAPIView, PublicSiteSettingsAPIView,
     PublicShowroomBranchListAPIView, PublicPreferenceSectionAPIView,
     PublicConsultationSectionAPIView, PublicExperienceSectionAPIView,
-    PublicVisualChroniclesSectionAPIView, PublicVipSanctuarySectionAPIView,
+    PublicVisualChroniclesSectionAPIView, PublicNewArrivalSectionAPIView, PublicVipSanctuarySectionAPIView,
     PublicAboutSectionAPIView, PublicShowroomStoryListAPIView,
 )
 
@@ -31,6 +31,7 @@ urlpatterns = [
     path('consultation/', PublicConsultationSectionAPIView.as_view(), name='consultation_section'),
     path('experience/', PublicExperienceSectionAPIView.as_view(), name='experience_section'),
     path('visual-chronicles/', PublicVisualChroniclesSectionAPIView.as_view(), name='visual_chronicles'),
+    path('new-arrivals/', PublicNewArrivalSectionAPIView.as_view(), name='new_arrivals'),
     path('vip-sanctuary/', PublicVipSanctuarySectionAPIView.as_view(), name='vip_sanctuary'),
     path('about/', PublicAboutSectionAPIView.as_view(), name='about_section'),
     path('stories/', PublicShowroomStoryListAPIView.as_view(), name='stories'),

@@ -10,7 +10,7 @@ from apps.home.models import (
     Slider, SocialMedia, SellCar, PeopleTalkAboutUs, SellYourCarImages, Subscriber, SalesRepresentative,
     ContactMessage, SiteSettings, ShowroomBranch, PreferenceSection, PreferenceCategory,
     ConsultationSection, ExperienceSection, ExperiencePillar,
-    VisualChroniclesSection, VisualChroniclesItem, VipSanctuarySection,
+    VisualChroniclesSection, VisualChroniclesItem, NewArrivalSection, NewArrivalItem, VipSanctuarySection,
 )
 
 
@@ -449,7 +449,24 @@ class PublicVisualChroniclesSectionSerializer(serializers.ModelSerializer):
         return obj.items.filter(is_active=True).count()
 
 
-class PublicVipSanctuarySectionSerializer(serializers.ModelSerializer, OptimizedImageSerializerMixin):
+class PublicNewArrivalItemSerializer(PublicVisualChroniclesItemSerializer):
+    class Meta(PublicVisualChroniclesItemSerializer.Meta):
+        model = NewArrivalItem
+
+
+class PublicNewArrivalSectionSerializer(PublicVisualChroniclesSectionSerializer):
+    class Meta(PublicVisualChroniclesSectionSerializer.Meta):
+        model = NewArrivalSection
+
+    def get_items(self, obj):
+        featured = obj.items.filter(is_active=True, is_featured=True).order_by('order', 'id')
+        if not featured.exists():
+            featured = obj.items.filter(is_active=True).order_by('order', 'id')
+        return PublicNewArrivalItemSerializer(featured[:2], many=True, context=self.context).data
+
+    def get_all_items(self, obj):
+        all_active = obj.items.filter(is_active=True).order_by('order', 'id')
+        return PublicNewArrivalItemSerializer(all_active, many=True, context=self.context).data
     background_image = serializers.SerializerMethodField()
     location_text = serializers.SerializerMethodField()
     hours_text = serializers.SerializerMethodField()

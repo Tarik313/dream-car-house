@@ -27,6 +27,7 @@ import {
   FileText,
   Sliders,
   Camera,
+  Sparkles,
   Crown,
   Film,
 } from "lucide-react";
@@ -63,6 +64,8 @@ function getNavIcon(href: string): ReactNode {
       return <MessageSquare size={18} />;
     case "/workspace/content/experience":
       return <Layers size={18} />;
+    case "/workspace/content/new-arrivals":
+      return <Sparkles size={18} />;
     case "/workspace/content/visual-chronicles":
       return <Camera size={18} />;
     case "/workspace/content/vip-sanctuary":
