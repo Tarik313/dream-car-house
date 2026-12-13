@@ -137,22 +137,59 @@ export default function VehicleDetailClient({
   const [customPrice, setCustomPrice] = useState<number>(() => {
     return parseVehiclePriceNumber(car.price, car.is_call_for_price) || 5000000;
   });
-  const [loanTenureMonths, setLoanTenureMonths] = useState<number>(36);
-  const [interestRate, setInterestRate] = useState<number>(9.5);
+  const [priceInput, setPriceInput] = useState<string>(() => {
+    const initial = parseVehiclePriceNumber(car.price, car.is_call_for_price) || 5000000;
+    return String(initial);
+  });
+  const [downPaymentInput, setDownPaymentInput] = useState<string>("0");
+  const [monthsInput, setMonthsInput] = useState<string>("");
+  const [yearsInput, setYearsInput] = useState<string>("3");
+  const [interestInput, setInterestInput] = useState<string>("9.5");
 
   // Sync customPrice if car price loads/changes
   useEffect(() => {
     if (numericPrice && customPrice === 5000000) {
       setCustomPrice(numericPrice);
+      setPriceInput(String(numericPrice));
     }
   }, [numericPrice, customPrice]);
 
+  const downPaymentPct = useMemo(() => {
+    const parsed = parseFloat(downPaymentInput);
+    if (!Number.isFinite(parsed)) return 0;
+    return Math.min(100, Math.max(0, parsed));
+  }, [downPaymentInput]);
+
+  const netLoanPrincipal = useMemo(() => {
+    if (customPrice <= 0) return 0;
+    const deducted = (customPrice * downPaymentPct) / 100;
+    return Math.max(0, Math.round(customPrice - deducted));
+  }, [customPrice, downPaymentPct]);
+
+  const loanTenureMonths = useMemo(() => {
+    const m = parseInt(monthsInput, 10);
+    if (monthsInput.trim() !== "" && Number.isFinite(m) && m > 0) {
+      return Math.min(360, m);
+    }
+    const y = parseFloat(yearsInput);
+    if (yearsInput.trim() !== "" && Number.isFinite(y) && y > 0) {
+      return Math.min(360, Math.max(1, Math.round(y * 12)));
+    }
+    return 0;
+  }, [monthsInput, yearsInput]);
+
+  const interestRate = useMemo(() => {
+    const parsed = parseFloat(interestInput);
+    if (!Number.isFinite(parsed) || parsed < 0) return 0;
+    return Math.min(25, parsed);
+  }, [interestInput]);
+
   // Calculate monthly EMI, Total Repayment, and Total Extra Interest
   const { calculatedEmi, totalPayment, totalInterest } = useMemo(() => {
-    const principal = customPrice > 0 ? customPrice : 0;
-    const months = loanTenureMonths > 0 ? loanTenureMonths : 1;
+    const principal = netLoanPrincipal > 0 ? netLoanPrincipal : 0;
+    const months = loanTenureMonths > 0 ? loanTenureMonths : 0;
 
-    if (principal <= 0) {
+    if (principal <= 0 || months <= 0) {
       return { calculatedEmi: 0, totalPayment: 0, totalInterest: 0 };
     }
 
@@ -183,7 +220,7 @@ export default function VehicleDetailClient({
       totalPayment: totalPay,
       totalInterest: totalExtra,
     };
-  }, [customPrice, loanTenureMonths, interestRate]);
+  }, [netLoanPrincipal, loanTenureMonths, interestRate]);
 
   // Gallery list construction
   const galleryList = useMemo(() => {
@@ -712,18 +749,18 @@ export default function VehicleDetailClient({
           </div>
         </section>
 
-        {/* Right: Estimated Monthly Installment (EMI) */}
+        {/* Right: Estimated Monthly Installment (Compact EMI Calculator) */}
         <section className="dch-financing-calculator-section" id="financing-calculator">
           <div className="dch-section-heading-wrap">
-            <h2 className="dch-section-title">ESTIMATED MONTHLY INSTALLMENT (EMI)</h2>
+            <h2 className="dch-section-title dch-emi-heading">Estimated Monthly Installment</h2>
           </div>
 
           <div className="dch-calculator-card">
             <div className="dch-calc-inputs-grid">
-              {/* 1. Vehicle Price / Loan Principal */}
+              {/* 1. Vehicle Price */}
               <div className="dch-calc-control-group">
                 <div className="dch-calc-label-row">
-                  <label htmlFor="loan-price-input">Vehicle Price / Loan Principal</label>
+                  <label htmlFor="loan-price-input">Vehicle Price</label>
                   <span className="dch-calc-value-badge">
                     BDT {customPrice > 0 ? customPrice.toLocaleString("en-IN") : "0"}
                   </span>
@@ -732,117 +769,129 @@ export default function VehicleDetailClient({
                   <span className="dch-calc-input-prefix">BDT</span>
                   <input
                     id="loan-price-input"
-                    type="number"
-                    min="100000"
-                    step="50000"
-                    value={customPrice || ""}
+                    type="text"
+                    inputMode="numeric"
+                    value={priceInput}
+                    onFocus={(e) => e.currentTarget.select()}
                     onChange={(e) => {
-                      const val = parseInt(e.target.value, 10);
-                      setCustomPrice(isNaN(val) ? 0 : Math.max(0, val));
+                      const digits = e.target.value.replace(/[^\d]/g, "");
+                      setPriceInput(digits);
+                      const val = parseInt(digits, 10);
+                      setCustomPrice(isNaN(val) ? 0 : val);
                     }}
                     className="dch-calc-number-input"
-                    placeholder="Enter customized price"
+                    placeholder="Enter vehicle price"
                   />
                   {numericPrice && customPrice !== numericPrice ? (
                     <button
                       type="button"
-                      onClick={() => setCustomPrice(numericPrice)}
+                      onClick={() => {
+                        setCustomPrice(numericPrice);
+                        setPriceInput(String(numericPrice));
+                      }}
                       className="dch-calc-reset-btn"
                       title="Reset to Showroom Price"
                     >
                       Reset
                     </button>
                   ) : null}
-                  <div className="dch-stepper-btn-group">
-                    <button
-                      type="button"
-                      onClick={() => setCustomPrice((prev) => Math.max(100000, (prev || 0) - 50000))}
-                      className="dch-stepper-btn"
-                      aria-label="Decrease price"
-                      title="Decrease by BDT 50,000"
-                    >
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setCustomPrice((prev) => (prev || 0) + 50000)}
-                      className="dch-stepper-btn"
-                      aria-label="Increase price"
-                      title="Increase by BDT 50,000"
-                    >
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="18 15 12 9 6 15" /></svg>
-                    </button>
-                  </div>
-                </div>
-                <div className="dch-calc-sub-amount">
-                  {customPrice >= 10000000
-                    ? `~ ${(customPrice / 10000000).toFixed(2)} Crore`
-                    : customPrice >= 100000
-                      ? `~ ${(customPrice / 100000).toFixed(2)} Lakh`
-                      : "Direct customizable purchase valuation"}
                 </div>
               </div>
 
-              {/* 2. Tenure / Duration Selector (Custom entry supported) */}
+              {/* 2. Percentage Deduction & Remaining Loan Amount */}
               <div className="dch-calc-control-group">
                 <div className="dch-calc-label-row">
-                  <label htmlFor="loan-tenure-input">Loan Duration</label>
-                  <span className="dch-calc-value-badge">
-                    {loanTenureMonths} Months ({(loanTenureMonths / 12).toFixed(1).replace(/\.0$/, "")} Yrs)
-                  </span>
+                  <label htmlFor="loan-downpayment-pct-input">Down Payment (%)</label>
+                  <span className="dch-calc-micro-label">Loan Amount</span>
                 </div>
-                <div className="dch-calc-input-wrap">
-                  <input
-                    id="loan-tenure-input"
-                    type="number"
-                    min="1"
-                    max="120"
-                    step="1"
-                    value={loanTenureMonths || ""}
-                    onChange={(e) => {
-                      const val = parseInt(e.target.value, 10);
-                      setLoanTenureMonths(isNaN(val) ? 1 : Math.max(1, Math.min(120, val)));
-                    }}
-                    className="dch-calc-number-input"
-                    placeholder="Enter months (e.g. 30)"
-                  />
-                  <span className="dch-calc-input-suffix">Months</span>
-                  <div className="dch-stepper-btn-group">
-                    <button
-                      type="button"
-                      onClick={() => setLoanTenureMonths((prev) => Math.max(1, (prev || 1) - 1))}
-                      className="dch-stepper-btn"
-                      aria-label="Decrease months"
-                      title="Decrease 1 month"
-                    >
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setLoanTenureMonths((prev) => Math.min(120, (prev || 0) + 1))}
-                      className="dch-stepper-btn"
-                      aria-label="Increase months"
-                      title="Increase 1 month"
-                    >
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="18 15 12 9 6 15" /></svg>
-                    </button>
+                <div className="dch-calc-two-col">
+                  <div className="dch-calc-input-wrap">
+                    <input
+                      id="loan-downpayment-pct-input"
+                      type="text"
+                      inputMode="decimal"
+                      value={downPaymentInput}
+                      onFocus={(e) => e.currentTarget.select()}
+                      onChange={(e) => {
+                        const raw = e.target.value.replace(/[^0-9.]/g, "");
+                        const parts = raw.split(".");
+                        const normalized = parts.length > 2 ? `${parts[0]}.${parts.slice(1).join("")}` : raw;
+                        const num = parseFloat(normalized);
+                        if (normalized === "" || normalized === "." || (Number.isFinite(num) && num <= 100)) {
+                          setDownPaymentInput(normalized);
+                        }
+                      }}
+                      className="dch-calc-number-input"
+                      placeholder="0"
+                    />
+                    <span className="dch-calc-input-suffix">%</span>
                   </div>
-                </div>
-                <div className="dch-tenure-pills-row">
-                  {[12, 24, 36, 48, 60].map((months) => (
-                    <button
-                      key={months}
-                      type="button"
-                      className={`dch-tenure-pill ${loanTenureMonths === months ? "is-selected" : ""}`}
-                      onClick={() => setLoanTenureMonths(months)}
-                    >
-                      {months}m
-                    </button>
-                  ))}
+
+                  <div className="dch-calc-input-wrap is-readonly" aria-label="Remaining loan amount after percentage deduction">
+                    <span className="dch-calc-input-prefix">BDT</span>
+                    <span className="dch-calc-computed-val">
+                      {netLoanPrincipal.toLocaleString("en-IN")}
+                    </span>
+                  </div>
                 </div>
               </div>
 
-              {/* 3. Interest Rate (.01 step, up to 15%, custom entry) */}
+              {/* 3. Loan Duration: Months Box & Years Box */}
+              <div className="dch-calc-control-group">
+                <div className="dch-calc-label-row">
+                  <span>Loan Duration</span>
+                  <span className="dch-calc-value-badge">
+                    {loanTenureMonths} {loanTenureMonths === 1 ? "Month" : "Months"}
+                  </span>
+                </div>
+                <div className="dch-calc-two-col">
+                  <div className="dch-calc-input-wrap">
+                    <input
+                      id="loan-months-input"
+                      type="text"
+                      inputMode="numeric"
+                      value={monthsInput}
+                      onFocus={(e) => e.currentTarget.select()}
+                      onChange={(e) => {
+                        const digits = e.target.value.replace(/[^\d]/g, "");
+                        setMonthsInput(digits);
+                        if (digits !== "") {
+                          setYearsInput("");
+                        }
+                      }}
+                      className="dch-calc-number-input"
+                      placeholder="Months"
+                      aria-label="Loan duration in months"
+                    />
+                    <span className="dch-calc-input-suffix">Mos</span>
+                  </div>
+
+                  <div className="dch-calc-input-wrap">
+                    <input
+                      id="loan-years-input"
+                      type="text"
+                      inputMode="decimal"
+                      value={yearsInput}
+                      onFocus={(e) => e.currentTarget.select()}
+                      onChange={(e) => {
+                        const raw = e.target.value.replace(/[^0-9.]/g, "");
+                        const parts = raw.split(".");
+                        const normalized = parts.length > 2 ? `${parts[0]}.${parts.slice(1).join("")}` : raw;
+                        setYearsInput(normalized);
+                        if (normalized !== "") {
+                          setMonthsInput("");
+                        }
+                      }}
+                      className="dch-calc-number-input"
+                      placeholder="Years"
+                      aria-label="Loan duration in years"
+                    />
+                    <span className="dch-calc-input-suffix">Yrs</span>
+                  </div>
+                </div>
+              </div>
+
+              {/* 4. Bank Interest Rate (Decimal Input Box Only) */}
               <div className="dch-calc-control-group">
                 <div className="dch-calc-label-row">
                   <label htmlFor="loan-interest-input">Bank Interest Rate</label>
@@ -853,89 +902,59 @@ export default function VehicleDetailClient({
                 <div className="dch-calc-input-wrap">
                   <input
                     id="loan-interest-input"
-                    type="number"
-                    min="0.01"
-                    max="15"
-                    step="0.01"
-                    value={interestRate || ""}
+                    type="text"
+                    inputMode="decimal"
+                    value={interestInput}
+                    onFocus={(e) => e.currentTarget.select()}
                     onChange={(e) => {
-                      const val = parseFloat(e.target.value);
-                      setInterestRate(isNaN(val) ? 0 : Math.max(0.01, Math.min(15, parseFloat(val.toFixed(2)))));
+                      const raw = e.target.value.replace(/[^0-9.]/g, "");
+                      const parts = raw.split(".");
+                      const normalized = parts.length > 2 ? `${parts[0]}.${parts.slice(1).join("")}` : raw;
+                      const num = parseFloat(normalized);
+                      if (normalized === "" || normalized === "." || (Number.isFinite(num) && num <= 25)) {
+                        setInterestInput(normalized);
+                      }
                     }}
                     className="dch-calc-number-input"
-                    placeholder="e.g. 9.50"
+                    placeholder="e.g. 9.5"
                   />
                   <span className="dch-calc-input-suffix">% p.a.</span>
-                  <div className="dch-stepper-btn-group">
-                    <button
-                      type="button"
-                      onClick={() => setInterestRate((prev) => Math.max(0.01, parseFloat(((prev || 0) - 0.01).toFixed(2))))}
-                      className="dch-stepper-btn"
-                      aria-label="Decrease interest rate"
-                      title="Decrease 0.01%"
-                    >
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="6 9 12 15 18 9" /></svg>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setInterestRate((prev) => Math.min(15, parseFloat(((prev || 0) + 0.01).toFixed(2))))}
-                      className="dch-stepper-btn"
-                      aria-label="Increase interest rate"
-                      title="Increase 0.01%"
-                    >
-                      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><polyline points="18 15 12 9 6 15" /></svg>
-                    </button>
-                  </div>
                 </div>
-                <input
-                  type="range"
-                  min="1"
-                  max="15"
-                  step="0.01"
-                  value={interestRate}
-                  onChange={(e) => setInterestRate(parseFloat(e.target.value))}
-                  className="dch-slider"
-                />
-                <div className="dch-calc-sub-amount">Adjustable up to 15.00% (0.01% fine-tuning)</div>
               </div>
             </div>
 
-            {/* Calculated Results Suite: 3 Financial Figures */}
-            <div className="dch-calc-result-box">
-              <div className="dch-result-metrics-grid">
-                {/* 1. Monthly EMI */}
-                <div className="dch-metric-card is-primary">
-                  <span className="dch-metric-label">ESTIMATED MONTHLY INSTALLMENT</span>
-                  <div className="dch-result-emi-val">
-                    {calculatedEmi ? (
-                      <>
-                        <span className="emi-currency">BDT</span> {calculatedEmi.toLocaleString("en-IN")}
-                        <span className="emi-period"> / mo</span>
-                      </>
-                    ) : (
-                      "BDT 0 / mo"
-                    )}
-                  </div>
-                  <span className="dch-metric-sub">Monthly installment for {loanTenureMonths} months</span>
+            {/* Unified Result Box: All 3 Figures in One Compact Box */}
+            <div className="dch-calc-result-box dch-calc-result-unified">
+              <div className="dch-unified-primary-row">
+                <span className="dch-metric-label">Estimated Monthly Installment</span>
+                <div className="dch-result-emi-val">
+                  {calculatedEmi ? (
+                    <>
+                      <span className="emi-currency">BDT</span> {calculatedEmi.toLocaleString("en-IN")}
+                      <span className="emi-period"> / mo</span>
+                    </>
+                  ) : (
+                    "BDT 0 / mo"
+                  )}
                 </div>
+              </div>
 
-                {/* 2. Total Repayment */}
-                <div className="dch-metric-card">
-                  <span className="dch-metric-label">TOTAL REPAYMENT ({loanTenureMonths} MOS)</span>
-                  <div className="dch-metric-val">
-                    <span className="emi-currency">BDT</span> {totalPayment.toLocaleString("en-IN")}
-                  </div>
-                  <span className="dch-metric-sub">Total amount payable over full tenure</span>
-                </div>
+              <div className="dch-unified-divider" />
 
-                {/* 3. Extra / Total Interest */}
-                <div className="dch-metric-card">
-                  <span className="dch-metric-label">TOTAL EXTRA COST (INTEREST)</span>
-                  <div className="dch-metric-val is-gold">
-                    <span className="emi-currency">+BDT</span> {totalInterest.toLocaleString("en-IN")}
-                  </div>
-                  <span className="dch-metric-sub">Bank interest charges above principal</span>
-                </div>
+              <div className="dch-unified-summary-row">
+                <span className="dch-metric-label">Total Repayment ({loanTenureMonths} Mos)</span>
+                <span className="dch-metric-val">
+                  BDT {totalPayment.toLocaleString("en-IN")}
+                </span>
+              </div>
+
+              <div className="dch-unified-divider" />
+
+              <div className="dch-unified-summary-row">
+                <span className="dch-metric-label">Total Extra Cost (Interest)</span>
+                <span className="dch-metric-val is-gold">
+                  +BDT {totalInterest.toLocaleString("en-IN")}
+                </span>
               </div>
             </div>
           </div>
