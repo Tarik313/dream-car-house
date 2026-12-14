@@ -140,3 +140,12 @@ This log tracks every task and update implemented from **2026-12-11 (19:38 BST)*
         - Converted **Bank Interest Rate** to a clean decimal input box only (removing range slider and up/down stepper arrows).
       - **Single Unified Results Box:** Combined `Estimated Monthly Installment`, `Total Repayment`, and `Total Extra Cost (Interest)` into one compact card separated by subtle dividers across both Night & Day modes.
     - **Files:** `frontend/app/cars/[slug]/VehicleDetailClient.tsx`, `frontend/app/dream-car-house.css`
+23. **Vehicle Details Button Label ("View on Facebook") & Ultra-Compact 2-Row EMI Calculator**
+    - **What was done:**
+      - Renamed the Facebook concierge CTA button from `View Facebook` to `View on Facebook`.
+      - Renamed the financing section heading to `EMI Calculator`.
+      - Redesigned the calculator into 2 ultra-compact 3-column rows starting empty on load with labels placed cleanly inside each field (zero external labels, price badges, `Mos`/`Yrs` suffixes, or `% p.a.` suffixes):
+        - **Row 1:** `Loan Amount` | `Down Payment %` | `Vehicle Price` (reverse-calculates `Vehicle Price = Loan Amount / (1 - Down Payment %)` while EMI computes directly on `Loan Amount`).
+        - **Row 2:** `Years` | `Months` | `Interest %` (side by side, mutually exclusive duration calculation).
+      - Unified bottom results into one compact card displaying `Estimated Monthly Installment`, `Total Extra Cost (Interest)`, and `Total Repayment`.
+    - **Files:** `frontend/app/cars/[slug]/VehicleDetailClient.tsx`, `frontend/app/dream-car-house.css`

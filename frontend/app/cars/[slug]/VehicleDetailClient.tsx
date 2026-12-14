@@ -134,37 +134,31 @@ export default function VehicleDetailClient({
     }
   }, [car.slug, car.id]);
 
-  const [customPrice, setCustomPrice] = useState<number>(() => {
-    return parseVehiclePriceNumber(car.price, car.is_call_for_price) || 5000000;
-  });
-  const [priceInput, setPriceInput] = useState<string>(() => {
-    const initial = parseVehiclePriceNumber(car.price, car.is_call_for_price) || 5000000;
-    return String(initial);
-  });
-  const [downPaymentInput, setDownPaymentInput] = useState<string>("0");
+  const [loanAmountInput, setLoanAmountInput] = useState<string>("");
+  const [downPaymentInput, setDownPaymentInput] = useState<string>("");
+  const [yearsInput, setYearsInput] = useState<string>("");
   const [monthsInput, setMonthsInput] = useState<string>("");
-  const [yearsInput, setYearsInput] = useState<string>("3");
-  const [interestInput, setInterestInput] = useState<string>("9.5");
+  const [interestInput, setInterestInput] = useState<string>("");
 
-  // Sync customPrice if car price loads/changes
-  useEffect(() => {
-    if (numericPrice && customPrice === 5000000) {
-      setCustomPrice(numericPrice);
-      setPriceInput(String(numericPrice));
-    }
-  }, [numericPrice, customPrice]);
+  const loanAmount = useMemo(() => {
+    const val = parseInt(loanAmountInput, 10);
+    return Number.isFinite(val) && val > 0 ? val : 0;
+  }, [loanAmountInput]);
 
   const downPaymentPct = useMemo(() => {
     const parsed = parseFloat(downPaymentInput);
-    if (!Number.isFinite(parsed)) return 0;
-    return Math.min(100, Math.max(0, parsed));
+    if (!Number.isFinite(parsed) || parsed <= 0) return 0;
+    return Math.min(99.99, parsed);
   }, [downPaymentInput]);
 
-  const netLoanPrincipal = useMemo(() => {
-    if (customPrice <= 0) return 0;
-    const deducted = (customPrice * downPaymentPct) / 100;
-    return Math.max(0, Math.round(customPrice - deducted));
-  }, [customPrice, downPaymentPct]);
+  // Reverse formula: Vehicle Price = Loan Amount / (1 - Down Payment %)
+  const computedVehiclePrice = useMemo(() => {
+    if (loanAmount <= 0) return 0;
+    if (downPaymentPct <= 0) return loanAmount;
+    const denominator = 1 - downPaymentPct / 100;
+    if (denominator <= 0) return 0;
+    return Math.round(loanAmount / denominator);
+  }, [loanAmount, downPaymentPct]);
 
   const loanTenureMonths = useMemo(() => {
     const m = parseInt(monthsInput, 10);
@@ -184,9 +178,9 @@ export default function VehicleDetailClient({
     return Math.min(25, parsed);
   }, [interestInput]);
 
-  // Calculate monthly EMI, Total Repayment, and Total Extra Interest
+  // Calculate monthly EMI, Total Extra Interest, and Total Repayment on Loan Amount
   const { calculatedEmi, totalPayment, totalInterest } = useMemo(() => {
-    const principal = netLoanPrincipal > 0 ? netLoanPrincipal : 0;
+    const principal = loanAmount > 0 ? loanAmount : 0;
     const months = loanTenureMonths > 0 ? loanTenureMonths : 0;
 
     if (principal <= 0 || months <= 0) {
@@ -220,7 +214,7 @@ export default function VehicleDetailClient({
       totalPayment: totalPay,
       totalInterest: totalExtra,
     };
-  }, [netLoanPrincipal, loanTenureMonths, interestRate]);
+  }, [loanAmount, loanTenureMonths, interestRate]);
 
   // Gallery list construction
   const galleryList = useMemo(() => {
@@ -731,7 +725,7 @@ export default function VehicleDetailClient({
                   </svg>
                 </div>
                 <div className="dch-vip-btn-text">
-                  <span className="btn-main-title">View Facebook</span>
+                  <span className="btn-main-title">View on Facebook</span>
                 </div>
               </a>
             </div>
@@ -749,156 +743,118 @@ export default function VehicleDetailClient({
           </div>
         </section>
 
-        {/* Right: Estimated Monthly Installment (Compact EMI Calculator) */}
+        {/* Right: Ultra-Compact EMI Calculator */}
         <section className="dch-financing-calculator-section" id="financing-calculator">
           <div className="dch-section-heading-wrap">
-            <h2 className="dch-section-title dch-emi-heading">Estimated Monthly Installment</h2>
+            <h2 className="dch-section-title dch-emi-heading">EMI Calculator</h2>
           </div>
 
           <div className="dch-calculator-card">
             <div className="dch-calc-inputs-grid">
-              {/* 1. Vehicle Price */}
-              <div className="dch-calc-control-group">
-                <div className="dch-calc-label-row">
-                  <label htmlFor="loan-price-input">Vehicle Price</label>
-                  <span className="dch-calc-value-badge">
-                    BDT {customPrice > 0 ? customPrice.toLocaleString("en-IN") : "0"}
-                  </span>
-                </div>
+              {/* Row 1: Loan Amount | Down Payment % | Vehicle Price */}
+              <div className="dch-calc-three-col is-top-row">
                 <div className="dch-calc-input-wrap">
-                  <span className="dch-calc-input-prefix">BDT</span>
                   <input
-                    id="loan-price-input"
+                    id="loan-amount-input"
                     type="text"
                     inputMode="numeric"
-                    value={priceInput}
+                    value={loanAmountInput}
                     onFocus={(e) => e.currentTarget.select()}
                     onChange={(e) => {
                       const digits = e.target.value.replace(/[^\d]/g, "");
-                      setPriceInput(digits);
-                      const val = parseInt(digits, 10);
-                      setCustomPrice(isNaN(val) ? 0 : val);
+                      setLoanAmountInput(digits);
                     }}
                     className="dch-calc-number-input"
-                    placeholder="Enter vehicle price"
+                    placeholder="Loan Amount"
+                    aria-label="Loan Amount"
                   />
-                  {numericPrice && customPrice !== numericPrice ? (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setCustomPrice(numericPrice);
-                        setPriceInput(String(numericPrice));
-                      }}
-                      className="dch-calc-reset-btn"
-                      title="Reset to Showroom Price"
-                    >
-                      Reset
-                    </button>
-                  ) : null}
                 </div>
-              </div>
 
-              {/* 2. Percentage Deduction & Remaining Loan Amount */}
-              <div className="dch-calc-control-group">
-                <div className="dch-calc-label-row">
-                  <label htmlFor="loan-downpayment-pct-input">Down Payment (%)</label>
-                  <span className="dch-calc-micro-label">Loan Amount</span>
+                <div className="dch-calc-input-wrap">
+                  <input
+                    id="loan-downpayment-pct-input"
+                    type="text"
+                    inputMode="decimal"
+                    value={downPaymentInput}
+                    onFocus={(e) => e.currentTarget.select()}
+                    onChange={(e) => {
+                      const raw = e.target.value.replace(/[^0-9.]/g, "");
+                      const parts = raw.split(".");
+                      const normalized = parts.length > 2 ? `${parts[0]}.${parts.slice(1).join("")}` : raw;
+                      const num = parseFloat(normalized);
+                      if (normalized === "" || normalized === "." || (Number.isFinite(num) && num < 100)) {
+                        setDownPaymentInput(normalized);
+                      }
+                    }}
+                    className="dch-calc-number-input"
+                    placeholder="Down Payment %"
+                    aria-label="Down Payment Percentage"
+                  />
                 </div>
-                <div className="dch-calc-two-col">
-                  <div className="dch-calc-input-wrap">
-                    <input
-                      id="loan-downpayment-pct-input"
-                      type="text"
-                      inputMode="decimal"
-                      value={downPaymentInput}
-                      onFocus={(e) => e.currentTarget.select()}
-                      onChange={(e) => {
-                        const raw = e.target.value.replace(/[^0-9.]/g, "");
-                        const parts = raw.split(".");
-                        const normalized = parts.length > 2 ? `${parts[0]}.${parts.slice(1).join("")}` : raw;
-                        const num = parseFloat(normalized);
-                        if (normalized === "" || normalized === "." || (Number.isFinite(num) && num <= 100)) {
-                          setDownPaymentInput(normalized);
-                        }
-                      }}
-                      className="dch-calc-number-input"
-                      placeholder="0"
-                    />
-                    <span className="dch-calc-input-suffix">%</span>
-                  </div>
 
-                  <div className="dch-calc-input-wrap is-readonly" aria-label="Remaining loan amount after percentage deduction">
-                    <span className="dch-calc-input-prefix">BDT</span>
-                    <span className="dch-calc-computed-val">
-                      {netLoanPrincipal.toLocaleString("en-IN")}
-                    </span>
-                  </div>
-                </div>
-              </div>
-
-              {/* 3. Loan Duration: Months Box & Years Box */}
-              <div className="dch-calc-control-group">
-                <div className="dch-calc-label-row">
-                  <span>Loan Duration</span>
-                  <span className="dch-calc-value-badge">
-                    {loanTenureMonths} {loanTenureMonths === 1 ? "Month" : "Months"}
+                <div
+                  className="dch-calc-input-wrap is-readonly"
+                  aria-label="Calculated Vehicle Price"
+                  title={
+                    computedVehiclePrice > 0
+                      ? `Vehicle Price: BDT ${computedVehiclePrice.toLocaleString("en-IN")}`
+                      : "Vehicle Price"
+                  }
+                >
+                  <span
+                    className={`dch-calc-computed-val ${computedVehiclePrice <= 0 ? "is-placeholder" : ""}`}
+                  >
+                    {computedVehiclePrice > 0
+                      ? computedVehiclePrice.toLocaleString("en-IN")
+                      : "Vehicle Price"}
                   </span>
                 </div>
-                <div className="dch-calc-two-col">
-                  <div className="dch-calc-input-wrap">
-                    <input
-                      id="loan-months-input"
-                      type="text"
-                      inputMode="numeric"
-                      value={monthsInput}
-                      onFocus={(e) => e.currentTarget.select()}
-                      onChange={(e) => {
-                        const digits = e.target.value.replace(/[^\d]/g, "");
-                        setMonthsInput(digits);
-                        if (digits !== "") {
-                          setYearsInput("");
-                        }
-                      }}
-                      className="dch-calc-number-input"
-                      placeholder="Months"
-                      aria-label="Loan duration in months"
-                    />
-                    <span className="dch-calc-input-suffix">Mos</span>
-                  </div>
-
-                  <div className="dch-calc-input-wrap">
-                    <input
-                      id="loan-years-input"
-                      type="text"
-                      inputMode="decimal"
-                      value={yearsInput}
-                      onFocus={(e) => e.currentTarget.select()}
-                      onChange={(e) => {
-                        const raw = e.target.value.replace(/[^0-9.]/g, "");
-                        const parts = raw.split(".");
-                        const normalized = parts.length > 2 ? `${parts[0]}.${parts.slice(1).join("")}` : raw;
-                        setYearsInput(normalized);
-                        if (normalized !== "") {
-                          setMonthsInput("");
-                        }
-                      }}
-                      className="dch-calc-number-input"
-                      placeholder="Years"
-                      aria-label="Loan duration in years"
-                    />
-                    <span className="dch-calc-input-suffix">Yrs</span>
-                  </div>
-                </div>
               </div>
 
-              {/* 4. Bank Interest Rate (Decimal Input Box Only) */}
-              <div className="dch-calc-control-group">
-                <div className="dch-calc-label-row">
-                  <label htmlFor="loan-interest-input">Bank Interest Rate</label>
-                  <span className="dch-calc-value-badge">
-                    {interestRate.toFixed(2)}% p.a.
-                  </span>
+              {/* Row 2: Years | Months | Interest % */}
+              <div className="dch-calc-three-col">
+                <div className="dch-calc-input-wrap">
+                  <input
+                    id="loan-years-input"
+                    type="text"
+                    inputMode="decimal"
+                    value={yearsInput}
+                    onFocus={(e) => e.currentTarget.select()}
+                    onChange={(e) => {
+                      const raw = e.target.value.replace(/[^0-9.]/g, "");
+                      const parts = raw.split(".");
+                      const normalized = parts.length > 2 ? `${parts[0]}.${parts.slice(1).join("")}` : raw;
+                      setYearsInput(normalized);
+                      if (normalized !== "") {
+                        setMonthsInput("");
+                      }
+                    }}
+                    className="dch-calc-number-input"
+                    placeholder="Years"
+                    aria-label="Years"
+                  />
                 </div>
+
+                <div className="dch-calc-input-wrap">
+                  <input
+                    id="loan-months-input"
+                    type="text"
+                    inputMode="numeric"
+                    value={monthsInput}
+                    onFocus={(e) => e.currentTarget.select()}
+                    onChange={(e) => {
+                      const digits = e.target.value.replace(/[^\d]/g, "");
+                      setMonthsInput(digits);
+                      if (digits !== "") {
+                        setYearsInput("");
+                      }
+                    }}
+                    className="dch-calc-number-input"
+                    placeholder="Months"
+                    aria-label="Months"
+                  />
+                </div>
+
                 <div className="dch-calc-input-wrap">
                   <input
                     id="loan-interest-input"
@@ -916,14 +872,14 @@ export default function VehicleDetailClient({
                       }
                     }}
                     className="dch-calc-number-input"
-                    placeholder="e.g. 9.5"
+                    placeholder="Interest %"
+                    aria-label="Interest Rate Percentage"
                   />
-                  <span className="dch-calc-input-suffix">% p.a.</span>
                 </div>
               </div>
             </div>
 
-            {/* Unified Result Box: All 3 Figures in One Compact Box */}
+            {/* Unified Result Box: EMI, Interest, Total Amount */}
             <div className="dch-calc-result-box dch-calc-result-unified">
               <div className="dch-unified-primary-row">
                 <span className="dch-metric-label">Estimated Monthly Installment</span>
@@ -942,18 +898,18 @@ export default function VehicleDetailClient({
               <div className="dch-unified-divider" />
 
               <div className="dch-unified-summary-row">
-                <span className="dch-metric-label">Total Repayment ({loanTenureMonths} Mos)</span>
-                <span className="dch-metric-val">
-                  BDT {totalPayment.toLocaleString("en-IN")}
+                <span className="dch-metric-label">Total Extra Cost (Interest)</span>
+                <span className="dch-metric-val is-gold">
+                  {totalInterest > 0 ? `+BDT ${totalInterest.toLocaleString("en-IN")}` : "BDT 0"}
                 </span>
               </div>
 
               <div className="dch-unified-divider" />
 
               <div className="dch-unified-summary-row">
-                <span className="dch-metric-label">Total Extra Cost (Interest)</span>
-                <span className="dch-metric-val is-gold">
-                  +BDT {totalInterest.toLocaleString("en-IN")}
+                <span className="dch-metric-label">Total Repayment</span>
+                <span className="dch-metric-val">
+                  BDT {totalPayment.toLocaleString("en-IN")}
                 </span>
               </div>
             </div>
