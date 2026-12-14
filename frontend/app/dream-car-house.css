@@ -11757,6 +11757,14 @@ button {
   letter-spacing: 0.1px;
 }
 
+.dch-calc-number-input:not(:placeholder-shown) {
+  font-family: var(--font-barlow-condensed), "Barlow Condensed", sans-serif;
+  font-size: 0.96rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+}
+
 .dch-calc-number-input::placeholder {
   color: #8b8f98;
   font-size: 0.68rem;
@@ -11765,17 +11773,22 @@ button {
 
 .dch-calc-computed-val {
   color: #f8fafc;
-  font-size: 0.78rem;
-  font-weight: 600;
+  font-family: var(--font-barlow-condensed), "Barlow Condensed", sans-serif;
+  font-size: 0.96rem;
+  font-weight: 400;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
 .dch-calc-computed-val.is-placeholder {
+  font-family: inherit;
   color: #8b8f98;
   font-size: 0.68rem;
   font-weight: 500;
+  letter-spacing: 0.1px;
 }
 
 .dch-calc-number-input::-webkit-outer-spin-button,
@@ -11913,12 +11926,13 @@ button {
 }
 
 .dch-result-emi-val {
-  font-family: var(--font-playfair, "Playfair Display"), "Cinzel", Georgia, serif;
-  font-size: 1.25rem;
-  font-weight: 700;
+  font-family: var(--font-barlow-condensed), "Barlow Condensed", sans-serif;
+  font-size: 1.24rem;
+  font-weight: 400;
   color: #e5cf9b;
-  letter-spacing: 0.2px;
-  line-height: 1.2;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
 }
 
 .dch-unified-divider {
@@ -11929,31 +11943,34 @@ button {
 
 .dch-unified-summary-row {
   display: flex;
-  align-items: baseline;
+  align-items: center;
   justify-content: space-between;
   gap: 0.5rem;
   flex-wrap: wrap;
 }
 
 .dch-metric-label {
-  font-size: 0.67rem;
+  font-size: 0.72rem;
   font-weight: 600;
   letter-spacing: 0.02em;
   color: #a1a1aa;
 }
 
 .dch-metric-val {
-  font-family: var(--font-playfair, "Playfair Display"), "Cinzel", Georgia, serif;
-  font-size: 0.88rem;
-  font-weight: 700;
+  font-family: var(--font-barlow-condensed), "Barlow Condensed", sans-serif;
+  font-size: 1.1rem;
+  font-weight: 400;
   color: #ffffff;
-  letter-spacing: 0.2px;
-  line-height: 1.2;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
   white-space: nowrap;
 }
 
 .dch-metric-val.is-gold {
   color: #e5cf9b;
+  font-size: 1.22rem;
+  font-weight: 500;
 }
 
 .dch-calc-action-row {

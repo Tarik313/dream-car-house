@@ -879,35 +879,35 @@ export default function VehicleDetailClient({
               </div>
             </div>
 
-            {/* Unified Result Box: EMI, Interest, Total Amount */}
+            {/* Unified Result Box: Interest, EMI, Amount */}
             <div className="dch-calc-result-box dch-calc-result-unified">
-              <div className="dch-unified-primary-row">
-                <span className="dch-metric-label">Estimated Monthly Installment</span>
-                <div className="dch-result-emi-val">
-                  {calculatedEmi ? (
-                    <>
-                      <span className="emi-currency">BDT</span> {calculatedEmi.toLocaleString("en-IN")}
-                      <span className="emi-period"> / mo</span>
-                    </>
-                  ) : (
-                    "BDT 0 / mo"
-                  )}
-                </div>
-              </div>
-
-              <div className="dch-unified-divider" />
-
               <div className="dch-unified-summary-row">
-                <span className="dch-metric-label">Total Extra Cost (Interest)</span>
-                <span className="dch-metric-val is-gold">
-                  {totalInterest > 0 ? `+BDT ${totalInterest.toLocaleString("en-IN")}` : "BDT 0"}
+                <span className="dch-metric-label">Interest</span>
+                <span className="dch-metric-val">
+                  BDT {totalInterest.toLocaleString("en-IN")}
                 </span>
               </div>
 
               <div className="dch-unified-divider" />
 
               <div className="dch-unified-summary-row">
-                <span className="dch-metric-label">Total Repayment</span>
+                <span className="dch-metric-label">EMI</span>
+                <span className="dch-metric-val is-gold dch-result-emi-val">
+                  {calculatedEmi ? (
+                    <>
+                      BDT {calculatedEmi.toLocaleString("en-IN")}
+                      <span className="emi-period"> / mo</span>
+                    </>
+                  ) : (
+                    "BDT 0"
+                  )}
+                </span>
+              </div>
+
+              <div className="dch-unified-divider" />
+
+              <div className="dch-unified-summary-row">
+                <span className="dch-metric-label">Amount</span>
                 <span className="dch-metric-val">
                   BDT {totalPayment.toLocaleString("en-IN")}
                 </span>
