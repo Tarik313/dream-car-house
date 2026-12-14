@@ -786,8 +786,8 @@ export default function VehicleDetailClient({
                         setDownPaymentInput(normalized);
                       }
                     }}
-                    className="dch-calc-number-input"
-                    placeholder="Down Payment %"
+                    className="dch-calc-number-input is-pct-input"
+                    placeholder="%"
                     aria-label="Down Payment Percentage"
                   />
                 </div>

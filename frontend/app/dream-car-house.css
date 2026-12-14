@@ -11709,7 +11709,7 @@ button {
 }
 
 .dch-calc-three-col.is-top-row {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.06fr) minmax(0, 1fr);
+  grid-template-columns: minmax(0, 1.22fr) minmax(0, 0.56fr) minmax(0, 1.22fr);
 }
 
 .dch-calc-value-badge {
@@ -11755,6 +11755,10 @@ button {
   flex: 1;
   font-family: inherit;
   letter-spacing: 0.1px;
+}
+
+.dch-calc-number-input.is-pct-input {
+  text-align: center;
 }
 
 .dch-calc-number-input:not(:placeholder-shown) {
@@ -12147,11 +12151,13 @@ button {
 }
 
 .dch-sidebar-price-amount {
-  font-family: var(--font-playfair, "Playfair Display"), "Cinzel", Georgia, serif;
-  font-size: 1.65rem;
-  font-weight: 700;
+  font-family: var(--font-barlow-condensed), "Barlow Condensed", sans-serif;
+  font-size: 1.85rem;
+  font-weight: 400;
   color: #e5cf9b;
-  letter-spacing: 0.3px;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.1;
   margin-top: 0.2rem;
 }
 
@@ -12772,7 +12778,7 @@ button {
 
 /* Slimmer valuation tweaks */
 .dch-sidebar-price-amount {
-  font-size: 1.45rem;
+  font-size: 1.75rem;
 }
 
 .dch-sidebar-vip-btn {
