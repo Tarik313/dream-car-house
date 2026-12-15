@@ -156,7 +156,7 @@ This log tracks every task and update implemented from **2026-12-11 (19:38 BST)*
     - **Files:** `frontend/app/layout.tsx`, `frontend/app/cars/[slug]/VehicleDetailClient.tsx`, `frontend/app/dream-car-house.css`
 25. **Restore Bold Responsive Serif Price & Upgrade EMI Calculator to Colorful Calculator Layout**
     - **What was done:**
-      - Moved the `Share` button onto the far right of the vehicle title row (`.dch-vehicle-headline-box`) and enlarged `.dch-sidebar-price-amount` in bold `Playfair Display` (`clamp(1.28rem, 9cqi, 1.78rem)`, `white-space: nowrap`) across mobile, tablet, and desktop so the price stands out prominently on one single line.
+      - Moved the `Share` button onto the far right of the vehicle title row (`.dch-vehicle-headline-box`) with larger pill sizing (`0.56rem 1.25rem`, `0.94rem`), and enlarged `.dch-sidebar-price-amount` in bold `Playfair Display` (`clamp(1.45rem, 10.6cqi, 2.25rem)`, `white-space: nowrap`) across mobile, tablet, and desktop so the price stands out prominently on one single line.
       - Styled `#financing-calculator` as a bespoke **Gold & Wine** luxury financial calculator with a centered Gold-Wine gradient `EMI Calculator` heading, dot-free alternating Gold/Wine accented cell headers above all 6 inputs across Night & Day modes, and a deep wine-obsidian recessed digital readout screen (`Interest Rate`, `EMI`, `Amount`).
       - Reordered Row 1 (`Vehicle Price` on Left auto-populated with car price | `Upto %` in Middle | `Loan Amount` on Right computing `Vehicle Price × Upto %`) and Row 2 (`Years` | `Months` | `Interest %`).
     - **Files:** `frontend/app/cars/[slug]/VehicleDetailClient.tsx`, `frontend/app/dream-car-house.css`

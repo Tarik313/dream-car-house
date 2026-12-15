@@ -12175,7 +12175,7 @@ button {
   background: #121316;
   border: 1px solid rgba(229, 207, 155, 0.25);
   border-radius: 16px;
-  padding: 1.45rem 1.55rem;
+  padding: 1.35rem 1.25rem;
   box-shadow: none !important;
   display: flex;
   flex-direction: column;
@@ -12209,17 +12209,26 @@ button {
 .dch-sidebar-share-btn {
   display: inline-flex;
   align-items: center;
-  gap: 4px;
+  gap: 7px;
   flex-shrink: 0;
   white-space: nowrap;
-  background: rgba(255, 255, 255, 0.06);
-  border: 1px solid rgba(255, 255, 255, 0.15);
-  color: #d1d5db;
-  padding: 0.22rem 0.55rem;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  color: #f3f4f6;
+  padding: 0.56rem 1.25rem;
   border-radius: 999px;
-  font-size: 0.7rem;
+  font-size: 0.94rem;
+  font-weight: 600;
   cursor: pointer;
   transition: all 0.2s ease;
+}
+
+@media (max-width: 768px) {
+  .dch-sidebar-share-btn {
+    padding: 0.44rem 0.95rem;
+    font-size: 0.84rem;
+    gap: 6px;
+  }
 }
 
 .dch-sidebar-share-btn:hover {
@@ -12229,8 +12238,8 @@ button {
 
 .dch-sidebar-price-amount {
   font-family: var(--font-playfair, "Playfair Display"), "Cinzel", Georgia, serif;
-  font-size: clamp(1.32rem, 6.2vw, 1.76rem);
-  font-size: clamp(1.28rem, 9cqi, 1.78rem);
+  font-size: clamp(1.5rem, 6.8vw, 2.2rem);
+  font-size: clamp(1.45rem, 10.6cqi, 2.25rem);
   font-weight: 800;
   color: #e5cf9b;
   letter-spacing: 0.015em;
@@ -12243,7 +12252,7 @@ button {
 
 .dch-sidebar-price-amount.is-call-for-price {
   white-space: normal;
-  font-size: clamp(1.05rem, 5.4cqi, 1.32rem);
+  font-size: clamp(1.12rem, 6cqi, 1.45rem);
 }
 
 .dch-sidebar-emi-cue {
