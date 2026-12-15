@@ -11105,6 +11105,10 @@ button {
 }
 
 .dch-vehicle-headline-box {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
   margin-bottom: 1.25rem;
 }
 
@@ -11123,6 +11127,8 @@ button {
   color: #ffffff;
   margin: 0;
   letter-spacing: -0.02em;
+  flex: 1;
+  min-width: 0;
 }
 
 @media (max-width: 768px) {
@@ -12223,16 +12229,21 @@ button {
 
 .dch-sidebar-price-amount {
   font-family: var(--font-playfair, "Playfair Display"), "Cinzel", Georgia, serif;
-  font-size: clamp(0.92rem, 3.2vw, 1.2rem);
-  font-size: clamp(0.9rem, 6.2cqi, 1.24rem);
+  font-size: clamp(1.32rem, 6.2vw, 1.76rem);
+  font-size: clamp(1.28rem, 9cqi, 1.78rem);
   font-weight: 800;
   color: #e5cf9b;
-  letter-spacing: 0.01em;
-  line-height: 1.2;
+  letter-spacing: 0.015em;
+  line-height: 1.15;
   white-space: nowrap;
   flex: 1;
   min-width: 0;
   margin-top: 0.1rem;
+}
+
+.dch-sidebar-price-amount.is-call-for-price {
+  white-space: normal;
+  font-size: clamp(1.05rem, 5.4cqi, 1.32rem);
 }
 
 .dch-sidebar-emi-cue {
@@ -12458,6 +12469,18 @@ button {
 [data-theme="light"] .dch-branch-title,
 [data-theme="light"] .dch-crumb-current {
   color: #0f172a !important;
+}
+
+[data-theme="light"] .dch-sidebar-share-btn {
+  background: #f1f5f9 !important;
+  border-color: rgba(15, 23, 42, 0.16) !important;
+  color: #0f172a !important;
+}
+
+[data-theme="light"] .dch-sidebar-share-btn:hover {
+  background: #0f172a !important;
+  border-color: #0f172a !important;
+  color: #ffffff !important;
 }
 
 [data-theme="light"] .dch-crumb-link,

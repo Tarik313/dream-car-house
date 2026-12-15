@@ -586,9 +586,36 @@ export default function VehicleDetailClient({
         )}
       </section>
 
-      {/* 3. Clean Car Title Underneath Gallery */}
+      {/* 3. Clean Car Title Underneath Gallery + Share Action on Far Right */}
       <div className="dch-vehicle-headline-box">
         <h1 className="dch-car-main-title">{car.name}</h1>
+        <button
+          type="button"
+          onClick={handleShare}
+          className={`dch-sidebar-share-btn ${isCopied ? "is-copied" : ""}`}
+          title="Share this vehicle"
+          aria-label="Share this vehicle"
+        >
+          {isCopied ? (
+            <>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
+                <polyline points="20 6 9 17 4 12" />
+              </svg>
+              <span>Copied</span>
+            </>
+          ) : (
+            <>
+              <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
+                <circle cx="18" cy="5" r="3" />
+                <circle cx="6" cy="12" r="3" />
+                <circle cx="18" cy="19" r="3" />
+                <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
+                <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
+              </svg>
+              <span>Share</span>
+            </>
+          )}
+        </button>
       </div>
 
       {/* 4. Top 4 Dynamic Highlight Cards (Model year, Mileage, Engine, Fuel) */}
@@ -678,36 +705,13 @@ export default function VehicleDetailClient({
             {/* Showroom Pricing Box */}
             <div className="dch-sidebar-pricing-box">
               <div className="dch-valuation-head-row">
-                <div className="dch-sidebar-price-amount">
+                <div
+                  className={`dch-sidebar-price-amount ${
+                    displayPrice.toLowerCase().includes("request") ? "is-call-for-price" : ""
+                  }`}
+                >
                   {displayPrice}
                 </div>
-                <button
-                  type="button"
-                  onClick={handleShare}
-                  className={`dch-sidebar-share-btn ${isCopied ? "is-copied" : ""}`}
-                  title="Share this vehicle"
-                  aria-label="Share this vehicle"
-                >
-                  {isCopied ? (
-                    <>
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
-                        <polyline points="20 6 9 17 4 12" />
-                      </svg>
-                      <span>Copied</span>
-                    </>
-                  ) : (
-                    <>
-                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2">
-                        <circle cx="18" cy="5" r="3" />
-                        <circle cx="6" cy="12" r="3" />
-                        <circle cx="18" cy="19" r="3" />
-                        <line x1="8.59" y1="13.51" x2="15.42" y2="17.49" />
-                        <line x1="15.41" y1="6.51" x2="8.59" y2="10.49" />
-                      </svg>
-                      <span>Share</span>
-                    </>
-                  )}
-                </button>
               </div>
             </div>
 
