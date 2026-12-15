@@ -11518,7 +11518,7 @@ button {
   text-align: center;
   width: 100%;
   display: inline-block;
-  background: linear-gradient(90deg, #38bdf8 0%, #34d399 48%, #e5cf9b 100%);
+  background: linear-gradient(90deg, #f3dfb0 0%, #e5cf9b 36%, #c94b6d 72%, #8b1e3f 100%);
   -webkit-background-clip: text;
   background-clip: text;
   -webkit-text-fill-color: transparent;
@@ -11655,13 +11655,13 @@ button {
   border: 0;
 }
 
-/* Financing & EMI Calculator */
+/* Financing & EMI Calculator (Gold & Wine Bespoke Theme) */
 .dch-calculator-card {
-  background: linear-gradient(180deg, #161a22 0%, #0d1016 100%);
-  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: linear-gradient(165deg, #1d1016 0%, #131015 55%, #0c090c 100%);
+  border: 1px solid rgba(229, 207, 155, 0.24);
   border-radius: 16px;
   padding: 0.9rem;
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08), 0 14px 30px rgba(0, 0, 0, 0.45) !important;
+  box-shadow: inset 0 1px 0 rgba(229, 207, 155, 0.14), 0 14px 32px rgba(28, 6, 14, 0.55) !important;
   display: flex;
   flex-direction: column;
   justify-content: flex-start;
@@ -11701,23 +11701,23 @@ button {
   text-overflow: ellipsis;
 }
 
-.dch-calc-key-cell.accent-emerald .dch-calc-cell-head { color: #34d399; }
-.dch-calc-key-cell.accent-emerald .dch-calc-input-wrap { border-top: 2px solid rgba(16, 185, 129, 0.65); }
+.dch-calc-key-cell.accent-emerald .dch-calc-cell-head { color: #e5cf9b; }
+.dch-calc-key-cell.accent-emerald .dch-calc-input-wrap { border-top: 2px solid rgba(229, 207, 155, 0.78); }
 
-.dch-calc-key-cell.accent-sky .dch-calc-cell-head { color: #38bdf8; }
-.dch-calc-key-cell.accent-sky .dch-calc-input-wrap { border-top: 2px solid rgba(14, 165, 233, 0.65); }
+.dch-calc-key-cell.accent-sky .dch-calc-cell-head { color: #e87996; }
+.dch-calc-key-cell.accent-sky .dch-calc-input-wrap { border-top: 2px solid rgba(190, 49, 86, 0.78); }
 
-.dch-calc-key-cell.accent-gold .dch-calc-cell-head { color: #e5cf9b; }
-.dch-calc-key-cell.accent-gold .dch-calc-input-wrap { border-top: 2px solid rgba(229, 207, 155, 0.72); }
+.dch-calc-key-cell.accent-gold .dch-calc-cell-head { color: #f3dfb0; }
+.dch-calc-key-cell.accent-gold .dch-calc-input-wrap { border-top: 2px solid rgba(212, 175, 55, 0.8); }
 
-.dch-calc-key-cell.accent-violet .dch-calc-cell-head { color: #a78bfa; }
-.dch-calc-key-cell.accent-violet .dch-calc-input-wrap { border-top: 2px solid rgba(139, 92, 246, 0.65); }
+.dch-calc-key-cell.accent-violet .dch-calc-cell-head { color: #df95a8; }
+.dch-calc-key-cell.accent-violet .dch-calc-input-wrap { border-top: 2px solid rgba(168, 44, 78, 0.75); }
 
-.dch-calc-key-cell.accent-teal .dch-calc-cell-head { color: #2dd4bf; }
-.dch-calc-key-cell.accent-teal .dch-calc-input-wrap { border-top: 2px solid rgba(20, 184, 166, 0.65); }
+.dch-calc-key-cell.accent-teal .dch-calc-cell-head { color: #dbb978; }
+.dch-calc-key-cell.accent-teal .dch-calc-input-wrap { border-top: 2px solid rgba(201, 166, 98, 0.72); }
 
 .dch-calc-key-cell.accent-rose .dch-calc-cell-head { color: #fb7185; }
-.dch-calc-key-cell.accent-rose .dch-calc-input-wrap { border-top: 2px solid rgba(244, 63, 94, 0.65); }
+.dch-calc-key-cell.accent-rose .dch-calc-input-wrap { border-top: 2px solid rgba(159, 18, 57, 0.85); }
 
 .dch-calc-control-group {
   display: flex;
@@ -11959,14 +11959,14 @@ button {
 }
 
 .dch-calc-result-box {
-  background: linear-gradient(180deg, #06090e 0%, #0b111a 100%);
-  border: 1px solid rgba(56, 189, 248, 0.28);
+  background: linear-gradient(180deg, #13080d 0%, #0a0608 100%);
+  border: 1px solid rgba(229, 207, 155, 0.28);
   border-radius: 10px;
   padding: 0.68rem 0.82rem;
   display: flex;
   flex-direction: column;
   gap: 0.45rem;
-  box-shadow: inset 0 2px 8px rgba(0, 0, 0, 0.65) !important;
+  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.72) !important;
 }
 
 .dch-unified-primary-row {
@@ -12018,21 +12018,21 @@ button {
 }
 
 .dch-metric-val.is-gold {
-  color: #e5cf9b;
-  font-size: 1.22rem;
+  color: #f3dfb0;
+  font-size: 1.24rem;
   font-weight: 500;
 }
 
 .dch-metric-val.is-sky {
-  color: #38bdf8;
+  color: #f48fa8;
 }
 
 .dch-metric-val.is-emerald {
-  color: #34d399;
+  color: #e5cf9b;
 }
 
 .dch-metric-label.is-interest {
-  color: #7dd3fc;
+  color: #f48fa8;
 }
 
 .dch-metric-label.is-emi {
@@ -12041,7 +12041,7 @@ button {
 }
 
 .dch-metric-label.is-amount {
-  color: #6ee7b7;
+  color: #d4b97c;
 }
 
 .dch-calc-action-row {
@@ -12486,7 +12486,7 @@ button {
 }
 
 [data-theme="light"] .dch-financing-calculator-section .dch-section-title.dch-emi-heading {
-  background: linear-gradient(90deg, #0369a1 0%, #047857 50%, #b45309 100%) !important;
+  background: linear-gradient(90deg, #997323 0%, #b8892d 35%, #881337 72%, #5e1026 100%) !important;
   -webkit-background-clip: text !important;
   background-clip: text !important;
   -webkit-text-fill-color: transparent !important;
@@ -12494,30 +12494,30 @@ button {
 }
 
 [data-theme="light"] .dch-calc-result-box {
-  background: linear-gradient(180deg, #f8fafc 0%, #eef4ff 100%) !important;
-  border-color: rgba(14, 116, 144, 0.28) !important;
-  box-shadow: inset 0 2px 6px rgba(15, 23, 42, 0.06) !important;
+  background: linear-gradient(180deg, #fffaf3 0%, #fdf2f4 100%) !important;
+  border-color: rgba(136, 19, 55, 0.25) !important;
+  box-shadow: inset 0 2px 6px rgba(136, 19, 55, 0.05) !important;
 }
 
 [data-theme="light"] .dch-calculator-card.dch-calculator-pro {
-  background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%) !important;
-  border-color: rgba(15, 23, 42, 0.15) !important;
-  box-shadow: 0 8px 24px rgba(15, 23, 42, 0.06) !important;
+  background: linear-gradient(180deg, #fffdf9 0%, #faf2f4 100%) !important;
+  border-color: rgba(136, 19, 55, 0.22) !important;
+  box-shadow: 0 8px 24px rgba(136, 19, 55, 0.07) !important;
 }
 
-[data-theme="light"] .dch-calc-key-cell.accent-emerald .dch-calc-cell-head { color: #047857 !important; }
-[data-theme="light"] .dch-calc-key-cell.accent-sky .dch-calc-cell-head { color: #0369a1 !important; }
-[data-theme="light"] .dch-calc-key-cell.accent-gold .dch-calc-cell-head { color: #b45309 !important; }
-[data-theme="light"] .dch-calc-key-cell.accent-violet .dch-calc-cell-head { color: #6d28d9 !important; }
-[data-theme="light"] .dch-calc-key-cell.accent-teal .dch-calc-cell-head { color: #0f766e !important; }
-[data-theme="light"] .dch-calc-key-cell.accent-rose .dch-calc-cell-head { color: #be123c !important; }
+[data-theme="light"] .dch-calc-key-cell.accent-emerald .dch-calc-cell-head { color: #997323 !important; }
+[data-theme="light"] .dch-calc-key-cell.accent-sky .dch-calc-cell-head { color: #881337 !important; }
+[data-theme="light"] .dch-calc-key-cell.accent-gold .dch-calc-cell-head { color: #8b6518 !important; }
+[data-theme="light"] .dch-calc-key-cell.accent-violet .dch-calc-cell-head { color: #9f1239 !important; }
+[data-theme="light"] .dch-calc-key-cell.accent-teal .dch-calc-cell-head { color: #a16207 !important; }
+[data-theme="light"] .dch-calc-key-cell.accent-rose .dch-calc-cell-head { color: #7f1d1d !important; }
 
-[data-theme="light"] .dch-metric-label.is-interest { color: #0369a1 !important; }
+[data-theme="light"] .dch-metric-label.is-interest { color: #881337 !important; }
 [data-theme="light"] .dch-metric-label.is-emi { color: #997323 !important; }
-[data-theme="light"] .dch-metric-label.is-amount { color: #047857 !important; }
+[data-theme="light"] .dch-metric-label.is-amount { color: #6b4c14 !important; }
 
-[data-theme="light"] .dch-metric-val.is-sky { color: #0369a1 !important; }
-[data-theme="light"] .dch-metric-val.is-emerald { color: #047857 !important; }
+[data-theme="light"] .dch-metric-val.is-sky { color: #881337 !important; }
+[data-theme="light"] .dch-metric-val.is-emerald { color: #6b4c14 !important; }
 
 [data-theme="light"] .dch-calc-label-row {
   color: #1e293b !important;
