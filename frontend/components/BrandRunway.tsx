@@ -5,16 +5,6 @@ import { useRouter } from "next/navigation";
 import { ALL_RUNWAY_BRANDS } from "@/lib/showroomData";
 import type { PublicBrand } from "@/lib/types";
 
-const STEP_ANIMATION_MS = 1600;
-const SNAP_ANIMATION_MS = 700;
-const CYCLE_INTERVAL_MS = 5000; // 1.6s glide + 3.4s pause (matches gari-import.com.bd)
-
-function getColsAndGap(width: number): { cols: number; gap: number } {
-  if (width < 640) return { cols: 3, gap: 8 };
-  if (width < 1024) return { cols: 6, gap: 10 };
-  return { cols: 8, gap: 12 };
-}
-
 export default function BrandRunway({
   brands = [],
   heading,
@@ -66,177 +56,213 @@ export default function BrandRunway({
     });
   }, [brands]);
 
-  const count = activeBrandList.length;
-  // Triple-cloned track so infinite left/right gliding & manual dragging never hit an edge
-  const clonedBrands = useMemo(() => {
-    if (count === 0) return [];
+  // 3-copy duplicated dataset for mathematically seamless infinite marquee
+  const marqueeBrands = useMemo(() => {
+    if (activeBrandList.length === 0) return [];
     return [...activeBrandList, ...activeBrandList, ...activeBrandList];
-  }, [activeBrandList, count]);
+  }, [activeBrandList]);
 
-  const [currentIndex, setCurrentIndex] = useState<number>(count);
-  const [transitionMs, setTransitionMs] = useState<number>(0);
-  const [transitionTiming, setTransitionTiming] = useState<string>("ease");
-  const [dragOffsetPx, setDragOffsetPx] = useState<number>(0);
-  const [isDragging, setIsDragging] = useState<boolean>(false);
+  const trackRef = useRef<HTMLDivElement>(null);
+  const posRef = useRef(0);
+  const singleWidthRef = useRef(0);
+  const isDraggingRef = useRef(false);
+  const hasDraggedRef = useRef(false);
+  const isHoveredRef = useRef(false);
+  const dragStartXRef = useRef(0);
+  const dragStartPosRef = useRef(0);
+  const lastPointerXRef = useRef(0);
+  const lastTimeRef = useRef(0);
+  const velocityRef = useRef(0);
+  const autoSpeedRef = useRef(-0.75); // Matches Current Inventory smooth pace
+  const isTouchHorizontalRef = useRef<boolean | null>(null);
+  const touchStartYRef = useRef(0);
 
-  const viewportRef = useRef<HTMLDivElement>(null);
-  const indexRef = useRef<number>(count);
-  const pointerDownRef = useRef<boolean>(false);
-  const activePointerIdRef = useRef<number | null>(null);
-  const startXRef = useRef<number>(0);
-  const startYRef = useRef<number>(0);
-  const dragLockedAxisRef = useRef<"x" | "y" | null>(null);
-  const didDragRef = useRef<boolean>(false);
-  const dragDeltaRef = useRef<number>(0);
+  const [isGrabbing, setIsGrabbing] = useState(false);
 
-  // Sync currentIndex if brand count changes
-  useEffect(() => {
-    indexRef.current = count;
-    setTransitionMs(0);
-    setCurrentIndex(count);
-  }, [count]);
-
-  const getStepPx = useCallback(() => {
-    const el = viewportRef.current;
-    if (!el || typeof window === "undefined") return 140;
-    const { cols, gap } = getColsAndGap(window.innerWidth);
-    return (el.clientWidth + gap) / cols;
+  const measureWidth = useCallback(() => {
+    const track = trackRef.current;
+    if (!track) return;
+    const singleWidth = track.scrollWidth / 3;
+    if (singleWidth > 0) {
+      singleWidthRef.current = singleWidth;
+      if (posRef.current === 0) {
+        posRef.current = -singleWidth;
+        track.style.transform = `translate3d(${posRef.current}px, 0, 0)`;
+      }
+    }
   }, []);
 
-  // Normalize index silently into the middle copy [count, 2*count - 1]
-  const normalizeIndex = useCallback(
-    (idx: number) => {
-      if (count <= 0) return;
-      if (idx >= count * 2 || idx < count) {
-        const wrapped = count + (((idx % count) + count) % count);
-        indexRef.current = wrapped;
-        setTransitionMs(0);
-        setCurrentIndex(wrapped);
-      }
-    },
-    [count]
-  );
-
-  // Step-and-pause auto advance (1 card every 5s: 1.6s smooth ease slide + 3.4s pause)
   useEffect(() => {
-    if (count <= 1 || isDragging) return;
-    const timer = setInterval(() => {
-      const next = indexRef.current + 1;
-      indexRef.current = next;
-      setTransitionTiming("ease");
-      setTransitionMs(STEP_ANIMATION_MS);
-      setCurrentIndex(next);
-    }, CYCLE_INTERVAL_MS);
+    measureWidth();
+    const t1 = setTimeout(measureWidth, 120);
+    const t2 = setTimeout(measureWidth, 450);
+    const t3 = setTimeout(measureWidth, 1000);
+    window.addEventListener("resize", measureWidth);
+    return () => {
+      clearTimeout(t1);
+      clearTimeout(t2);
+      clearTimeout(t3);
+      window.removeEventListener("resize", measureWidth);
+    };
+  }, [measureWidth, marqueeBrands.length]);
 
-    return () => clearInterval(timer);
-  }, [count, isDragging]);
+  // Continuous 60fps auto-motion + inertia loop matching InventoryCarousel
+  useEffect(() => {
+    let animId: number;
 
-  const handleTransitionEnd = (e: React.TransitionEvent<HTMLDivElement>) => {
-    if (e.target !== e.currentTarget || e.propertyName !== "transform") return;
-    normalizeIndex(indexRef.current);
-  };
+    const tick = () => {
+      const track = trackRef.current;
+      let singleWidth = singleWidthRef.current;
 
-  // Pointer & touch swipe handlers (touch-action: pan-y preserves vertical page scroll)
-  const handlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0 && e.pointerType === "mouse") return;
-    if (count <= 1) return;
+      if (track && singleWidth <= 0 && track.scrollWidth > 0) {
+        singleWidth = track.scrollWidth / 3;
+        singleWidthRef.current = singleWidth;
+        if (posRef.current === 0) {
+          posRef.current = -singleWidth;
+          track.style.transform = `translate3d(${posRef.current}px, 0, 0)`;
+        }
+      }
 
-    // Normalize immediately if pointer grabs mid-loop boundary
-    normalizeIndex(indexRef.current);
-
-    pointerDownRef.current = true;
-    activePointerIdRef.current = e.pointerId;
-    startXRef.current = e.clientX;
-    startYRef.current = e.clientY;
-    dragLockedAxisRef.current = null;
-    didDragRef.current = false;
-    dragDeltaRef.current = 0;
-  };
-
-  const handlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!pointerDownRef.current || activePointerIdRef.current !== e.pointerId) return;
-
-    const dx = e.clientX - startXRef.current;
-    const dy = e.clientY - startYRef.current;
-
-    if (!dragLockedAxisRef.current) {
-      if (Math.abs(dx) < 6 && Math.abs(dy) < 6) return;
-      if (Math.abs(dx) >= Math.abs(dy)) {
-        dragLockedAxisRef.current = "x";
-        didDragRef.current = true;
-        setIsDragging(true);
-        setTransitionMs(0);
-        if (viewportRef.current) {
-          try {
-            viewportRef.current.setPointerCapture(e.pointerId);
-          } catch {
-            // Fallback if synthetic pointer cannot be captured
+      if (track && singleWidth > 0 && !isDraggingRef.current) {
+        if (Math.abs(velocityRef.current) > 0.08) {
+          posRef.current += velocityRef.current;
+          velocityRef.current *= 0.94;
+        } else {
+          velocityRef.current = 0;
+          if (!isHoveredRef.current) {
+            posRef.current += autoSpeedRef.current;
           }
         }
-      } else {
-        dragLockedAxisRef.current = "y";
-        pointerDownRef.current = false;
-        return;
+
+        while (posRef.current < -2 * singleWidth) {
+          posRef.current += singleWidth;
+        }
+        while (posRef.current > -singleWidth) {
+          posRef.current -= singleWidth;
+        }
+
+        track.style.transform = `translate3d(${posRef.current}px, 0, 0)`;
+      }
+
+      animId = requestAnimationFrame(tick);
+    };
+
+    animId = requestAnimationFrame(tick);
+    return () => cancelAnimationFrame(animId);
+  }, []);
+
+  const wrapWhileDragging = (deltaX: number) => {
+    posRef.current = dragStartPosRef.current + deltaX;
+    const singleWidth = singleWidthRef.current;
+    if (singleWidth > 0) {
+      while (posRef.current < -2 * singleWidth) {
+        posRef.current += singleWidth;
+        dragStartPosRef.current += singleWidth;
+      }
+      while (posRef.current > -singleWidth) {
+        posRef.current -= singleWidth;
+        dragStartPosRef.current -= singleWidth;
       }
     }
-
-    if (dragLockedAxisRef.current === "x") {
-      // Clamp maximum continuous drag to one full set width so cloned items always stay visible
-      const maxDrag = Math.max(200, count * getStepPx() * 0.85);
-      const clampedDx = Math.max(-maxDrag, Math.min(maxDrag, dx));
-      dragDeltaRef.current = clampedDx;
-      setDragOffsetPx(clampedDx);
+    if (trackRef.current) {
+      trackRef.current.style.transform = `translate3d(${posRef.current}px, 0, 0)`;
     }
   };
 
-  const finishDrag = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!pointerDownRef.current) return;
-    pointerDownRef.current = false;
+  const handleMouseDown = (e: React.MouseEvent) => {
+    if (e.button !== 0) return;
 
-    if (viewportRef.current && activePointerIdRef.current !== null) {
-      try {
-        if (viewportRef.current.hasPointerCapture(activePointerIdRef.current)) {
-          viewportRef.current.releasePointerCapture(activePointerIdRef.current);
-        }
-      } catch {
-        // Ignore capture release errors
+    isDraggingRef.current = true;
+    hasDraggedRef.current = false;
+    dragStartXRef.current = e.clientX;
+    dragStartPosRef.current = posRef.current;
+    lastPointerXRef.current = e.clientX;
+    lastTimeRef.current = performance.now();
+    velocityRef.current = 0;
+    setIsGrabbing(true);
+
+    const handleMouseMove = (moveEvent: MouseEvent) => {
+      if (!isDraggingRef.current) return;
+      const deltaX = moveEvent.clientX - dragStartXRef.current;
+      if (Math.abs(deltaX) > 5) {
+        hasDraggedRef.current = true;
       }
-    }
-    activePointerIdRef.current = null;
+      wrapWhileDragging(deltaX);
 
-    if (dragLockedAxisRef.current === "x") {
-      const dx = dragDeltaRef.current;
-      const stepPx = getStepPx();
-      const threshold = Math.min(40, stepPx * 0.25);
-
-      let deltaSteps = 0;
-      if (Math.abs(dx) > threshold) {
-        const raw = -dx / stepPx;
-        deltaSteps = raw > 0 ? Math.max(1, Math.round(raw)) : Math.min(-1, Math.round(raw));
+      const now = performance.now();
+      const dt = now - lastTimeRef.current;
+      if (dt > 8) {
+        const instantVel = ((moveEvent.clientX - lastPointerXRef.current) / dt) * 16.67;
+        velocityRef.current = velocityRef.current * 0.35 + instantVel * 0.65;
+        lastPointerXRef.current = moveEvent.clientX;
+        lastTimeRef.current = now;
       }
+    };
 
-      const target = Math.max(0, Math.min(clonedBrands.length - 1, indexRef.current + deltaSteps));
-      indexRef.current = target;
-      setIsDragging(false);
-      setDragOffsetPx(0);
-      dragDeltaRef.current = 0;
-      setTransitionTiming("cubic-bezier(0.22, 1, 0.36, 1)");
-      setTransitionMs(SNAP_ANIMATION_MS);
-      setCurrentIndex(target);
-
-      // Keep didDrag true briefly to suppress click firing right after swipe release
+    const handleMouseUp = () => {
+      isDraggingRef.current = false;
+      setIsGrabbing(false);
+      velocityRef.current = Math.max(-28, Math.min(28, velocityRef.current));
+      document.removeEventListener("mousemove", handleMouseMove);
+      document.removeEventListener("mouseup", handleMouseUp);
       setTimeout(() => {
-        didDragRef.current = false;
-      }, 60);
-    } else {
-      setIsDragging(false);
-      setDragOffsetPx(0);
-      dragDeltaRef.current = 0;
+        hasDraggedRef.current = false;
+      }, 70);
+    };
+
+    document.addEventListener("mousemove", handleMouseMove);
+    document.addEventListener("mouseup", handleMouseUp);
+  };
+
+  const handleTouchStart = (e: React.TouchEvent) => {
+    if (e.touches.length !== 1) return;
+    isDraggingRef.current = true;
+    hasDraggedRef.current = false;
+    isTouchHorizontalRef.current = null;
+    dragStartXRef.current = e.touches[0].clientX;
+    touchStartYRef.current = e.touches[0].clientY;
+    dragStartPosRef.current = posRef.current;
+    lastPointerXRef.current = e.touches[0].clientX;
+    lastTimeRef.current = performance.now();
+    velocityRef.current = 0;
+  };
+
+  const handleTouchMove = (e: React.TouchEvent) => {
+    if (!isDraggingRef.current || e.touches.length !== 1) return;
+    const currentX = e.touches[0].clientX;
+    const currentY = e.touches[0].clientY;
+    const deltaX = currentX - dragStartXRef.current;
+    const deltaY = currentY - touchStartYRef.current;
+
+    if (isTouchHorizontalRef.current === null && (Math.abs(deltaX) > 6 || Math.abs(deltaY) > 6)) {
+      isTouchHorizontalRef.current = Math.abs(deltaX) >= Math.abs(deltaY);
     }
+    if (isTouchHorizontalRef.current !== true) return;
+
+    hasDraggedRef.current = true;
+    wrapWhileDragging(deltaX);
+
+    const now = performance.now();
+    const dt = now - lastTimeRef.current;
+    if (dt > 8) {
+      const instantVel = ((currentX - lastPointerXRef.current) / dt) * 16.67;
+      velocityRef.current = velocityRef.current * 0.35 + instantVel * 0.65;
+      lastPointerXRef.current = currentX;
+      lastTimeRef.current = now;
+    }
+  };
+
+  const handleTouchEnd = () => {
+    isDraggingRef.current = false;
+    isTouchHorizontalRef.current = null;
+    velocityRef.current = Math.max(-28, Math.min(28, velocityRef.current));
+    setTimeout(() => {
+      hasDraggedRef.current = false;
+    }, 70);
   };
 
   const filterByBrand = (brandName: string) => {
-    if (didDragRef.current) return;
+    if (hasDraggedRef.current) return;
     router.push(`/inventory/?brand=${encodeURIComponent(brandName)}`);
   };
 
@@ -247,24 +273,7 @@ export default function BrandRunway({
     }
   };
 
-  useEffect(() => {
-    const cancelOnWindowRelease = () => {
-      if (pointerDownRef.current && dragLockedAxisRef.current !== "x") {
-        pointerDownRef.current = false;
-        activePointerIdRef.current = null;
-      }
-    };
-    window.addEventListener("pointerup", cancelOnWindowRelease);
-    window.addEventListener("pointercancel", cancelOnWindowRelease);
-    return () => {
-      window.removeEventListener("pointerup", cancelOnWindowRelease);
-      window.removeEventListener("pointercancel", cancelOnWindowRelease);
-    };
-  }, []);
-
   const displayHeading = (heading ?? "Prestigious Automotive Marques").trim();
-
-  const trackTransform = `translate3d(calc(${-currentIndex} * ((100% + var(--runway-gap)) / var(--runway-cols)) + ${dragOffsetPx}px), 0, 0)`;
 
   return (
     <section className="brand-strip-section" id="brand-runway-section">
@@ -277,32 +286,34 @@ export default function BrandRunway({
           </div>
         ) : null}
 
-        {/* Luxury Step-Pause & Swipeable Brand Carousel (matches gari-import interaction) */}
-        <div className="runway-track-wrapper" id="runway-track-wrapper">
+        {/* Continuous Flowing Brand Logo Marquee (No Square Cards, Matches Inventory Motion) */}
+        <div
+          className="runway-track-wrapper"
+          id="runway-track-wrapper"
+          onMouseEnter={() => {
+            isHoveredRef.current = true;
+          }}
+          onMouseLeave={() => {
+            isHoveredRef.current = false;
+          }}
+        >
           <div
-            ref={viewportRef}
-            className={`brand-carousel-viewport ${isDragging ? "is-dragging" : ""}`}
-            onPointerDown={handlePointerDown}
-            onPointerMove={handlePointerMove}
-            onPointerUp={finishDrag}
-            onPointerCancel={finishDrag}
+            className={`brand-carousel-viewport ${isGrabbing ? "is-grabbing" : ""}`}
             onDragStart={(e) => e.preventDefault()}
             role="region"
-            aria-label="Luxury Automotive Brands Carousel"
+            aria-label="Luxury Automotive Brands"
           >
             <div
-              className="brand-carousel-track"
+              ref={trackRef}
+              className={`brand-carousel-track ${isGrabbing ? "is-grabbing" : ""}`}
               id="brand-runway-row"
-              onTransitionEnd={handleTransitionEnd}
-              style={{
-                transform: trackTransform,
-                transition:
-                  transitionMs > 0
-                    ? `transform ${transitionMs}ms ${transitionTiming}`
-                    : "none",
-              }}
+              onMouseDown={handleMouseDown}
+              onTouchStart={handleTouchStart}
+              onTouchMove={handleTouchMove}
+              onTouchEnd={handleTouchEnd}
+              onTouchCancel={handleTouchEnd}
             >
-              {clonedBrands.map((brand, idx) => (
+              {marqueeBrands.map((brand, idx) => (
                 <div
                   key={`${brand.name}-${idx}`}
                   className="brand-carousel-slide"
@@ -313,7 +324,8 @@ export default function BrandRunway({
                     tabIndex={0}
                     onClick={() => filterByBrand(brand.filterBrand)}
                     onKeyDown={(e) => handleKeyDown(e, brand.filterBrand)}
-                    title={`View ${brand.name} Collection`}
+                    title={brand.name}
+                    aria-label={brand.name}
                   >
                     <div className="brand-badge-inner">
                       {brand.svg ? (
@@ -326,13 +338,11 @@ export default function BrandRunway({
                           src={brand.image}
                           alt={brand.name}
                           draggable={false}
-                          className="brand-svg"
-                          style={{ objectFit: "contain", maxWidth: "48px", maxHeight: "36px" }}
+                          className="brand-logo-img"
                         />
                       ) : (
                         <span className="brand-placeholder-badge">{brand.name.slice(0, 2)}</span>
                       )}
-                      <span className="runway-brand-name">{brand.name}</span>
                     </div>
                   </div>
                 </div>

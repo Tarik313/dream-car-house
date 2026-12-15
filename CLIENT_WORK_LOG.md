@@ -160,3 +160,8 @@ This log tracks every task and update implemented from **2026-12-11 (19:38 BST)*
       - Styled `#financing-calculator` as a bespoke **Gold & Wine** luxury financial calculator with a centered Gold-Wine gradient `EMI Calculator` heading, dot-free alternating Gold/Wine accented cell headers above all 6 inputs across Night & Day modes, and a deep wine-obsidian recessed digital readout screen (`Interest Rate`, `EMI`, `Amount`).
       - Reordered Row 1 (`Vehicle Price` on Left auto-populated with car price | `Upto %` in Middle | `Loan Amount` on Right computing `Vehicle Price × Upto %`) and Row 2 (`Years` | `Months` | `Interest %`).
     - **Files:** `frontend/app/cars/[slug]/VehicleDetailClient.tsx`, `frontend/app/dream-car-house.css`
+26. **Continuous Inventory-Style Brand Logo Marquee (Borderless Cardless Logos)**
+    - **What was done:**
+      - Replaced the step-pause carousel in `BrandRunway.tsx` with the same continuous 60fps `requestAnimationFrame` infinite marquee, hover pause, desktop drag + mobile swipe momentum inertia, and seamless 3-copy wrap as `InventoryCarousel.tsx`.
+      - Removed the square `.runway-brand-card` boxes, borders, shadows, and text labels across both Night & Day modes so only clean floating brand logos glide across the runway (`click` still filters `/inventory/?brand=<name>`).
+    - **Files:** `frontend/components/BrandRunway.tsx`, `frontend/app/dream-car-house.css`

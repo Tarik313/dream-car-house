@@ -2178,15 +2178,16 @@ button {
 }
 
 [data-theme="light"] .runway-brand-card {
-  background: linear-gradient(155deg, #ffffff 0%, #f1f5f9 100%) !important;
-  border: 1px solid rgba(148, 163, 184, 0.35) !important;
-  box-shadow: 0 4px 15px rgba(15, 23, 42, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.95) !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
 }
 
 [data-theme="light"] .runway-brand-card:hover {
-  background: #ffffff !important;
-  border-color: rgba(217, 119, 6, 0.45) !important;
-  box-shadow: 0 12px 28px -4px rgba(15, 23, 42, 0.14), 0 0 16px rgba(217, 119, 6, 0.15) !important;
+  background: transparent !important;
+  border: none !important;
+  box-shadow: none !important;
 }
 
 [data-theme="light"] .runway-brand-card .brand-svg,
@@ -2196,7 +2197,7 @@ button {
 
 [data-theme="light"] .runway-brand-card:hover .brand-svg,
 [data-theme="light"] .runway-brand-card:hover .brand-svg-wide {
-  color: #d97706 !important;
+  color: #b45309 !important;
 }
 
 [data-theme="light"] .runway-brand-name {
@@ -3698,88 +3699,87 @@ button {
   background: #000000;
   border: 1px solid rgba(255, 255, 255, 0.10);
   border-radius: 16px;
-  padding: 1.75rem 1rem;
+  padding: 1.1rem 0;
   box-shadow: 0 20px 40px rgba(0, 0, 0, 0.8), inset 0 1px 0 rgba(255, 255, 255, 0.08);
   overflow: hidden;
 }
 
-/* Swipeable Step-Pause Brand Carousel Viewport & Track */
+/* Continuous Flowing Brand Logo Marquee Viewport & Track (No Square Cards) */
 .brand-carousel-viewport {
   position: relative;
   width: 100%;
   overflow: hidden;
-  padding: 10px 0;
+  padding: 8px 0;
   cursor: grab;
   touch-action: pan-y;
   user-select: none;
   -webkit-user-select: none;
+  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0%, #000 5%, #000 95%, transparent 100%);
 }
 
-.brand-carousel-viewport.is-dragging {
+.brand-carousel-viewport.is-grabbing,
+.brand-carousel-track.is-grabbing {
   cursor: grabbing;
 }
 
 .brand-carousel-track {
-  --runway-cols: 8;
-  --runway-gap: 12px;
   display: flex;
   flex-direction: row;
-  align-items: stretch;
-  gap: var(--runway-gap);
-  width: 100%;
+  align-items: center;
+  gap: 0;
+  width: max-content;
   will-change: transform;
 }
 
 .brand-carousel-slide {
-  flex: 0 0 calc((100% - (var(--runway-cols) - 1) * var(--runway-gap)) / var(--runway-cols));
-  min-width: 0;
+  flex: 0 0 116px;
+  width: 116px;
   display: flex;
+  align-items: center;
+  justify-content: center;
 }
 
 @media (max-width: 1023px) {
-  .brand-carousel-track {
-    --runway-cols: 6;
-    --runway-gap: 10px;
+  .brand-carousel-slide {
+    flex: 0 0 96px;
+    width: 96px;
   }
 }
 
 @media (max-width: 639px) {
-  .brand-carousel-track {
-    --runway-cols: 3;
-    --runway-gap: 8px;
+  .brand-carousel-slide {
+    flex: 0 0 82px;
+    width: 82px;
   }
 }
 
-/* Individual Brand Badge Card (#101012 Titanium Obsidian) */
+/* Borderless Floating Brand Logo (No Square Card Container) */
 .runway-brand-card {
   width: 100%;
-  max-width: 100%;
   min-width: 0;
-  background: #101012;
-  border: 1px solid rgba(255, 255, 255, 0.10);
-  border-radius: 12px;
-  padding: 1rem 0.5rem;
+  background: transparent;
+  border: none;
+  border-radius: 0;
+  padding: 0.45rem 0.25rem;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
   cursor: pointer;
-  backdrop-filter: blur(8px);
-  transition: transform 0.35s cubic-bezier(0.34, 1.56, 0.64, 1),
-    border-color 0.3s ease,
-    box-shadow 0.3s ease,
-    opacity 0.4s ease,
-    filter 0.4s ease;
+  backdrop-filter: none;
+  box-shadow: none;
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.25s ease;
   user-select: none;
   position: relative;
   box-sizing: border-box;
 }
 
 .runway-brand-card:hover {
-  transform: translateY(-5px) scale(1.04);
-  border-color: rgba(255, 255, 255, 0.25);
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.8), 0 0 15px rgba(255, 255, 255, 0.08);
-  background: #161618;
+  transform: scale(1.14);
+  background: transparent;
+  border: none;
+  box-shadow: none;
 }
 
 .brand-badge-inner {
@@ -3787,28 +3787,40 @@ button {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
   width: 100%;
 }
 
 .brand-svg {
-  width: 36px;
-  height: 36px;
+  width: 46px;
+  height: 46px;
   color: #e2e8f0;
-  transition: transform 0.3s ease, color 0.3s ease;
+  transition: transform 0.28s ease, color 0.25s ease, filter 0.25s ease;
 }
 
 .brand-svg-wide {
-  width: 52px;
-  height: 30px;
+  width: 68px;
+  height: 38px;
   color: #e2e8f0;
-  transition: transform 0.3s ease, color 0.3s ease;
+  transition: transform 0.28s ease, color 0.25s ease, filter 0.25s ease;
+}
+
+.brand-logo-img {
+  width: auto;
+  height: auto;
+  max-width: 70px;
+  max-height: 42px;
+  object-fit: contain;
+  transition: transform 0.28s ease, filter 0.25s ease;
 }
 
 .runway-brand-card:hover .brand-svg,
 .runway-brand-card:hover .brand-svg-wide {
   color: #ffffff;
-  transform: scale(1.1);
+  filter: drop-shadow(0 0 10px rgba(229, 207, 155, 0.35));
+}
+
+.runway-brand-card:hover .brand-logo-img {
+  filter: drop-shadow(0 0 8px rgba(229, 207, 155, 0.3));
 }
 
 .runway-brand-name {
@@ -3906,7 +3918,7 @@ button {
 
 @media (max-width: 640px) {
   .runway-track-wrapper {
-    padding: 1.25rem 0.65rem;
+    padding: 0.9rem 0;
     border-radius: 12px;
   }
 
@@ -3916,18 +3928,22 @@ button {
   }
 
   .runway-brand-card {
-    padding: 0.75rem 0.25rem;
-    border-radius: 10px;
+    padding: 0.3rem 0.15rem;
   }
 
   .brand-svg {
-    width: 28px;
-    height: 28px;
+    width: 36px;
+    height: 36px;
   }
 
   .brand-svg-wide {
-    width: 42px;
-    height: 24px;
+    width: 54px;
+    height: 30px;
+  }
+
+  .brand-logo-img {
+    max-width: 56px;
+    max-height: 34px;
   }
 
   .runway-brand-name {
