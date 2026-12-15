@@ -11509,14 +11509,20 @@ button {
 
 .dch-financing-calculator-section .dch-section-title,
 .dch-financing-calculator-section .dch-section-title.dch-emi-heading {
-  font-size: clamp(0.88rem, 2.2vw, 1.02rem);
-  font-weight: 700;
-  letter-spacing: 0.01em;
+  font-size: clamp(0.95rem, 2.3vw, 1.08rem);
+  font-weight: 800;
+  letter-spacing: 0.02em;
   line-height: 1.25;
   text-transform: none;
   white-space: nowrap;
   text-align: center;
   width: 100%;
+  display: inline-block;
+  background: linear-gradient(90deg, #38bdf8 0%, #34d399 48%, #e5cf9b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
 }
 
 .dch-editorial-card {
@@ -12477,6 +12483,14 @@ button {
 [data-theme="light"] .dch-result-emi-val,
 [data-theme="light"] .dch-section-eyebrow {
   color: #997323 !important;
+}
+
+[data-theme="light"] .dch-financing-calculator-section .dch-section-title.dch-emi-heading {
+  background: linear-gradient(90deg, #0369a1 0%, #047857 50%, #b45309 100%) !important;
+  -webkit-background-clip: text !important;
+  background-clip: text !important;
+  -webkit-text-fill-color: transparent !important;
+  color: transparent !important;
 }
 
 [data-theme="light"] .dch-calc-result-box {
