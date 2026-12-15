@@ -157,6 +157,6 @@ This log tracks every task and update implemented from **2026-12-11 (19:38 BST)*
 25. **Restore Bold Responsive Serif Price & Upgrade EMI Calculator to Colorful Calculator Layout**
     - **What was done:**
       - Restored `.dch-sidebar-price-amount` to `Playfair Display` with `font-weight: 800` and responsive sizing (`clamp(1.12rem, 3.2vw, 1.48rem)`), ensuring zero crowding against the `Share` button on mobile or desktop.
-      - Styled `#financing-calculator` as a sleek colorful financial calculator with a recessed digital readout screen (`Interest`, `EMI`, `Amount`) and color-accented cell headers above all 6 inputs across Night & Day modes.
-      - Reordered Row 1 (`Vehicle Price` on Left auto-populated with car price | `Upto %` in Middle | `Loan Amount` on Right computing `Vehicle Price × Upto %`) and Row 2 (`Years` | `Months` | `Interest Rate`).
+      - Styled `#financing-calculator` as a sleek colorful financial calculator with centered `EMI Calculator` heading, dot-free color-accented cell headers above all 6 inputs across Night & Day modes, and a recessed digital readout screen (`Interest Rate`, `EMI`, `Amount`).
+      - Reordered Row 1 (`Vehicle Price` on Left auto-populated with car price | `Upto %` in Middle | `Loan Amount` on Right computing `Vehicle Price × Upto %`) and Row 2 (`Years` | `Months` | `Interest %`).
     - **Files:** `frontend/app/cars/[slug]/VehicleDetailClient.tsx`, `frontend/app/dream-car-house.css`

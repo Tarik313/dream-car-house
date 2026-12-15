@@ -908,7 +908,7 @@ export default function VehicleDetailClient({
 
                 <div className="dch-calc-key-cell accent-rose">
                   <label htmlFor="loan-interest-input" className="dch-calc-cell-head">
-                    Interest Rate
+                    Interest %
                   </label>
                   <div className="dch-calc-input-wrap">
                     <input
@@ -938,7 +938,7 @@ export default function VehicleDetailClient({
             {/* Digital Calculator Readout Screen: Interest, EMI, Amount */}
             <div className="dch-calc-result-box dch-calc-result-unified">
               <div className="dch-unified-summary-row">
-                <span className="dch-metric-label is-interest">Interest</span>
+                <span className="dch-metric-label is-interest">Interest Rate</span>
                 <span className="dch-metric-val is-sky">
                   BDT {totalInterest.toLocaleString("en-IN")}
                 </span>

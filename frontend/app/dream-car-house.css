@@ -11504,6 +11504,7 @@ button {
 
 .dch-financing-calculator-section .dch-section-heading-wrap {
   margin-bottom: 0.6rem;
+  text-align: center;
 }
 
 .dch-financing-calculator-section .dch-section-title,
@@ -11514,6 +11515,8 @@ button {
   line-height: 1.25;
   text-transform: none;
   white-space: nowrap;
+  text-align: center;
+  width: 100%;
 }
 
 .dch-editorial-card {
@@ -11681,9 +11684,8 @@ button {
 }
 
 .dch-calc-cell-head {
-  display: flex;
-  align-items: center;
-  gap: 4px;
+  display: block;
+  text-align: center;
   font-size: 0.63rem;
   font-weight: 700;
   letter-spacing: 0.02em;
@@ -11693,36 +11695,22 @@ button {
   text-overflow: ellipsis;
 }
 
-.dch-calc-cell-head::before {
-  content: "";
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  flex-shrink: 0;
-}
-
 .dch-calc-key-cell.accent-emerald .dch-calc-cell-head { color: #34d399; }
-.dch-calc-key-cell.accent-emerald .dch-calc-cell-head::before { background: #10b981; }
 .dch-calc-key-cell.accent-emerald .dch-calc-input-wrap { border-top: 2px solid rgba(16, 185, 129, 0.65); }
 
 .dch-calc-key-cell.accent-sky .dch-calc-cell-head { color: #38bdf8; }
-.dch-calc-key-cell.accent-sky .dch-calc-cell-head::before { background: #0ea5e9; }
 .dch-calc-key-cell.accent-sky .dch-calc-input-wrap { border-top: 2px solid rgba(14, 165, 233, 0.65); }
 
 .dch-calc-key-cell.accent-gold .dch-calc-cell-head { color: #e5cf9b; }
-.dch-calc-key-cell.accent-gold .dch-calc-cell-head::before { background: #e5cf9b; }
 .dch-calc-key-cell.accent-gold .dch-calc-input-wrap { border-top: 2px solid rgba(229, 207, 155, 0.72); }
 
 .dch-calc-key-cell.accent-violet .dch-calc-cell-head { color: #a78bfa; }
-.dch-calc-key-cell.accent-violet .dch-calc-cell-head::before { background: #8b5cf6; }
 .dch-calc-key-cell.accent-violet .dch-calc-input-wrap { border-top: 2px solid rgba(139, 92, 246, 0.65); }
 
 .dch-calc-key-cell.accent-teal .dch-calc-cell-head { color: #2dd4bf; }
-.dch-calc-key-cell.accent-teal .dch-calc-cell-head::before { background: #14b8a6; }
 .dch-calc-key-cell.accent-teal .dch-calc-input-wrap { border-top: 2px solid rgba(20, 184, 166, 0.65); }
 
 .dch-calc-key-cell.accent-rose .dch-calc-cell-head { color: #fb7185; }
-.dch-calc-key-cell.accent-rose .dch-calc-cell-head::before { background: #f43f5e; }
 .dch-calc-key-cell.accent-rose .dch-calc-input-wrap { border-top: 2px solid rgba(244, 63, 94, 0.65); }
 
 .dch-calc-control-group {
