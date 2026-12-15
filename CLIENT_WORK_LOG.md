@@ -152,6 +152,11 @@ This log tracks every task and update implemented from **2026-12-11 (19:38 BST)*
 24. **EMI Calculator Result Labels (`Interest`, `EMI`, `Amount`) & Tall-Slim Numeric Typography (`Barlow Condensed`)**
     - **What was done:**
       - Replaced verbose result labels (`Estimated Monthly Installment`, `Total Extra Cost (Interest)`, `Total Repayment`) cleanly with `Interest`, `EMI`, and `Amount` inside the unified compact result box.
-      - Loaded `Barlow Condensed` (weights `300`–`600`) in `layout.tsx` and applied it (`font-weight: 400`, `tabular-nums`, tall slim condensed proportions) to all EMI numeric values, typed calculator figures, and the top vehicle price display (`.dch-sidebar-price-amount`) in both Night & Day modes.
-      - Changed the middle percentage input placeholder from `Down Payment %` to `%` with balanced column proportions (`1.22fr / 0.56fr / 1.22fr`).
+      - Loaded `Barlow Condensed` (weights `300`–`600`) in `layout.tsx` and applied it (`font-weight: 400`, `tabular-nums`, tall slim condensed proportions) to all EMI numeric values and typed calculator figures in both Night & Day modes.
     - **Files:** `frontend/app/layout.tsx`, `frontend/app/cars/[slug]/VehicleDetailClient.tsx`, `frontend/app/dream-car-house.css`
+25. **Restore Bold Responsive Serif Price & Upgrade EMI Calculator to Colorful Calculator Layout**
+    - **What was done:**
+      - Restored `.dch-sidebar-price-amount` to `Playfair Display` with `font-weight: 800` and responsive sizing (`clamp(1.12rem, 3.2vw, 1.48rem)`), ensuring zero crowding against the `Share` button on mobile or desktop.
+      - Styled `#financing-calculator` as a sleek colorful financial calculator with a recessed digital readout screen (`Interest`, `EMI`, `Amount`) and color-accented cell headers above all 6 inputs across Night & Day modes.
+      - Reordered Row 1 (`Vehicle Price` on Left auto-populated with car price | `Upto %` in Middle | `Loan Amount` on Right computing `Vehicle Price × Upto %`) and Row 2 (`Years` | `Months` | `Interest Rate`).
+    - **Files:** `frontend/app/cars/[slug]/VehicleDetailClient.tsx`, `frontend/app/dream-car-house.css`
