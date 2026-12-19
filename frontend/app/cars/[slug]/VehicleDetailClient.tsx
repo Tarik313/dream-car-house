@@ -912,7 +912,7 @@ export default function VehicleDetailClient({
 
                 <div className="dch-calc-key-cell accent-rose">
                   <label htmlFor="loan-interest-input" className="dch-calc-cell-head">
-                    Interest %
+                    Interest Rate
                   </label>
                   <div className="dch-calc-input-wrap">
                     <input
@@ -939,17 +939,8 @@ export default function VehicleDetailClient({
               </div>
             </div>
 
-            {/* Digital Calculator Readout Screen: Interest, EMI, Amount */}
+            {/* Digital Calculator Readout Screen: EMI, Interest, Amount */}
             <div className="dch-calc-result-box dch-calc-result-unified">
-              <div className="dch-unified-summary-row">
-                <span className="dch-metric-label is-interest">Interest Rate</span>
-                <span className="dch-metric-val is-sky">
-                  BDT {totalInterest.toLocaleString("en-IN")}
-                </span>
-              </div>
-
-              <div className="dch-unified-divider" />
-
               <div className="dch-unified-summary-row">
                 <span className="dch-metric-label is-emi">EMI</span>
                 <span className="dch-metric-val is-gold dch-result-emi-val">
@@ -961,6 +952,15 @@ export default function VehicleDetailClient({
                   ) : (
                     "BDT 0"
                   )}
+                </span>
+              </div>
+
+              <div className="dch-unified-divider" />
+
+              <div className="dch-unified-summary-row">
+                <span className="dch-metric-label is-interest">Interest</span>
+                <span className="dch-metric-val is-sky">
+                  BDT {totalInterest.toLocaleString("en-IN")}
                 </span>
               </div>
 

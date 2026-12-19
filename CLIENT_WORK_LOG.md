@@ -165,3 +165,9 @@ This log tracks every task and update implemented from **2026-12-11 (19:38 BST)*
       - Replaced the step-pause carousel in `BrandRunway.tsx` with the same continuous 60fps `requestAnimationFrame` infinite marquee, hover pause, desktop drag + mobile swipe momentum inertia, and seamless 3-copy wrap as `InventoryCarousel.tsx`.
       - Removed the square `.runway-brand-card` boxes, borders, shadows, and text labels across both Night & Day modes so only clean floating brand logos glide across the runway (`click` still filters `/inventory/?brand=<name>`).
     - **Files:** `frontend/components/BrandRunway.tsx`, `frontend/app/dream-car-house.css`
+27. **Vibrant Button-Inspired Colorful EMI Calculator (Night & Day) & Label/Order Update**
+    - **What was done:**
+      - Restyled the EMI Calculator across both Night & Day modes with vivid, solid-color header pills and color-tinted input cells inspired by the `Chat on WhatsApp` (`#25d366`) and `View on Facebook` (`#1877f2`) buttons above it (`Emerald`, `Royal Blue`, `Amber`, `Violet`, `Cyan`, `Rose`).
+      - Renamed the 6th input label from `Interest %` to `Interest Rate`.
+      - Renamed the result item label from `Interest Rate` to `Interest` and reordered the unified readout screen to `EMI`, `Interest`, and `Amount` with vivid colored badges in both Night & Day modes.
+    - **Files:** `frontend/app/cars/[slug]/VehicleDetailClient.tsx`, `frontend/app/dream-car-house.css`
