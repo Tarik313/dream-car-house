@@ -1,5 +1,7 @@
 # DREAM CAR HOUSE - MANDATORY ARCHITECTURAL RULES & GUIDELINES
 
+> Start every session by reading `docs/PROJECT_CONTEXT.md` (live status, workspaces, deployment notes).
+
 > [!IMPORTANT]
 > The following rules are mandatory and must be strictly followed for all development, feature implementations, and bug fixes across the Dream Car House project.
 
