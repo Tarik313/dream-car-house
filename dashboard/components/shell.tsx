@@ -84,8 +84,6 @@ function getNavIcon(href: string): ReactNode {
       return <Users size={18} />;
     case "/workspace/groups":
       return <ShieldCheck size={18} />;
-    case "/workspace/preview":
-      return <Layers size={18} />;
     case "/login":
       return <KeyRound size={18} />;
     default:

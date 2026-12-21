@@ -67,11 +67,6 @@ const OG_TYPE_CHOICES = [
   { value: "article", label: "article" },
 ];
 
-const TWITTER_CARD_CHOICES = [
-  { value: "summary_large_image", label: "summary_large_image" },
-  { value: "summary", label: "summary" },
-];
-
 export function PageSEOClient({
   initialItems,
   totalRows,
@@ -122,7 +117,6 @@ export function PageSEOClient({
   const [ogSiteName, setOgSiteName] = useState("Dream Car House");
   const [ogImageFile, setOgImageFile] = useState<File | null>(null);
 
-  const [twitterCard, setTwitterCard] = useState("summary_large_image");
   const [twitterTitle, setTwitterTitle] = useState("");
   const [twitterDescription, setTwitterDescription] = useState("");
   const [twitterImageFile, setTwitterImageFile] = useState<File | null>(null);
@@ -146,7 +140,6 @@ export function PageSEOClient({
     setOgType("website");
     setOgSiteName("Dream Car House");
     setOgImageFile(null);
-    setTwitterCard("summary_large_image");
     setTwitterTitle("");
     setTwitterDescription("");
     setTwitterImageFile(null);
@@ -201,7 +194,6 @@ export function PageSEOClient({
     setOgSiteName(item.og_site_name || "Dream Car House");
     setOgImageFile(null);
 
-    setTwitterCard(item.twitter_card || "summary_large_image");
     setTwitterTitle(item.twitter_title || "");
     setTwitterDescription(item.twitter_description || "");
     setTwitterImageFile(null);
@@ -244,7 +236,6 @@ export function PageSEOClient({
     if (ogSiteName.trim()) formData.append("og_site_name", ogSiteName.trim());
     if (ogImageFile) formData.append("og_image", ogImageFile);
 
-    if (twitterCard.trim()) formData.append("twitter_card", twitterCard.trim());
     if (twitterTitle.trim()) formData.append("twitter_title", twitterTitle.trim());
     if (twitterDescription.trim()) formData.append("twitter_description", twitterDescription.trim());
     if (twitterImageFile) formData.append("twitter_image", twitterImageFile);
@@ -310,7 +301,6 @@ export function PageSEOClient({
     formData.append("og_site_name", ogSiteName.trim());
     if (ogImageFile) formData.append("og_image", ogImageFile);
 
-    formData.append("twitter_card", twitterCard.trim());
     formData.append("twitter_title", twitterTitle.trim());
     formData.append("twitter_description", twitterDescription.trim());
     if (twitterImageFile) formData.append("twitter_image", twitterImageFile);
@@ -750,13 +740,6 @@ export function PageSEOClient({
                   onChange={(e) => setOgType(e.target.value)}
                 />
               </FormField>
-              <FormField label="Twitter Card Type" error={formErrors.twitter_card}>
-                <Select
-                  options={TWITTER_CARD_CHOICES}
-                  value={twitterCard}
-                  onChange={(e) => setTwitterCard(e.target.value)}
-                />
-              </FormField>
             </div>
           </div>
 
@@ -895,13 +878,6 @@ export function PageSEOClient({
                   options={OG_TYPE_CHOICES}
                   value={ogType}
                   onChange={(e) => setOgType(e.target.value)}
-                />
-              </FormField>
-              <FormField label="Twitter Card Type" error={formErrors.twitter_card}>
-                <Select
-                  options={TWITTER_CARD_CHOICES}
-                  value={twitterCard}
-                  onChange={(e) => setTwitterCard(e.target.value)}
                 />
               </FormField>
             </div>

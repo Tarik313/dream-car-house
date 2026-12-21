@@ -27,7 +27,6 @@ export type NavigationItem = Readonly<{
     | "/workspace/groups"
     | "/workspace/site-settings"
     | "/workspace/branches"
-    | "/workspace/preview"
     | "/login";
   label: string;
   symbol: string;
@@ -63,7 +62,6 @@ export const navigation: readonly NavigationItem[] = [
   { href: "/workspace/branches", label: "Showroom Branches", symbol: "ðŸ¢", permission: "home.view_showroombranch" },
   { href: "/workspace/users", label: "Users", symbol: "ðŸ‘¤", permission: "auth.view_user" },
   { href: "/workspace/groups", label: "Groups", symbol: "ðŸ‘¥", permission: "auth.view_group" },
-  { href: "/workspace/preview", label: "UI Components", symbol: "ðŸ‘ï¸" },
 ];
 
 export const allRoutes: Record<string, { label: string; symbol: string }> = {
@@ -94,6 +92,5 @@ export const allRoutes: Record<string, { label: string; symbol: string }> = {
   "/workspace/branches": { label: "Showroom Branches", symbol: "ðŸ¢" },
   "/workspace/users": { label: "Users", symbol: "ðŸ‘¤" },
   "/workspace/groups": { label: "Groups", symbol: "ðŸ‘¥" },
-  "/workspace/preview": { label: "UI Components Preview", symbol: "ðŸ‘ï¸" },
   "/login": { label: "Sign in", symbol: "ðŸ”‘" },
 };

@@ -94,9 +94,6 @@ export function CategorySEOClient({
   const [page, setPage] = useState("cars");
   const [categoryName, setCategoryName] = useState("");
   const [itemVisibility, setItemVisibility] = useState<"PUBLISHED" | "HIDDEN">("PUBLISHED");
-  const [h1Title, setH1Title] = useState("");
-  const [shortDescription, setShortDescription] = useState("");
-  const [longDescription, setLongDescription] = useState("");
   const [targetKeyword, setTargetKeyword] = useState("");
   const [metaTitle, setMetaTitle] = useState("");
   const [metaDescription, setMetaDescription] = useState("");
@@ -111,9 +108,6 @@ export function CategorySEOClient({
     setPage("cars");
     setCategoryName("");
     setItemVisibility("PUBLISHED");
-    setH1Title("");
-    setShortDescription("");
-    setLongDescription("");
     setTargetKeyword("");
     setMetaTitle("");
     setMetaDescription("");
@@ -158,9 +152,6 @@ export function CategorySEOClient({
     setPage(item.page);
     setCategoryName(item.category_name || "");
     setItemVisibility(item.visibility);
-    setH1Title(item.h1_title || "");
-    setShortDescription(item.short_description || "");
-    setLongDescription(item.long_description || "");
     setTargetKeyword(item.target_keyword || "");
     setMetaTitle(item.meta_title || "");
     setMetaDescription(item.meta_description || "");
@@ -192,9 +183,6 @@ export function CategorySEOClient({
     formData.append("page", page);
     if (categoryName.trim()) formData.append("category_name", categoryName.trim());
     formData.append("visibility", itemVisibility);
-    if (h1Title.trim()) formData.append("h1_title", h1Title.trim());
-    if (shortDescription.trim()) formData.append("short_description", shortDescription.trim());
-    if (longDescription.trim()) formData.append("long_description", longDescription.trim());
     if (targetKeyword.trim()) formData.append("target_keyword", targetKeyword.trim());
     if (metaTitle.trim()) formData.append("meta_title", metaTitle.trim());
     if (metaDescription.trim()) formData.append("meta_description", metaDescription.trim());
@@ -239,9 +227,6 @@ export function CategorySEOClient({
     formData.append("page", page);
     formData.append("category_name", categoryName.trim());
     formData.append("visibility", itemVisibility);
-    formData.append("h1_title", h1Title.trim());
-    formData.append("short_description", shortDescription.trim());
-    formData.append("long_description", longDescription.trim());
     formData.append("target_keyword", targetKeyword.trim());
     formData.append("meta_title", metaTitle.trim());
     formData.append("meta_description", metaDescription.trim());
@@ -324,28 +309,9 @@ export function CategorySEOClient({
         >
           {item.category_name || item.page_display}
           <span style={{ fontSize: "var(--font-size-xs)", color: "var(--muted)", fontWeight: 400 }}>
-            (/{item.page})
+            ({item.page === "cars" ? "/cars" : `/cars/${item.page}`})
           </span>
         </button>
-      ),
-    },
-    {
-      id: "h1_title",
-      header: "H1 Main Heading",
-      accessor: (item) => (
-        <span
-          title={item.h1_title || ""}
-          style={{
-            maxWidth: "200px",
-            overflow: "hidden",
-            textOverflow: "ellipsis",
-            whiteSpace: "nowrap",
-            display: "inline-block",
-            fontSize: "var(--font-size-sm)",
-          }}
-        >
-          {item.h1_title || <span style={{ color: "var(--muted)" }}>—</span>}
-        </span>
       ),
     },
     {
@@ -534,7 +500,7 @@ export function CategorySEOClient({
       >
         <AlertTriangle size={18} style={{ color: "var(--accent)" }} />
         <span style={{ fontSize: "var(--font-size-xs)", color: "var(--text)" }}>
-          <strong>Listing Pages SEO:</strong> Configures editorial copy (H1, top grid intro, footer long description) and indexing metadata for vehicle catalog and brand index pages. Internal dashboard routes stay permanently protected by <code style={{ fontFamily: "var(--font-mono)" }}>X-Robots-Tag: noindex, nofollow, noarchive</code>.
+          <strong>Listing Pages SEO:</strong> Configures the search-engine title, description and indexing for the car listing pages (/cars, /cars/brand-new, /cars/pre-owned, /cars/reconditioned). Internal dashboard routes stay permanently protected by <code style={{ fontFamily: "var(--font-mono)" }}>X-Robots-Tag: noindex, nofollow, noarchive</code>.
         </span>
       </div>
 
@@ -615,37 +581,6 @@ export function CategorySEOClient({
               onChange={(e) => setItemVisibility(e.target.value as "PUBLISHED" | "HIDDEN")}
             />
           </FormField>
-
-          {/* On-Page Editorial Copy */}
-          <div style={{ borderTop: "1px solid var(--border)", paddingTop: "var(--space-3)" }}>
-            <h4 style={{ margin: "0 0 var(--space-2) 0", fontSize: "var(--font-size-sm)" }}>On-Page Editorial Copy</h4>
-            <FormField label="H1 Title" error={formErrors.h1_title} description="Main heading shown on page (separate from Meta Title)">
-              <Input
-                value={h1Title}
-                onChange={(e) => setH1Title(e.target.value)}
-                placeholder="e.g. Explore Verified Vehicles in Bangladesh"
-                maxLength={200}
-              />
-            </FormField>
-
-            <FormField label="Short Description (HTML)" error={formErrors.short_description} description="Shown near top, above vehicle grid">
-              <Textarea
-                value={shortDescription}
-                onChange={(e) => setShortDescription(e.target.value)}
-                placeholder="<p>Short introduction paragraph...</p>"
-                rows={3}
-              />
-            </FormField>
-
-            <FormField label="Long Description (HTML)" error={formErrors.long_description} description="Shown near bottom before footer (collapsed behind toggle when long)">
-              <Textarea
-                value={longDescription}
-                onChange={(e) => setLongDescription(e.target.value)}
-                placeholder="<p>Detailed SEO content and dealership information...</p>"
-                rows={4}
-              />
-            </FormField>
-          </div>
 
           {/* Search Engine Meta */}
           <div style={{ borderTop: "1px solid var(--border)", paddingTop: "var(--space-3)" }}>
@@ -769,34 +704,6 @@ export function CategorySEOClient({
               onChange={(e) => setItemVisibility(e.target.value as "PUBLISHED" | "HIDDEN")}
             />
           </FormField>
-
-          {/* On-Page Editorial Copy */}
-          <div style={{ borderTop: "1px solid var(--border)", paddingTop: "var(--space-3)" }}>
-            <h4 style={{ margin: "0 0 var(--space-2) 0", fontSize: "var(--font-size-sm)" }}>On-Page Editorial Copy</h4>
-            <FormField label="H1 Title" error={formErrors.h1_title}>
-              <Input
-                value={h1Title}
-                onChange={(e) => setH1Title(e.target.value)}
-                maxLength={200}
-              />
-            </FormField>
-
-            <FormField label="Short Description (HTML)" error={formErrors.short_description}>
-              <Textarea
-                value={shortDescription}
-                onChange={(e) => setShortDescription(e.target.value)}
-                rows={3}
-              />
-            </FormField>
-
-            <FormField label="Long Description (HTML)" error={formErrors.long_description}>
-              <Textarea
-                value={longDescription}
-                onChange={(e) => setLongDescription(e.target.value)}
-                rows={4}
-              />
-            </FormField>
-          </div>
 
           {/* Search Engine Meta */}
           <div style={{ borderTop: "1px solid var(--border)", paddingTop: "var(--space-3)" }}>
@@ -923,16 +830,7 @@ export function CategorySEOClient({
                 </span>
               </div>
               <div style={{ fontSize: "var(--font-size-xs)", color: "var(--muted)" }}>
-                Listing Page: <code style={{ fontFamily: "var(--font-mono)" }}>/{activeItem.page}</code> | Last Updated (Read-Only): {new Date(activeItem.updated_at).toLocaleString()}
-              </div>
-            </div>
-
-            <div>
-              <h4 style={{ margin: "0 0 var(--space-2) 0", fontSize: "var(--font-size-sm)", color: "var(--muted)" }}>Editorial Content</h4>
-              <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)", fontSize: "var(--font-size-sm)" }}>
-                <div><strong>H1 Heading:</strong> {activeItem.h1_title || <span style={{ color: "var(--muted)" }}>None</span>}</div>
-                <div><strong>Short Intro:</strong> {activeItem.short_description ? <div dangerouslySetInnerHTML={{ __html: activeItem.short_description }} style={{ background: "var(--surface)", padding: "var(--space-2)", borderRadius: "var(--radius-sm)", border: "1px solid var(--border)" }} /> : <span style={{ color: "var(--muted)" }}>None</span>}</div>
-                <div><strong>Long Footer Description:</strong> {activeItem.long_description ? <div dangerouslySetInnerHTML={{ __html: activeItem.long_description }} style={{ background: "var(--surface)", padding: "var(--space-2)", borderRadius: "var(--radius-sm)", border: "1px solid var(--border)" }} /> : <span style={{ color: "var(--muted)" }}>None</span>}</div>
+                Listing Page: <code style={{ fontFamily: "var(--font-mono)" }}>{activeItem.page === "cars" ? "/cars" : `/cars/${activeItem.page}`}</code> | Last Updated (Read-Only): {new Date(activeItem.updated_at).toLocaleString()}
               </div>
             </div>
 

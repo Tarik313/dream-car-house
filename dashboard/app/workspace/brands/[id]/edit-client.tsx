@@ -167,9 +167,6 @@ export function BrandEditClient({ brand }: { brand: BrandItem }) {
             </FormField>
           </div>
 
-          <FormField label="Destination URL (CTA Link)" error={fieldErrors.destination_url} description="Custom URL or relative path (e.g. /inventory?brand=BMW). Leave blank for default.">
-            <Input name="destination_url" defaultValue={brand.destination_url || ""} placeholder="e.g. /inventory?brand=BMW" />
-          </FormField>
 
           <FormField label="Brand Logo" error={fieldErrors.image} description="SVG, PNG, WEBP, or JPG (max 10MB). Leave blank to keep existing logo.">
             {brand.image && (

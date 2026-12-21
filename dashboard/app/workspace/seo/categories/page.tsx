@@ -59,7 +59,7 @@ export default async function CategorySEOPage({
     <>
       <PageHeader
         href="/workspace/seo/categories"
-        description="Editorial headings, short intro, detailed footer copy, and SEO controls for car listing & brand index pages."
+        description="Search-engine title, description and indexing for the car listing pages."
       />
 
       <CategorySEOClient

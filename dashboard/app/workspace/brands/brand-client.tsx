@@ -409,9 +409,6 @@ export function BrandListClient({
             </FormField>
           </div>
 
-          <FormField label="Destination URL (Optional)" error={createErrors.destination_url} description="Defaults to /inventory?brand=<name>">
-            <Input name="destination_url" placeholder="e.g. /inventory?brand=BMW" />
-          </FormField>
 
           <FormField label="Brand Logo" required error={createErrors.image} description="SVG, PNG, WEBP or JPG (max 10MB)">
             <Upload name="image" accept="image/*,.svg" required />
