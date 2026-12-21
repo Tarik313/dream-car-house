@@ -53,10 +53,8 @@ export function SiteSettingsClient({
     primary_address: initialSettings.primary_address || "",
     opening_hours_text: initialSettings.opening_hours_text || "",
     footer_tagline: initialSettings.footer_tagline || "",
-    brand_runway_title: initialSettings.brand_runway_title ?? "Prestigious Automotive Marques",
     footer_cta_title: initialSettings.footer_cta_title || "Your dream car is one step away.",
     footer_cta_btn_text: initialSettings.footer_cta_btn_text || "Chat on WhatsApp",
-    footer_copy_text: initialSettings.footer_copy_text || "",
   });
 
   const [submitting, setSubmitting] = useState(false);
@@ -1100,7 +1098,7 @@ export function SiteSettingsClient({
             label="Primary Showroom Address (Main Flagship / Head Office)"
             required
             error={formErrors.primary_address}
-            description="Registered flagship showroom address (Kakrail) used for Google Schema.org structured data and business entity verification. To manage both Kakrail & Gulshan branches individually with addresses, phone numbers, and Google Maps, visit Operations → Showroom Branches."
+            description="Registered flagship showroom address (Kakrail) used for Google Schema.org structured data and business entity verification. To manage both Kakrail & Gulshan branches individually with addresses, phone numbers, and Google Maps, open Showroom Branches in the sidebar."
           >
             <Input
               name="primary_address"
@@ -1127,29 +1125,6 @@ export function SiteSettingsClient({
               />
             </FormField>
 
-            <FormField label="Footer Copyright Notice" required error={formErrors.footer_copy_text}>
-              <Input
-                name="footer_copy_text"
-                value={formData.footer_copy_text}
-                onChange={(e) => setFormData({ ...formData, footer_copy_text: e.target.value })}
-                placeholder="© 2026 DREAM CAR HOUSE. All rights reserved."
-                disabled={!canChange || submitting}
-                required
-              />
-            </FormField>
-            <FormField
-              label="Homepage Brand Runway Heading"
-              error={formErrors.brand_runway_title}
-              description="Heading displayed above the Brand Runway right below the Hero section."
-            >
-              <Input
-                name="brand_runway_title"
-                value={formData.brand_runway_title}
-                onChange={(e) => setFormData({ ...formData, brand_runway_title: e.target.value })}
-                placeholder="Prestigious Automotive Marques"
-                disabled={!canChange || submitting}
-              />
-            </FormField>
           </div>
 
           {/* Footer Call-to-Action Banner */}

@@ -558,6 +558,24 @@ export function SocialMediaClient({
         <strong>Public Selection Behavior:</strong> The public website social links API (<code>GET /api/v1/home/sm/</code>) strictly selects the <strong>newest created record</strong> (<code>SocialMedia.objects.last()</code>). Creating a new configuration automatically updates the public footer links, while existing records remain for history and auditing.
       </div>
 
+      {totalRows === 0 && !q && (
+        <div
+          role="status"
+          style={{
+            padding: "var(--space-3)",
+            background: "var(--surface)",
+            border: "1px solid var(--warning, #d97706)",
+            borderRadius: "var(--radius-sm)",
+            fontSize: "var(--font-size-sm)",
+            color: "var(--text-primary)",
+          }}
+        >
+          <strong>No social links saved yet.</strong> The website footer is currently showing built-in placeholder links:
+          Facebook and Instagram go to <code>dreamcarhousebd</code>, while YouTube, TikTok and Threads only open those
+          sites&apos; home pages. Click <strong>New Social Media Config</strong> and enter the real links.
+        </div>
+      )}
+
       {/* Filter and Search Bar */}
       <FilterBar
         searchValue={q}
