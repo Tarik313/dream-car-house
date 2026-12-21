@@ -75,7 +75,15 @@ export function BrandEditClient({ brand }: { brand: BrandItem }) {
   };
 
   return (
-    <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
+    <form
+      onSubmit={handleSubmit}
+      // All tabs stay mounted (hidden) so their fields are submitted; if a required field in a
+      // hidden tab is empty, open that tab so the browser can show the message.
+      onInvalidCapture={(e) => {
+        const tab = (e.target as HTMLElement).closest<HTMLElement>("[data-tab]")?.dataset.tab;
+        if (tab) setActiveTab(tab);
+      }}
+      style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "var(--space-2)" }}>
         <div style={{ display: "flex", alignItems: "center", gap: "var(--space-2)" }}>
           <Link href="/workspace/brands" className="button button--secondary" style={{ display: "inline-flex", alignItems: "center", gap: "var(--space-2)" }}>
@@ -108,8 +116,8 @@ export function BrandEditClient({ brand }: { brand: BrandItem }) {
       />
 
       {/* General Tab */}
-      {activeTab === "general" && (
-        <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)", background: "var(--surface)", padding: "var(--space-4)", borderRadius: "var(--radius-sm)", border: "1px solid var(--border)" }}>
+      {(
+        <div data-tab="general" style={{ display: activeTab === "general" ? "flex" : "none", flexDirection: "column", gap: "var(--space-4)", background: "var(--surface)", padding: "var(--space-4)", borderRadius: "var(--radius-sm)", border: "1px solid var(--border)" }}>
           <FormField label="Brand Name" required error={fieldErrors.name}>
             <Input name="name" defaultValue={brand.name} required />
           </FormField>
@@ -183,8 +191,8 @@ export function BrandEditClient({ brand }: { brand: BrandItem }) {
       )}
 
       {/* On-Page Content Tab */}
-      {activeTab === "content" && (
-        <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)", background: "var(--surface)", padding: "var(--space-4)", borderRadius: "var(--radius-sm)", border: "1px solid var(--border)" }}>
+      {(
+        <div data-tab="content" style={{ display: activeTab === "content" ? "flex" : "none", flexDirection: "column", gap: "var(--space-4)", background: "var(--surface)", padding: "var(--space-4)", borderRadius: "var(--radius-sm)", border: "1px solid var(--border)" }}>
           <FormField label="H1 Title" error={fieldErrors.h1_title} description="Heading shown at the top of the brand listing page">
             <Input name="h1_title" defaultValue={brand.h1_title || ""} placeholder="e.g. Mercedes-Benz Cars in Bangladesh" />
           </FormField>
@@ -200,8 +208,8 @@ export function BrandEditClient({ brand }: { brand: BrandItem }) {
       )}
 
       {/* SEO & Structured Data Tab */}
-      {activeTab === "seo" && (
-        <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)", background: "var(--surface)", padding: "var(--space-4)", borderRadius: "var(--radius-sm)", border: "1px solid var(--border)" }}>
+      {(
+        <div data-tab="seo" style={{ display: activeTab === "seo" ? "flex" : "none", flexDirection: "column", gap: "var(--space-4)", background: "var(--surface)", padding: "var(--space-4)", borderRadius: "var(--radius-sm)", border: "1px solid var(--border)" }}>
           <FormField label="Target Primary Keyword" error={fieldErrors.target_keyword}>
             <Input name="target_keyword" defaultValue={brand.target_keyword || ""} placeholder="e.g. toyota cars bd" />
           </FormField>

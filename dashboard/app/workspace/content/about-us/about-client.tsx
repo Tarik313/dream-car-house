@@ -155,7 +155,15 @@ export function AboutClient({
   };
 
   return (
-    <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
+    <form
+      onSubmit={handleSubmit}
+      // All tabs stay mounted (hidden) so their fields are submitted; if a required field in a
+      // hidden tab is empty, open that tab so the browser can show the message.
+      onInvalidCapture={(e) => {
+        const tab = (e.target as HTMLElement).closest<HTMLElement>("[data-tab]")?.dataset.tab;
+        if (tab) setActiveTab(tab);
+      }}
+      style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
       {/* Header Bar */}
       <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", flexWrap: "wrap", gap: "var(--space-2)" }}>
         <a
@@ -186,8 +194,8 @@ export function AboutClient({
       />
 
       {/* Tab 1: Hero & Trust Stats */}
-      {activeTab === "hero" && (
-        <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)", background: "var(--surface)", padding: "var(--space-4)", borderRadius: "var(--radius-sm)", border: "1px solid var(--border)" }}>
+      {(
+        <div data-tab="hero" style={{ display: activeTab === "hero" ? "flex" : "none", flexDirection: "column", gap: "var(--space-4)", background: "var(--surface)", padding: "var(--space-4)", borderRadius: "var(--radius-sm)", border: "1px solid var(--border)" }}>
           <FormField label="Hero Badge / Pill" error={fieldErrors.hero_badge}>
             <Input name="hero_badge" defaultValue={initialData.hero_badge || ""} placeholder="e.g. THE DREAM CAR HOUSE STORY" />
           </FormField>
@@ -261,8 +269,8 @@ export function AboutClient({
       )}
 
       {/* Tab 2: Heritage Story & Quote */}
-      {activeTab === "heritage" && (
-        <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)", background: "var(--surface)", padding: "var(--space-4)", borderRadius: "var(--radius-sm)", border: "1px solid var(--border)" }}>
+      {(
+        <div data-tab="heritage" style={{ display: activeTab === "heritage" ? "flex" : "none", flexDirection: "column", gap: "var(--space-4)", background: "var(--surface)", padding: "var(--space-4)", borderRadius: "var(--radius-sm)", border: "1px solid var(--border)" }}>
           <FormField label="Story Eyebrow" error={fieldErrors.story_eyebrow}>
             <Input name="story_eyebrow" defaultValue={initialData.story_eyebrow || ""} placeholder="OUR HERITAGE & PHILOSOPHY" />
           </FormField>
@@ -291,8 +299,8 @@ export function AboutClient({
       )}
 
       {/* Tab 3: Cinematic Reel & Tour */}
-      {activeTab === "reel" && (
-        <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)", background: "var(--surface)", padding: "var(--space-4)", borderRadius: "var(--radius-sm)", border: "1px solid var(--border)" }}>
+      {(
+        <div data-tab="reel" style={{ display: activeTab === "reel" ? "flex" : "none", flexDirection: "column", gap: "var(--space-4)", background: "var(--surface)", padding: "var(--space-4)", borderRadius: "var(--radius-sm)", border: "1px solid var(--border)" }}>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-3)" }}>
             <FormField label="Reel Card Title" error={fieldErrors.reel_title}>
               <Input name="reel_title" defaultValue={initialData.reel_title || ""} placeholder="Flagship Automotive Showcase" />
@@ -335,8 +343,8 @@ export function AboutClient({
       )}
 
       {/* Tab 4: 4 Distinction Pillars */}
-      {activeTab === "pillars" && (
-        <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)", background: "var(--surface)", padding: "var(--space-4)", borderRadius: "var(--radius-sm)", border: "1px solid var(--border)" }}>
+      {(
+        <div data-tab="pillars" style={{ display: activeTab === "pillars" ? "flex" : "none", flexDirection: "column", gap: "var(--space-4)", background: "var(--surface)", padding: "var(--space-4)", borderRadius: "var(--radius-sm)", border: "1px solid var(--border)" }}>
           <div style={{ display: "grid", gridTemplateColumns: "1fr 2fr", gap: "var(--space-3)" }}>
             <FormField label="Pillars Eyebrow" error={fieldErrors.pillars_eyebrow}>
               <Input name="pillars_eyebrow" defaultValue={initialData.pillars_eyebrow || ""} placeholder="THE FOUR PILLARS" />
@@ -413,8 +421,8 @@ export function AboutClient({
       )}
 
       {/* Tab 5: VIP Consultation CTA */}
-      {activeTab === "cta" && (
-        <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)", background: "var(--surface)", padding: "var(--space-4)", borderRadius: "var(--radius-sm)", border: "1px solid var(--border)" }}>
+      {(
+        <div data-tab="cta" style={{ display: activeTab === "cta" ? "flex" : "none", flexDirection: "column", gap: "var(--space-4)", background: "var(--surface)", padding: "var(--space-4)", borderRadius: "var(--radius-sm)", border: "1px solid var(--border)" }}>
           <FormField label="CTA Title" error={fieldErrors.cta_title} required>
             <Input name="cta_title" defaultValue={initialData.cta_title || ""} placeholder="Experience The Difference in Person" required />
           </FormField>
