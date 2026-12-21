@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Image from "next/image";
 import { useUI } from "@/lib/UIContext";
-import { VEHICLE_DATA, Vehicle } from "@/lib/showroomData";
+import { Vehicle } from "@/lib/showroomData";
 import { formatVehiclePrice } from "@/lib/utils";
 
 import type { PublicVehicle } from "@/lib/types";
@@ -15,10 +15,10 @@ export default function CompareModal({
 } = {}) {
   const { isCompareOpen, closeCompareModal, openCarModal } = useUI();
   const [vehicles, setVehicles] = useState<Vehicle[]>(() =>
-    initialVehicles && initialVehicles.length > 0 ? (initialVehicles as Vehicle[]) : VEHICLE_DATA
+    initialVehicles && initialVehicles.length > 0 ? (initialVehicles as Vehicle[]) : []
   );
-  const [car1Id, setCar1Id] = useState<number>(() => initialVehicles[0]?.id || VEHICLE_DATA[0]?.id || 1);
-  const [car2Id, setCar2Id] = useState<number>(() => initialVehicles[1]?.id || initialVehicles[0]?.id || VEHICLE_DATA[1]?.id || 2);
+  const [car1Id, setCar1Id] = useState<number>(() => initialVehicles[0]?.id || 0);
+  const [car2Id, setCar2Id] = useState<number>(() => initialVehicles[1]?.id || initialVehicles[0]?.id || 0);
 
   React.useEffect(() => {
     if (initialVehicles && initialVehicles.length > 0 && vehicles.length === 0) {
@@ -30,7 +30,7 @@ export default function CompareModal({
 
   React.useEffect(() => {
     if (isCompareOpen) {
-      fetch("/api/v1/inventory/")
+      fetch("/api/v1/inventory/?limit=1000")
         .then((res) => res.json())
         .then((json) => {
           const list = json?.data?.results || json?.data?.items || json?.data || [];

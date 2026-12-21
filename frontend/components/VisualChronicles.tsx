@@ -104,7 +104,8 @@ export default function VisualChronicles({
       defaultCtaLabel="See All Gallery & Media"
       defaultCtaUrl="/gallery"
       defaultArchiveDescription="Explore high-definition exterior profiles, handcrafted cockpits, and delivery chronicles."
-      fallbackItems={DEFAULT_CHRONICLES_ITEMS}
+      fallbackItems={chronicles?.items && chronicles.items.length > 0 ? DEFAULT_CHRONICLES_ITEMS : []}
+      hideWhenUnpublished
       overrideTotalCount={totalGalleryPhotos}
     />
   );

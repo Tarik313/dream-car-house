@@ -24,7 +24,6 @@ import {
   normalizeCanonicalUrl,
   resolvePublicUrl,
 } from "@/lib/seo";
-import { VEHICLE_DATA } from "@/lib/showroomData";
 import type { PublicSiteSettings, PublicShowroomBranch, PublicVehicle } from "@/lib/types";
 
 const poppins = Poppins({
@@ -117,7 +116,7 @@ export default async function RootLayout({
   const featuredVehicles =
     layoutData?.featuredVehicles && layoutData.featuredVehicles.length > 0
       ? layoutData.featuredVehicles
-      : (VEHICLE_DATA.slice(0, 10) as unknown as PublicVehicle[]);
+      : [];
 
   const baseUrl = getPublicBaseUrl(settings.website);
   const autoDealerSchema = {

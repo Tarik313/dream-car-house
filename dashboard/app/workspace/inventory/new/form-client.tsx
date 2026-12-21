@@ -321,8 +321,8 @@ export function InventoryFormClient({
 
       {/* 1. General Tab */}
       <div style={{ display: activeTab === "general" ? "flex" : "none", flexDirection: "column", gap: "var(--space-4)", background: "var(--surface)", padding: "var(--space-4)", borderRadius: "var(--radius-sm)", border: "1px solid var(--border)" }}>
-          <FormField label="Vehicle Heading / Name" required error={fieldErrors.name}>
-            <Input name="name" defaultValue={initialCar?.name || ""} required placeholder="e.g. 2023 Toyota Land Cruiser ZX" />
+          <FormField label="Vehicle Heading / Name" required error={fieldErrors.name} description="Leave the year out: Reg. Year is its own field and is added to the page title automatically.">
+            <Input name="name" defaultValue={initialCar?.name || ""} required placeholder="e.g. Toyota Land Cruiser ZX" />
           </FormField>
 
           <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 240px), 1fr))", gap: "var(--space-4)" }}>

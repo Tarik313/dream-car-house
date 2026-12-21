@@ -86,6 +86,9 @@ def get_vehicle_display_name(brand_name: str, model_name: str, name: str) -> str
     brand = clean_text(brand_name)
     model = clean_text(model_name)
     raw_name = clean_text(name)
+    # Every caller puts the year in front itself, so a year typed at the start of the
+    # name (e.g. "2021 Toyota Prado") would appear twice ("2021 Toyota 2021 Toyota Prado").
+    raw_name = re.sub(r"^(?:19|20)\d{2}\b[\s,\-]*", "", raw_name).strip() or raw_name
 
     if raw_name:
         if brand and not raw_name.lower().startswith(brand.lower()):

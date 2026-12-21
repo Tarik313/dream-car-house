@@ -1,7 +1,7 @@
 import "server-only";
 import { cache } from "react";
 import type { Metadata } from "next";
-import { SHOWROOM, SHOWROOM_BRANCHES, VEHICLE_DATA } from "@/lib/showroomData";
+import { SHOWROOM, SHOWROOM_BRANCHES } from "@/lib/showroomData";
 import {
   buildCleanPageMetadata,
   cleanText,
@@ -274,7 +274,7 @@ export const fetchLayoutData = cache(
       return {
         settings: defaultSiteSettings,
         branches: defaultBranches,
-        featuredVehicles: (VEHICLE_DATA.slice(0, 10) as unknown as PublicVehicle[]),
+        featuredVehicles: [],
       };
     }
   }
@@ -481,7 +481,11 @@ export interface PublicInventoryParams {
   price_max?: number | string;
   q?: string;
   page?: number;
+  limit?: number;
 }
+
+/** Cars per request. The site has no pagination UI and filters client-side, so ask for the whole list. */
+const PUBLIC_INVENTORY_LIMIT = 1000;
 
 /**
  * Deduplicated, server-only public inventory listing fetcher.
@@ -515,11 +519,14 @@ export const getPublicInventory = cache(
     if (params.price_max) {
       query.set("price_max", String(params.price_max));
     }
+    // Backend uses SEARCH_PARAM "q" and LimitOffset pagination (default 12 rows).
     if (params.q && params.q.trim()) {
-      query.set("search", params.q.trim());
+      query.set("q", params.q.trim());
     }
+    const limit = params.limit && params.limit > 0 ? params.limit : PUBLIC_INVENTORY_LIMIT;
+    query.set("limit", String(limit));
     if (params.page && params.page > 1) {
-      query.set("page", String(params.page));
+      query.set("offset", String((params.page - 1) * limit));
     }
 
     const queryString = query.toString();
@@ -576,15 +583,9 @@ export const getPublicInventoryDetail = cache(async (slug: string): Promise<Publ
       }
     }
   } catch {
-    // Fall back safely to authentic showroom data if backend is offline or on preview
+    // Backend unavailable: show "not found" rather than a demo car.
   }
 
-  const localMatch = VEHICLE_DATA.find(
-    (c) => c.slug?.toLowerCase() === slug.toLowerCase() || String(c.id) === slug
-  );
-  if (localMatch) {
-    return localMatch as unknown as PublicVehicle;
-  }
   return null;
 });
 
@@ -614,12 +615,10 @@ export const getPublicRelatedVehicles = cache(async (slug: string): Promise<Publ
       }
     }
   } catch {
-    // Fall back to showroom data
+    // No related cars: return none rather than demo cars.
   }
 
-  return (
-    VEHICLE_DATA.filter((c) => c.slug?.toLowerCase() !== slug.toLowerCase()).slice(0, 3) as unknown as PublicVehicle[]
-  );
+  return [];
 });
 
 /**

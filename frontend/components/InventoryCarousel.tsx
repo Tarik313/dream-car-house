@@ -3,7 +3,7 @@
 import React, { useRef, useEffect, useState, useCallback } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { VEHICLE_DATA, Vehicle } from "@/lib/showroomData";
+import { Vehicle } from "@/lib/showroomData";
 import type { PublicVehicle } from "@/lib/types";
 import { useUI } from "@/lib/UIContext";
 import VehicleCard from "./VehicleCard";
@@ -14,7 +14,7 @@ export default function InventoryCarousel({ vehicles }: { vehicles?: PublicVehic
   const containerRef = useRef<HTMLDivElement>(null);
 
   // Full inventory dataset (from dynamic API if available, fallback to showroomData)
-  const allInventory = Array.isArray(vehicles) && vehicles.length > 0 ? vehicles : VEHICLE_DATA;
+  const allInventory = Array.isArray(vehicles) ? vehicles : [];
 
   // 3-tile duplicated dataset for mathematically seamless, infinite bidirectional wrapping
   const marqueeData = React.useMemo(() => [...allInventory, ...allInventory, ...allInventory], [allInventory]);

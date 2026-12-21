@@ -2,7 +2,7 @@
 
 import React, { useState, useMemo, useEffect, useRef, Suspense } from "react";
 import { useSearchParams, useRouter } from "next/navigation";
-import { VEHICLE_DATA, Vehicle } from "@/lib/showroomData";
+import { Vehicle } from "@/lib/showroomData";
 import { parseVehiclePriceNumber } from "@/lib/utils";
 import VehicleCard from "@/components/VehicleCard";
 import type {
@@ -166,16 +166,8 @@ function InventoryContent({
     };
   }, [isPriceOpen]);
 
-  const allVehicles = useMemo(() => {
-    if (
-      initialVehicles &&
-      initialVehicles.length > 0 &&
-      !initialVehicles.every((v) => v.image?.includes("demo.jpg"))
-    ) {
-      return initialVehicles;
-    }
-    return VEHICLE_DATA;
-  }, [initialVehicles]);
+  // Real inventory only: never show demo cars (empty list shows the "No vehicles found" state).
+  const allVehicles = useMemo(() => initialVehicles ?? [], [initialVehicles]);
 
   // Debounced URL sync for text search so user can freely type spaces without interference
   useEffect(() => {

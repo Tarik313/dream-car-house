@@ -2,7 +2,7 @@
 
 import React, { useState } from "react";
 import Link from "next/link";
-import { Vehicle, VEHICLE_DATA } from "@/lib/showroomData";
+import { Vehicle } from "@/lib/showroomData";
 import { PublicVehicle, PublicPreferenceSection } from "@/lib/types";
 import VehicleCard from "./VehicleCard";
 
@@ -17,7 +17,7 @@ export default function PreferenceSection({
 }: PreferenceSectionProps = {}) {
   const [activeTab, setActiveTab] = useState<"BRAND_NEW" | "PRE_OWNED" | "RECONDITIONED">("BRAND_NEW");
 
-  const sourceCars = Array.isArray(vehicles) && vehicles.length > 0 ? vehicles : VEHICLE_DATA;
+  const sourceCars = Array.isArray(vehicles) ? vehicles : [];
 
   const headingText = sectionData?.heading || "Choose per your preference";
 
@@ -31,9 +31,10 @@ export default function PreferenceSection({
     (c) => c.category_key === "PRE_OWNED"
   );
 
-  const fallbackBrandNew = VEHICLE_DATA.filter((c) => c.car_type === "BRAND_NEW");
-  const fallbackReconditioned = VEHICLE_DATA.filter((c) => c.car_type === "RECONDITIONED");
-  const fallbackPreOwned = VEHICLE_DATA.filter((c) => c.car_type === "PRE_OWNED");
+  // No demo cars: an empty category stays empty.
+  const fallbackBrandNew: Vehicle[] = [];
+  const fallbackReconditioned: Vehicle[] = [];
+  const fallbackPreOwned: Vehicle[] = [];
 
   const autoBrandNew = sourceCars.filter((c) => c.car_type === "BRAND_NEW");
   const autoReconditioned = sourceCars.filter((c) => c.car_type === "RECONDITIONED");

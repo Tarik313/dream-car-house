@@ -1,3 +1,4 @@
+from django.conf import settings
 from django.db.models import Min
 
 from rest_framework import serializers

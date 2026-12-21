@@ -117,13 +117,15 @@ export default async function HomePage() {
       />
 
       {/* 3. Current Inventory Carousel */}
-      <InventoryCarousel vehicles={carouselVehicles} />
+      {carouselVehicles.length > 0 && <InventoryCarousel vehicles={carouselVehicles} />}
 
       {/* 4. Studio Preference Switcher (Brand New vs Pre-Owned) */}
-      <PreferenceSection
-        vehicles={allPublishedCars}
-        sectionData={preferenceSectionData}
-      />
+      {allPublishedCars.length > 0 && (
+        <PreferenceSection
+          vehicles={allPublishedCars}
+          sectionData={preferenceSectionData}
+        />
+      )}
 
       {/* 5. Inside Our Showrooms: Experience Pillars */}
       <ExperiencePillars experience={experienceData} />
