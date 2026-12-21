@@ -936,7 +936,8 @@ class SEOConfigManagementSerializer(serializers.ModelSerializer):
             raise serializers.ValidationError("Canonical URL must start with http:// or https://")
         return val
 
-    def to_internal_value(self, data):
+    def _coerce_schema_json(self, data):
+        # An empty JSON-LD box means "no custom schema" (None), not invalid JSON.
         if hasattr(data, "dict"):
             data = data.dict()
         elif hasattr(data, "copy"):
@@ -954,7 +955,7 @@ class SEOConfigManagementSerializer(serializers.ModelSerializer):
                 except json.JSONDecodeError as err:
                     raise serializers.ValidationError({"schema_json": f"Invalid JSON-LD schema: {err.msg}"})
 
-        return super().to_internal_value(data)
+        return data
 
     def validate_schema_json(self, value):
         if value is None or value == "":
@@ -989,6 +990,7 @@ class SEOConfigManagementSerializer(serializers.ModelSerializer):
         return self._validate_image_file("twitter_image", value)
 
     def to_internal_value(self, data):
+        data = self._coerce_schema_json(data)
         # On partial updates (PATCH), if file fields are empty string or None, retain existing files
         if self.partial and isinstance(data, dict):
             for field in ["feature_image", "og_image", "twitter_image"]:
