@@ -94,28 +94,24 @@ export function CategorySEOClient({
   const [page, setPage] = useState("cars");
   const [categoryName, setCategoryName] = useState("");
   const [itemVisibility, setItemVisibility] = useState<"PUBLISHED" | "HIDDEN">("PUBLISHED");
-  const [targetKeyword, setTargetKeyword] = useState("");
   const [metaTitle, setMetaTitle] = useState("");
   const [metaDescription, setMetaDescription] = useState("");
   const [canonicalUrl, setCanonicalUrl] = useState("");
   const [itemRobots, setItemRobots] = useState("index, follow");
   const [featureImageFile, setFeatureImageFile] = useState<File | null>(null);
   const [featureImageAlt, setFeatureImageAlt] = useState("");
-  const [schemaText, setSchemaText] = useState("");
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
   function resetForm() {
     setPage("cars");
     setCategoryName("");
     setItemVisibility("PUBLISHED");
-    setTargetKeyword("");
     setMetaTitle("");
     setMetaDescription("");
     setCanonicalUrl("");
     setItemRobots("index, follow");
     setFeatureImageFile(null);
     setFeatureImageAlt("");
-    setSchemaText("");
     setFormErrors({});
   }
 
@@ -152,14 +148,12 @@ export function CategorySEOClient({
     setPage(item.page);
     setCategoryName(item.category_name || "");
     setItemVisibility(item.visibility);
-    setTargetKeyword(item.target_keyword || "");
     setMetaTitle(item.meta_title || "");
     setMetaDescription(item.meta_description || "");
     setCanonicalUrl(item.canonical_url || "");
     setItemRobots(item.robots || "index, follow");
     setFeatureImageFile(null);
     setFeatureImageAlt(item.feature_image_alt || "");
-    setSchemaText(item.schema_json ? JSON.stringify(item.schema_json, null, 2) : "");
     setFormErrors({});
     setEditOpen(true);
   }
@@ -183,14 +177,12 @@ export function CategorySEOClient({
     formData.append("page", page);
     if (categoryName.trim()) formData.append("category_name", categoryName.trim());
     formData.append("visibility", itemVisibility);
-    if (targetKeyword.trim()) formData.append("target_keyword", targetKeyword.trim());
     if (metaTitle.trim()) formData.append("meta_title", metaTitle.trim());
     if (metaDescription.trim()) formData.append("meta_description", metaDescription.trim());
     if (canonicalUrl.trim()) formData.append("canonical_url", canonicalUrl.trim());
     if (itemRobots.trim()) formData.append("robots", itemRobots.trim());
     if (featureImageFile) formData.append("feature_image", featureImageFile);
     if (featureImageAlt.trim()) formData.append("feature_image_alt", featureImageAlt.trim());
-    if (schemaText.trim()) formData.append("schema_json", schemaText.trim());
 
     try {
       const res = await createCategoryPageSEOAction(formData);
@@ -227,14 +219,12 @@ export function CategorySEOClient({
     formData.append("page", page);
     formData.append("category_name", categoryName.trim());
     formData.append("visibility", itemVisibility);
-    formData.append("target_keyword", targetKeyword.trim());
     formData.append("meta_title", metaTitle.trim());
     formData.append("meta_description", metaDescription.trim());
     formData.append("canonical_url", canonicalUrl.trim());
     formData.append("robots", itemRobots.trim());
     if (featureImageFile) formData.append("feature_image", featureImageFile);
     formData.append("feature_image_alt", featureImageAlt.trim());
-    formData.append("schema_json", schemaText.trim());
 
     try {
       const res = await updateCategoryPageSEOAction(activeItem.id, formData);
@@ -585,14 +575,6 @@ export function CategorySEOClient({
           {/* Search Engine Meta */}
           <div style={{ borderTop: "1px solid var(--border)", paddingTop: "var(--space-3)" }}>
             <h4 style={{ margin: "0 0 var(--space-2) 0", fontSize: "var(--font-size-sm)" }}>Search Engine Meta</h4>
-            <FormField label="Target Primary Keyword" error={formErrors.target_keyword}>
-              <Input
-                value={targetKeyword}
-                onChange={(e) => setTargetKeyword(e.target.value)}
-                placeholder="e.g. brand new cars bd"
-                maxLength={120}
-              />
-            </FormField>
 
             <FormField label="Meta Title" error={formErrors.meta_title} description="Max 70 chars">
               <Input
@@ -651,19 +633,6 @@ export function CategorySEOClient({
             </FormField>
           </div>
 
-          {/* Structured Data */}
-          <div style={{ borderTop: "1px solid var(--border)", paddingTop: "var(--space-3)" }}>
-            <h4 style={{ margin: "0 0 var(--space-1) 0", fontSize: "var(--font-size-sm)" }}>Structured Data (JSON-LD)</h4>
-            <FormField label="Schema.org JSON Block" error={formErrors.schema_json}>
-              <Textarea
-                value={schemaText}
-                onChange={(e) => setSchemaText(e.target.value)}
-                rows={5}
-                style={{ fontFamily: "var(--font-mono)", fontSize: "var(--font-size-xs)" }}
-                placeholder='{ "@context": "https://schema.org", "@type": "CollectionPage" }'
-              />
-            </FormField>
-          </div>
 
           <div style={{ display: "flex", justifyContent: "flex-end", gap: "var(--space-2)", marginTop: "var(--space-2)" }}>
             <Button type="button" variant="ghost" onClick={() => setCreateOpen(false)}>
@@ -708,13 +677,6 @@ export function CategorySEOClient({
           {/* Search Engine Meta */}
           <div style={{ borderTop: "1px solid var(--border)", paddingTop: "var(--space-3)" }}>
             <h4 style={{ margin: "0 0 var(--space-2) 0", fontSize: "var(--font-size-sm)" }}>Search Engine Meta</h4>
-            <FormField label="Target Primary Keyword" error={formErrors.target_keyword}>
-              <Input
-                value={targetKeyword}
-                onChange={(e) => setTargetKeyword(e.target.value)}
-                maxLength={120}
-              />
-            </FormField>
 
             <FormField label="Meta Title" error={formErrors.meta_title} description="Max 70 chars">
               <Input
@@ -781,18 +743,6 @@ export function CategorySEOClient({
             </FormField>
           </div>
 
-          {/* Structured Data */}
-          <div style={{ borderTop: "1px solid var(--border)", paddingTop: "var(--space-3)" }}>
-            <h4 style={{ margin: "0 0 var(--space-1) 0", fontSize: "var(--font-size-sm)" }}>Structured Data (JSON-LD)</h4>
-            <FormField label="Schema.org JSON Block" error={formErrors.schema_json}>
-              <Textarea
-                value={schemaText}
-                onChange={(e) => setSchemaText(e.target.value)}
-                rows={5}
-                style={{ fontFamily: "var(--font-mono)", fontSize: "var(--font-size-xs)" }}
-              />
-            </FormField>
-          </div>
 
           <div style={{ display: "flex", justifyContent: "flex-end", gap: "var(--space-2)", marginTop: "var(--space-2)" }}>
             <Button type="button" variant="ghost" onClick={() => setEditOpen(false)}>
@@ -839,7 +789,6 @@ export function CategorySEOClient({
               <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)", fontSize: "var(--font-size-sm)" }}>
                 <div><strong>Meta Title:</strong> {activeItem.meta_title || <span style={{ color: "var(--muted)" }}>None</span>}</div>
                 <div><strong>Meta Description:</strong> {activeItem.meta_description || <span style={{ color: "var(--muted)" }}>None</span>}</div>
-                <div><strong>Primary Keyword:</strong> {activeItem.target_keyword || <span style={{ color: "var(--muted)" }}>None</span>}</div>
                 <div><strong>Canonical URL:</strong> {activeItem.canonical_url ? <a href={activeItem.canonical_url} target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent)" }}>{activeItem.canonical_url} <ExternalLink size={10} style={{ display: "inline" }} /></a> : <span style={{ color: "var(--muted)" }}>None</span>}</div>
                 <div><strong>Robots Directive:</strong> <code style={{ fontFamily: "var(--font-mono)" }}>{activeItem.robots}</code></div>
               </div>
@@ -861,14 +810,6 @@ export function CategorySEOClient({
               </div>
             )}
 
-            {activeItem.schema_json && (
-              <div>
-                <h4 style={{ margin: "0 0 var(--space-1) 0", fontSize: "var(--font-size-sm)", color: "var(--muted)" }}>JSON-LD Schema</h4>
-                <pre style={{ background: "var(--surface)", border: "1px solid var(--border)", padding: "var(--space-2)", borderRadius: "var(--radius-sm)", fontSize: "var(--font-size-xs)", overflowX: "auto" }}>
-                  {JSON.stringify(activeItem.schema_json, null, 2)}
-                </pre>
-              </div>
-            )}
 
             <div style={{ display: "flex", justifyContent: "flex-end", gap: "var(--space-2)", marginTop: "var(--space-2)" }}>
               {canChange && (

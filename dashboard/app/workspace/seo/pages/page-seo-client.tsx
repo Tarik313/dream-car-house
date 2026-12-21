@@ -101,7 +101,6 @@ export function PageSEOClient({
   // Form states
   const [page, setPage] = useState("home");
   const [itemVisibility, setItemVisibility] = useState<"PUBLISHED" | "HIDDEN">("PUBLISHED");
-  const [targetKeyword, setTargetKeyword] = useState("");
   const [metaTitle, setMetaTitle] = useState("");
   const [metaDescription, setMetaDescription] = useState("");
   const [metaKeywords, setMetaKeywords] = useState("");
@@ -121,13 +120,11 @@ export function PageSEOClient({
   const [twitterDescription, setTwitterDescription] = useState("");
   const [twitterImageFile, setTwitterImageFile] = useState<File | null>(null);
 
-  const [schemaText, setSchemaText] = useState("");
   const [formErrors, setFormErrors] = useState<Record<string, string>>({});
 
   function resetForm() {
     setPage("home");
     setItemVisibility("PUBLISHED");
-    setTargetKeyword("");
     setMetaTitle("");
     setMetaDescription("");
     setMetaKeywords("");
@@ -143,7 +140,6 @@ export function PageSEOClient({
     setTwitterTitle("");
     setTwitterDescription("");
     setTwitterImageFile(null);
-    setSchemaText("");
     setFormErrors({});
   }
 
@@ -179,7 +175,6 @@ export function PageSEOClient({
     setActiveItem(item);
     setPage(item.page);
     setItemVisibility(item.visibility);
-    setTargetKeyword(item.target_keyword || "");
     setMetaTitle(item.meta_title || "");
     setMetaDescription(item.meta_description || "");
     setMetaKeywords(item.meta_keywords || "");
@@ -198,7 +193,6 @@ export function PageSEOClient({
     setTwitterDescription(item.twitter_description || "");
     setTwitterImageFile(null);
 
-    setSchemaText(item.schema_json ? JSON.stringify(item.schema_json, null, 2) : "");
     setFormErrors({});
     setEditOpen(true);
   }
@@ -221,7 +215,6 @@ export function PageSEOClient({
     const formData = new FormData();
     formData.append("page", page);
     formData.append("visibility", itemVisibility);
-    if (targetKeyword.trim()) formData.append("target_keyword", targetKeyword.trim());
     if (metaTitle.trim()) formData.append("meta_title", metaTitle.trim());
     if (metaDescription.trim()) formData.append("meta_description", metaDescription.trim());
     if (metaKeywords.trim()) formData.append("meta_keywords", metaKeywords.trim());
@@ -240,17 +233,6 @@ export function PageSEOClient({
     if (twitterDescription.trim()) formData.append("twitter_description", twitterDescription.trim());
     if (twitterImageFile) formData.append("twitter_image", twitterImageFile);
 
-    if (schemaText.trim()) {
-      try {
-        JSON.parse(schemaText.trim());
-      } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : "Invalid JSON syntax";
-        setFormErrors({ schema_json: `Invalid JSON format: ${msg}` });
-        setSubmitting(false);
-        return;
-      }
-      formData.append("schema_json", schemaText.trim());
-    }
 
     try {
       const res = await createSEOConfigAction(formData);
@@ -286,7 +268,6 @@ export function PageSEOClient({
     const formData = new FormData();
     formData.append("page", page);
     formData.append("visibility", itemVisibility);
-    formData.append("target_keyword", targetKeyword.trim());
     formData.append("meta_title", metaTitle.trim());
     formData.append("meta_description", metaDescription.trim());
     formData.append("meta_keywords", metaKeywords.trim());
@@ -305,19 +286,6 @@ export function PageSEOClient({
     formData.append("twitter_description", twitterDescription.trim());
     if (twitterImageFile) formData.append("twitter_image", twitterImageFile);
 
-    if (schemaText.trim()) {
-      try {
-        JSON.parse(schemaText.trim());
-      } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : "Invalid JSON syntax";
-        setFormErrors({ schema_json: `Invalid JSON format: ${msg}` });
-        setSubmitting(false);
-        return;
-      }
-      formData.append("schema_json", schemaText.trim());
-    } else {
-      formData.append("schema_json", "");
-    }
 
     try {
       const res = await updateSEOConfigAction(activeItem.id, formData);
@@ -657,14 +625,6 @@ export function PageSEOClient({
             </FormField>
           </div>
 
-          <FormField label="Target Primary Keyword" error={formErrors.target_keyword} description="Primary keyword this page is optimised for">
-            <Input
-              value={targetKeyword}
-              onChange={(e) => setTargetKeyword(e.target.value)}
-              placeholder="e.g. luxury cars bangladesh"
-              maxLength={120}
-            />
-          </FormField>
 
           <FormField label="Meta Title" error={formErrors.meta_title} description="Browser tab & search results snippet (max 70 chars)">
             <Input
@@ -743,19 +703,6 @@ export function PageSEOClient({
             </div>
           </div>
 
-          {/* JSON-LD Schema */}
-          <div style={{ borderTop: "1px solid var(--border)", paddingTop: "var(--space-3)" }}>
-            <h4 style={{ margin: "0 0 var(--space-1) 0", fontSize: "var(--font-size-sm)" }}>Structured Data (JSON-LD)</h4>
-            <FormField label="Schema.org JSON Block (Optional)" error={formErrors.schema_json} description="Optional custom schema.org structured data. Leave empty if not needed.">
-              <Textarea
-                value={schemaText}
-                onChange={(e) => setSchemaText(e.target.value)}
-                rows={6}
-                style={{ fontFamily: "var(--font-mono)", fontSize: "var(--font-size-xs)" }}
-                placeholder='{ "@context": "https://schema.org", "@type": "AutoDealer", "name": "Dream Car House" }'
-              />
-            </FormField>
-          </div>
 
           <div style={{ display: "flex", justifyContent: "flex-end", gap: "var(--space-2)", marginTop: "var(--space-2)" }}>
             <Button type="button" variant="ghost" onClick={() => setCreateOpen(false)}>
@@ -789,14 +736,6 @@ export function PageSEOClient({
             </FormField>
           </div>
 
-          <FormField label="Target Primary Keyword" error={formErrors.target_keyword}>
-            <Input
-              value={targetKeyword}
-              onChange={(e) => setTargetKeyword(e.target.value)}
-              placeholder="e.g. luxury cars bangladesh"
-              maxLength={120}
-            />
-          </FormField>
 
           <FormField label="Meta Title" error={formErrors.meta_title} description="Browser tab & search results snippet (max 70 chars)">
             <Input
@@ -883,18 +822,6 @@ export function PageSEOClient({
             </div>
           </div>
 
-          {/* Structured Data */}
-          <div style={{ borderTop: "1px solid var(--border)", paddingTop: "var(--space-3)" }}>
-            <h4 style={{ margin: "0 0 var(--space-1) 0", fontSize: "var(--font-size-sm)" }}>Structured Data (JSON-LD)</h4>
-            <FormField label="Schema.org JSON Block (Optional)" error={formErrors.schema_json} description="Optional custom schema.org structured data. Leave empty if not needed.">
-              <Textarea
-                value={schemaText}
-                onChange={(e) => setSchemaText(e.target.value)}
-                rows={6}
-                style={{ fontFamily: "var(--font-mono)", fontSize: "var(--font-size-xs)" }}
-              />
-            </FormField>
-          </div>
 
           <div style={{ display: "flex", justifyContent: "flex-end", gap: "var(--space-2)", marginTop: "var(--space-2)" }}>
             <Button type="button" variant="ghost" onClick={() => setEditOpen(false)}>
@@ -941,7 +868,6 @@ export function PageSEOClient({
               <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-2)", fontSize: "var(--font-size-sm)" }}>
                 <div><strong>Meta Title:</strong> {activeItem.meta_title || <span style={{ color: "var(--muted)" }}>None</span>}</div>
                 <div><strong>Meta Description:</strong> {activeItem.meta_description || <span style={{ color: "var(--muted)" }}>None</span>}</div>
-                <div><strong>Primary Keyword:</strong> {activeItem.target_keyword || <span style={{ color: "var(--muted)" }}>None</span>}</div>
                 <div><strong>Meta Keywords:</strong> {activeItem.meta_keywords || <span style={{ color: "var(--muted)" }}>None</span>}</div>
                 <div><strong>Canonical URL:</strong> {activeItem.canonical_url ? <a href={activeItem.canonical_url} target="_blank" rel="noopener noreferrer" style={{ color: "var(--accent)" }}>{activeItem.canonical_url} <ExternalLink size={10} style={{ display: "inline" }} /></a> : <span style={{ color: "var(--muted)" }}>None</span>}</div>
                 <div><strong>Robots Directive:</strong> <code style={{ fontFamily: "var(--font-mono)" }}>{activeItem.robots || "index, follow"}</code></div>
@@ -964,14 +890,6 @@ export function PageSEOClient({
               </div>
             )}
 
-            {activeItem.schema_json && (
-              <div>
-                <h4 style={{ margin: "0 0 var(--space-1) 0", fontSize: "var(--font-size-sm)", color: "var(--muted)" }}>JSON-LD Schema</h4>
-                <pre style={{ background: "var(--surface)", border: "1px solid var(--border)", padding: "var(--space-2)", borderRadius: "var(--radius-sm)", fontSize: "var(--font-size-xs)", overflowX: "auto" }}>
-                  {JSON.stringify(activeItem.schema_json, null, 2)}
-                </pre>
-              </div>
-            )}
 
             <div style={{ display: "flex", justifyContent: "flex-end", gap: "var(--space-2)", marginTop: "var(--space-2)" }}>
               {canChange && (
