@@ -5,7 +5,8 @@ import Link from "next/link";
 import Image from "next/image";
 import { submitSellCarAction, SellCarSubmissionResult } from "@/app/actions/sell";
 import { useUI } from "@/lib/UIContext";
-import type { PublicSiteSettings } from "@/lib/types";
+import type { PublicShowroomBranch, PublicSiteSettings } from "@/lib/types";
+import { buildBranchOptions } from "@/lib/branchOptions";
 
 const POPULAR_BRANDS = [
   "Mercedes-Benz",
@@ -20,9 +21,12 @@ const POPULAR_BRANDS = [
 
 export default function SellClient({
   settings,
+  branches,
 }: {
   settings?: PublicSiteSettings;
+  branches?: PublicShowroomBranch[];
 } = {}) {
+  const branchOptions = buildBranchOptions(branches, "sell");
   const { theme } = useUI();
   const isLight = theme === "light";
 
@@ -34,7 +38,7 @@ export default function SellClient({
   const [mileage, setMileage] = useState("");
   const [expectedPrice, setExpectedPrice] = useState("");
   const [phone, setPhone] = useState("");
-  const [branchPreference, setBranchPreference] = useState("kakrail");
+  const [branchPreference, setBranchPreference] = useState(branchOptions[0]?.value || "kakrail");
   const [notes, setNotes] = useState("");
 
   // Vehicle Image Upload State
@@ -778,8 +782,11 @@ export default function SellClient({
                     borderColor: colors.inputBorder,
                   }}
                 >
-                  <option value="kakrail">Kakrail Main Flagship Showroom (18, Monsur Ali Soroni)</option>
-                  <option value="gulshan">Gulshan Private Lounge (House #07, Road #127, Gulshan Avenue)</option>
+                  {branchOptions.map((o) => (
+                    <option key={o.value} value={o.value}>
+                      {o.label}
+                    </option>
+                  ))}
                   <option value="residence">Doorstep Private Inspection (Dhaka City)</option>
                 </select>
               </div>

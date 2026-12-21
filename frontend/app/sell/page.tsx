@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import SellClient from "./SellClient";
 import {
   defaultSiteSettings,
+  getShowroomBranches,
   getSiteSettings,
   resolveSeoPageMetadata,
 } from "@/lib/server/api";
@@ -20,6 +21,9 @@ export async function generateMetadata(): Promise<Metadata> {
 }
 
 export default async function SellPage() {
-  const settings = await getSiteSettings().catch(() => defaultSiteSettings);
-  return <SellClient settings={settings} />;
+  const [settings, branches] = await Promise.all([
+    getSiteSettings().catch(() => defaultSiteSettings),
+    getShowroomBranches().catch(() => []),
+  ]);
+  return <SellClient settings={settings} branches={branches} />;
 }

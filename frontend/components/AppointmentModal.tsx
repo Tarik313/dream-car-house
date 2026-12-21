@@ -6,6 +6,7 @@ import Image from "next/image";
 import { useUI } from "@/lib/UIContext";
 
 import { submitAppointmentEnquiryAction } from "@/app/actions/appointment";
+import { buildBranchOptions } from "@/lib/branchOptions";
 
 export default function AppointmentModal({
   settings,
@@ -16,11 +17,12 @@ export default function AppointmentModal({
 } = {}) {
   const { isAppointmentOpen, closeAppointmentModal, appointmentPrefill } = useUI();
   const logoSrc = settings?.logo || "/assets/dch-logo.webp";
+  const branchOptions = buildBranchOptions(branches, "appointment");
 
   const [fullName, setFullName] = useState("");
   const [phone, setPhone] = useState("");
   const [interest, setInterest] = useState("Brand New & Reconditioned Import");
-  const [branch, setBranch] = useState("kakrail");
+  const [branch, setBranch] = useState(branchOptions[0]?.value || "kakrail");
   const [date, setDate] = useState("");
   const [notes, setNotes] = useState("");
   const [submitted, setSubmitted] = useState(false);
@@ -51,9 +53,7 @@ export default function AppointmentModal({
   };
 
   const branchLabel =
-    branch === "kakrail"
-      ? "Kakrail Branch (18, Shaheed Captain Monsur Ali Soroni)"
-      : "Gulshan Branch (House #07, Road #127, Gulshan Avenue)";
+    branchOptions.find((o) => o.value === branch)?.label ?? branchOptions[0]?.label ?? "";
 
   const waAppointmentMsg = encodeURIComponent(
     `Hello DREAM CAR HOUSE Concierge,\n\nI would like to schedule a VIP Private Consultation.\n\n• Name: ${fullName}\n• Phone: ${phone}\n• Interest: ${interest}\n• Showroom Branch: ${branchLabel}\n• Preferred Date: ${date || "Earliest Available"}\n• Notes: ${notes || "General VIP Tour"}`
@@ -146,8 +146,11 @@ export default function AppointmentModal({
                 onChange={(e) => setBranch(e.target.value)}
                 className="appt-input appt-select"
               >
-                <option value="kakrail">Kakrail Branch (18, Shaheed Captain Monsur Ali Soroni)</option>
-                <option value="gulshan">Gulshan Branch (House #07, Road #127, Gulshan Avenue)</option>
+                {branchOptions.map((o) => (
+                  <option key={o.value} value={o.value}>
+                    {o.label}
+                  </option>
+                ))}
               </select>
             </div>
 
