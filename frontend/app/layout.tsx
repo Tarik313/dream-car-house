@@ -4,6 +4,7 @@ import "./globals.css";
 import "./dream-fonts.css";
 import "./dream-car-house.css";
 import { UIProvider } from "@/lib/UIContext";
+import { ContactProvider } from "@/lib/ContactContext";
 import Header from "@/components/Header";
 import Footer from "@/components/Footer";
 import ModalContainer from "@/components/ModalContainer";
@@ -147,6 +148,7 @@ export default async function RootLayout({
       </head>
       <body className="bg-black text-white font-poppins">
         <UIProvider>
+          <ContactProvider whatsapp={settings.whatsapp || settings.hotline}>
           <Header settings={settings} />
           <main id="main-content">{children}</main>
           <Footer settings={settings} branches={branches} />
@@ -156,6 +158,7 @@ export default async function RootLayout({
             featuredVehicles={featuredVehicles}
           />
           <FloatingSupercarTop />
+          </ContactProvider>
         </UIProvider>
       </body>
     </html>

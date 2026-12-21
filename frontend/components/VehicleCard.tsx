@@ -5,6 +5,7 @@ import Link from "next/link";
 import { Vehicle } from "@/lib/showroomData";
 import { PublicVehicle } from "@/lib/types";
 import { formatVehiclePrice } from "@/lib/utils";
+import { useWhatsappDigits } from "@/lib/ContactContext";
 
 interface VehicleCardProps {
   car: Vehicle | PublicVehicle;
@@ -20,7 +21,8 @@ export default function VehicleCard({
   const waMessage = encodeURIComponent(
     `Hello DREAM CAR HOUSE, I am inquiring about the ${car.name} (${car.year}).`
   );
-  const waUrl = `https://wa.me/8801615121312?text=${waMessage}`;
+  const waDigits = useWhatsappDigits();
+  const waUrl = `https://wa.me/${waDigits}?text=${waMessage}`;
 
   const displayPrice = formatVehiclePrice(car.price, car.is_call_for_price, "Call for Price");
 

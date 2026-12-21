@@ -1,5 +1,6 @@
 "use client";
 
+import { toWhatsappDigits } from "@/lib/ContactContext";
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { useUI } from "@/lib/UIContext";
@@ -175,7 +176,7 @@ export default function CarModal({
   const waMessage = encodeURIComponent(
     `Hello DREAM CAR HOUSE, I am inquiring about the ${selectedCar.name} (${selectedCar.year}) allocated at your ${branch.name}. Please share the official spec sheet, showroom availability, and confidential valuation.`
   );
-  const waUrl = `https://wa.me/8801615121312?text=${waMessage}`;
+  const waUrl = `https://wa.me/${toWhatsappDigits(settings?.whatsapp || settings?.hotline)}?text=${waMessage}`;
 
   return (
     <div className="car-modal-backdrop active" onClick={closeCarModal}>

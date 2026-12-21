@@ -125,7 +125,7 @@ export default async function CarDetailPage({ params }: PageProps) {
       "@type": "AutoDealer",
       name: cleanText(settings?.name) || "DREAM CAR HOUSE",
       address: car.branch_address,
-      telephone: "+880 1615-121312",
+      telephone: cleanText(settings?.hotline) || cleanText(settings?.phone) || "+880 1615-121312",
     },
   };
 

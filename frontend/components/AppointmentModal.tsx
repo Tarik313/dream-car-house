@@ -1,5 +1,6 @@
 "use client";
 
+import { toWhatsappDigits } from "@/lib/ContactContext";
 import React, { useState, useEffect } from "react";
 import Image from "next/image";
 import { useUI } from "@/lib/UIContext";
@@ -57,7 +58,7 @@ export default function AppointmentModal({
   const waAppointmentMsg = encodeURIComponent(
     `Hello DREAM CAR HOUSE Concierge,\n\nI would like to schedule a VIP Private Consultation.\n\n• Name: ${fullName}\n• Phone: ${phone}\n• Interest: ${interest}\n• Showroom Branch: ${branchLabel}\n• Preferred Date: ${date || "Earliest Available"}\n• Notes: ${notes || "General VIP Tour"}`
   );
-  const waAppointmentUrl = `https://wa.me/8801615121312?text=${waAppointmentMsg}`;
+  const waAppointmentUrl = `https://wa.me/${toWhatsappDigits(settings?.whatsapp || settings?.hotline)}?text=${waAppointmentMsg}`;
 
   return (
     <div className="car-modal-backdrop active" onClick={closeAppointmentModal}>
