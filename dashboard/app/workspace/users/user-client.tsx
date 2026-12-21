@@ -233,6 +233,8 @@ export function UsersClient({
       p.app_label.toLowerCase().includes(term)
     );
   });
+  const allFilteredSelected =
+    filteredPermissions.length > 0 && filteredPermissions.every((p) => formPermIds.includes(p.id));
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
@@ -856,14 +858,15 @@ export function UsersClient({
                       className="button button--ghost"
                       style={{ fontSize: "var(--font-size-xs)", padding: "var(--space-1)" }}
                       onClick={() => {
-                        if (formPermIds.length === availablePermissions.length) {
-                          setFormPermIds([]);
+                        const ids = filteredPermissions.map((p) => p.id);
+                        if (allFilteredSelected) {
+                          setFormPermIds(formPermIds.filter((id) => !ids.includes(id)));
                         } else {
-                          setFormPermIds(availablePermissions.map((p) => p.id));
+                          setFormPermIds(Array.from(new Set([...formPermIds, ...ids])));
                         }
                       }}
                     >
-                      {formPermIds.length === availablePermissions.length ? "Deselect All" : "Select All"}
+                      {allFilteredSelected ? "Deselect All" : "Select All"}
                     </button>
                   </div>
 

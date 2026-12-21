@@ -72,7 +72,7 @@ export function GroupsClient({
     setIsCreating(false);
     setEditingGroup(group);
     setFormName(group.name);
-    setSelectedPermIds(group.permission_ids || []);
+    setSelectedPermIds(group.permissions_details?.map((p) => p.id) ?? group.permission_ids ?? []);
     setFormError(null);
     setPermFilter("");
   }
@@ -141,6 +141,8 @@ export function GroupsClient({
       p.app_label.toLowerCase().includes(term)
     );
   });
+  const allFilteredSelected =
+    filteredPermissions.length > 0 && filteredPermissions.every((p) => selectedPermIds.includes(p.id));
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
@@ -225,7 +227,7 @@ export function GroupsClient({
                     <span className="badge badge--neutral">{group.user_count} users</span>
                   </td>
                   <td style={{ textAlign: "center" }}>
-                    <span className="badge badge--info">{group.permission_ids?.length || 0} perms</span>
+                    <span className="badge badge--info">{group.permissions_details?.length ?? 0} perms</span>
                   </td>
                   <td style={{ textAlign: "right" }}>
                     <div style={{ display: "inline-flex", gap: "var(--space-1)" }}>
@@ -482,14 +484,15 @@ export function GroupsClient({
                       className="button button--ghost"
                       style={{ fontSize: "var(--font-size-xs)", padding: "var(--space-1)" }}
                       onClick={() => {
-                        if (selectedPermIds.length === allPermissions.length) {
-                          setSelectedPermIds([]);
+                        const ids = filteredPermissions.map((p) => p.id);
+                        if (allFilteredSelected) {
+                          setSelectedPermIds(selectedPermIds.filter((id) => !ids.includes(id)));
                         } else {
-                          setSelectedPermIds(allPermissions.map((p) => p.id));
+                          setSelectedPermIds(Array.from(new Set([...selectedPermIds, ...ids])));
                         }
                       }}
                     >
-                      {selectedPermIds.length === allPermissions.length ? "Deselect All" : "Select All"}
+                      {allFilteredSelected ? "Deselect All" : "Select All"}
                     </button>
                   </div>
 

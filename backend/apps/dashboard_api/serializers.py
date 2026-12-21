@@ -1108,7 +1108,37 @@ class PermissionSerializer(serializers.ModelSerializer):
         read_only_fields = ["id", "name", "codename", "app_label"]
 
 
-class GroupManagementSerializer(serializers.ModelSerializer):
+class JsonIdListMixin:
+    """Accept id lists sent from the dashboard as one JSON string in a form post.
+
+    The dashboard posts multipart forms with e.g. permission_ids='[1, 2]'.
+    DRF's many=True related fields expect repeated keys, so the JSON text was
+    rejected and groups/users could not get permissions or groups.
+    """
+
+    json_id_list_fields = ()
+
+    def to_internal_value(self, data):
+        if hasattr(data, "getlist"):
+            parsed = {}
+            for key in data.keys():
+                values = data.getlist(key)
+                if key in self.json_id_list_fields:
+                    if len(values) == 1 and isinstance(values[0], str) and values[0].strip().startswith("["):
+                        try:
+                            parsed[key] = json.loads(values[0])
+                        except json.JSONDecodeError:
+                            raise serializers.ValidationError({key: "Invalid list format."})
+                    else:
+                        parsed[key] = values
+                else:
+                    parsed[key] = values[-1] if values else None
+            data = parsed
+        return super().to_internal_value(data)
+
+
+class GroupManagementSerializer(JsonIdListMixin, serializers.ModelSerializer):
+    json_id_list_fields = ("permission_ids",)
     permissions_details = PermissionSerializer(source="permissions", many=True, read_only=True)
     permission_ids = serializers.PrimaryKeyRelatedField(
         queryset=Permission.objects.all(),
@@ -1166,7 +1196,8 @@ class UserListManagementSerializer(serializers.ModelSerializer):
         read_only_fields = fields
 
 
-class UserDetailManagementSerializer(serializers.ModelSerializer):
+class UserDetailManagementSerializer(JsonIdListMixin, serializers.ModelSerializer):
+    json_id_list_fields = ("group_ids", "permission_ids")
     password = serializers.CharField(write_only=True, required=False, allow_blank=True)
     groups_details = serializers.SerializerMethodField()
     group_ids = serializers.PrimaryKeyRelatedField(
