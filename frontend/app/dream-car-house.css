@@ -14120,3 +14120,99 @@ html[data-theme="light"] .dch-calculator-pro .dch-metric-val.is-emerald {
 html[data-theme="light"] .dch-calculator-pro .dch-metric-val.is-gold {
   color: #f3d77a !important;
 }
+
+/* ==========================================================================
+   Hero heading over the photo (text comes from Dashboard > Slider > Heading)
+   Handwriting line + capital line, like the old text baked into the photo.
+   ========================================================================== */
+.hero-heading-overlay {
+  position: absolute;
+  z-index: 15;
+  top: 21%;
+  left: clamp(1.25rem, 6.5vw, 8rem);
+  max-width: min(46vw, 760px);
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  pointer-events: none;
+  user-select: text;
+  animation: heroHeadingIn 1s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+.hero-heading-script {
+  display: block;
+  font-family: var(--font-hero-script), "Great Vibes", cursive;
+  font-weight: 400;
+  font-size: clamp(2.6rem, 5.6vw, 6rem);
+  line-height: 1;
+  letter-spacing: 0;
+  color: #ffffff;
+  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.45);
+  margin-bottom: -0.08em;
+}
+
+.hero-heading-main {
+  display: block;
+  font-family: var(--font-poppins), "Poppins", sans-serif;
+  font-weight: 600;
+  font-size: clamp(1.5rem, 3.75vw, 4.1rem);
+  line-height: 1.08;
+  letter-spacing: 0.015em;
+  text-transform: uppercase;
+  background: linear-gradient(180deg, #ffffff 0%, #dfe4ec 45%, #aeb7c4 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: #e6eaf0;
+  filter: drop-shadow(0 3px 14px rgba(0, 0, 0, 0.5));
+}
+
+.hero-showcase-section.theme-light .hero-heading-script {
+  color: #13213d;
+  text-shadow: 0 2px 14px rgba(255, 255, 255, 0.55);
+}
+
+.hero-showcase-section.theme-light .hero-heading-main {
+  background: linear-gradient(180deg, #24375f 0%, #172747 55%, #0c1630 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: #172747;
+  filter: drop-shadow(0 2px 12px rgba(255, 255, 255, 0.5));
+}
+
+/* Tablets, phones and portrait screens: centred near the top, wraps if needed */
+@media (max-width: 899px), (orientation: portrait) {
+  .hero-heading-overlay {
+    top: calc(84px + 3vh);
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(100% - 2.5rem);
+    max-width: 640px;
+    animation-name: heroHeadingInCenter;
+  }
+
+  .hero-heading-script {
+    font-size: clamp(2.4rem, 11vw, 4.6rem);
+  }
+
+  .hero-heading-main {
+    font-size: clamp(1.35rem, 6.4vw, 2.9rem);
+  }
+}
+
+@keyframes heroHeadingIn {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes heroHeadingInCenter {
+  from { opacity: 0; transform: translate(-50%, 14px); }
+  to { opacity: 1; transform: translate(-50%, 0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-heading-overlay { animation: none; }
+}

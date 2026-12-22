@@ -18,10 +18,25 @@ function extractYouTubeId(urlOrId?: string): string | null {
   return match ? match[1] : null;
 }
 
+// Hero heading from the dashboard. "|" or a new line splits it by hand; otherwise
+// the part up to the first "of" is the handwriting line ("Pinnacle of") and the
+// rest the capital line ("Luxury Automobiles").
+function splitHeading(text: string): { script: string; main: string } {
+  const clean = text.trim();
+  const manual = clean.split(/\s*(?:\||\r?\n)\s*/);
+  if (manual.length > 1) {
+    return { script: manual[0], main: manual.slice(1).join(" ") };
+  }
+  const match = clean.match(/^(.{1,40}?\bof)\s+(.+)$/i);
+  if (match) return { script: match[1], main: match[2] };
+  return { script: "", main: clean };
+}
+
 export default function Hero({ initialData }: HeroProps = {}) {
   const { theme, openAppointmentModal } = useUI();
 
-  const heading = initialData?.heading;
+  const heading = initialData?.heading?.trim();
+  const headingParts = heading ? splitHeading(heading) : null;
   const ctaButtons: PublicHeroCta[] = initialData?.cta_buttons || [];
 
   const defaultCtaButtons: PublicHeroCta[] = [
@@ -189,8 +204,13 @@ export default function Hero({ initialData }: HeroProps = {}) {
         )}
       </div>
 
+      {headingParts ? (
+        <h1 className="hero-heading-overlay">
+          {headingParts.script ? <span className="hero-heading-script">{headingParts.script}</span> : null}
+          <span className="hero-heading-main">{headingParts.main}</span>
+        </h1>
+      ) : null}
       <div className="hero-content">
-        {heading ? <h1 className="hero-title sr-only">{heading}</h1> : null}
         {resolvedButtons.length > 0 && (
           <div className="hero-pills">
             {resolvedButtons.map((btn, index) => {

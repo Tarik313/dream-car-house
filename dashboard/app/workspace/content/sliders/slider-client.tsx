@@ -42,6 +42,9 @@ const DEFAULT_CTA_BUTTONS: HeroCtaButton[] = [
   { label: "Pre-Owned", action: "link", destination: "/inventory?type=PRE_OWNED" },
 ];
 
+const HEADLINE_HINT =
+  "Shown over the hero photo. The words up to the first \"of\" appear in handwriting, the rest in capitals. To choose the split yourself, put | between the two parts.";
+
 export function SliderClient({
   initialSliders,
   totalRows,
@@ -789,7 +792,12 @@ export function SliderClient({
         title="New Hero Video & Slider Banner"
       >
         <form onSubmit={handleSaveCreate} style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
-          <FormField label="Hero Headline (H1)" required error={errors.heading}>
+          <FormField
+            label="Hero Headline (H1)"
+            required
+            error={errors.heading}
+            description={HEADLINE_HINT}
+          >
             <Input
               value={createHeading}
               onChange={(e) => setCreateHeading(e.target.value)}
@@ -1178,7 +1186,12 @@ export function SliderClient({
       >
         {activeSlider && (
           <form onSubmit={handleSaveEdit} style={{ display: "flex", flexDirection: "column", gap: "var(--space-4)" }}>
-            <FormField label="Hero Headline (H1)" required error={errors.heading}>
+            <FormField
+            label="Hero Headline (H1)"
+            required
+            error={errors.heading}
+            description={HEADLINE_HINT}
+          >
               <Input
                 value={editHeading}
                 onChange={(e) => setEditHeading(e.target.value)}

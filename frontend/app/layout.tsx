@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Poppins, Barlow_Condensed } from "next/font/google";
+import { Poppins, Barlow_Condensed, Great_Vibes } from "next/font/google";
 import "./globals.css";
 import "./dream-fonts.css";
 import "./dream-car-house.css";
@@ -38,6 +38,14 @@ const barlowCondensed = Barlow_Condensed({
   weight: ["300", "400", "500", "600"],
   display: "swap",
   variable: "--font-barlow-condensed",
+});
+
+// Handwriting style for the first part of the hero heading
+const greatVibes = Great_Vibes({
+  subsets: ["latin"],
+  weight: "400",
+  display: "swap",
+  variable: "--font-hero-script",
 });
 
 export const viewport: Viewport = {
@@ -138,7 +146,7 @@ export default async function RootLayout({
   };
 
   return (
-    <html lang="en" className={`${poppins.variable} ${barlowCondensed.variable}`}>
+    <html lang="en" className={`${poppins.variable} ${barlowCondensed.variable} ${greatVibes.variable}`}>
       <head>
         <script
           type="application/ld+json"
