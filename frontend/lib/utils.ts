@@ -26,6 +26,7 @@ export function parseVehiclePriceNumber(
     lower.includes("call") ||
     lower.includes("upon request") ||
     lower === "sold" ||
+    lower === "booked" ||
     lower === "pre-order" ||
     s === "0"
   ) {
@@ -50,6 +51,7 @@ export function formatVehiclePrice(
     return callForPriceLabel;
   }
   if (lower === "sold") return "Sold";
+  if (lower === "booked") return "Booked";
   if (lower === "pre-order") return "Pre-Order";
 
   const num = parseVehiclePriceNumber(price, isCallForPrice);

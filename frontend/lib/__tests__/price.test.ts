@@ -12,6 +12,7 @@ test("formatVehiclePrice formats BDT amounts using South Asian digit grouping", 
     "Price Upon Request • VIP Consultation"
   );
   assert.equal(formatVehiclePrice("Sold", false), "Sold");
+  assert.equal(formatVehiclePrice("Booked", false), "Booked");
   assert.equal(formatVehiclePrice("Pre-Order", false), "Pre-Order");
   assert.equal(formatVehiclePrice("", false), "Call for Price");
   assert.equal(formatVehiclePrice("0", false), "Call for Price");
@@ -23,4 +24,5 @@ test("parseVehiclePriceNumber extracts numeric amounts cleanly", () => {
   assert.equal(parseVehiclePriceNumber("35000000.00", true), null);
   assert.equal(parseVehiclePriceNumber("Call for Price", false), null);
   assert.equal(parseVehiclePriceNumber("Sold", false), null);
+  assert.equal(parseVehiclePriceNumber("Booked", false), null);
 });

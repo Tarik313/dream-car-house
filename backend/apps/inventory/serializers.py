@@ -79,6 +79,8 @@ class InventoryListSerializer(serializers.ModelSerializer, OptimizedImageSeriali
             return "Sold"
         if obj.registered == Inventory.AvailabilityChoices.PRE_ORDER:
             return "Pre-Order"
+        if obj.registered == Inventory.AvailabilityChoices.BOOKED:
+            return "Booked"
         return obj.price
 
     def get_branch(self, obj):
@@ -153,6 +155,8 @@ class InventoryDetailSerializer(serializers.ModelSerializer, OptimizedImageSeria
             return "Sold"
         if obj.registered == Inventory.AvailabilityChoices.PRE_ORDER:
             return "Pre-Order"
+        if obj.registered == Inventory.AvailabilityChoices.BOOKED:
+            return "Booked"
         return obj.price
 
     def get_branch(self, obj):

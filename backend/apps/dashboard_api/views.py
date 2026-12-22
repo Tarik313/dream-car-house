@@ -1996,10 +1996,10 @@ class OverviewAggregateView(DashboardBaseAPIView):
         if user.is_superuser or user.has_perm("inventory.view_inventory"):
             inv_counts = Inventory.objects.aggregate(
                 total=Count("id"),
-                available=Count("id", filter=Q(status=Inventory.AvailabilityChoices.AVAILABLE)),
-                sold=Count("id", filter=Q(status=Inventory.AvailabilityChoices.SOLD)),
-                booked=Count("id", filter=Q(status=Inventory.AvailabilityChoices.BOOKED)),
-                pre_order=Count("id", filter=Q(status=Inventory.AvailabilityChoices.PRE_ORDER)),
+                available=Count("id", filter=Q(registered=Inventory.AvailabilityChoices.AVAILABLE)),
+                sold=Count("id", filter=Q(registered=Inventory.AvailabilityChoices.SOLD)),
+                booked=Count("id", filter=Q(registered=Inventory.AvailabilityChoices.BOOKED)),
+                pre_order=Count("id", filter=Q(registered=Inventory.AvailabilityChoices.PRE_ORDER)),
             )
             data["metrics"]["inventory"] = inv_counts
 
