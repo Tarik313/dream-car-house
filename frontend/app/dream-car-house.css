@@ -13999,3 +13999,124 @@ button {
   text-decoration: underline !important;
   text-underline-offset: 3px;
 }
+
+/* ==========================================================================
+   EMI Calculator: black & white, gold result rows (Day + Night)
+   Overrides the earlier multi-colour calculator styles above.
+   ========================================================================== */
+html .dch-financing-calculator-section .dch-section-title.dch-emi-heading {
+  background: none !important;
+  -webkit-text-fill-color: currentColor !important;
+  color: #ffffff !important;
+  letter-spacing: 0.08em !important;
+  text-transform: uppercase !important;
+}
+
+html .dch-calculator-card.dch-calculator-pro {
+  background: linear-gradient(170deg, #111111 0%, #050505 100%) !important;
+  border: 1px solid rgba(255, 255, 255, 0.16) !important;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 16px 34px rgba(0, 0, 0, 0.55) !important;
+}
+
+html .dch-calculator-pro .dch-calc-key-cell[class*="accent-"] .dch-calc-cell-head {
+  background: #ffffff !important;
+  color: #0a0a0a !important;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+  font-size: 0.6rem !important;
+}
+
+html .dch-calculator-pro .dch-calc-key-cell[class*="accent-"] .dch-calc-input-wrap {
+  background: rgba(255, 255, 255, 0.04) !important;
+  border: 1px solid rgba(255, 255, 255, 0.2) !important;
+}
+
+html .dch-calculator-pro .dch-calc-key-cell[class*="accent-"] .dch-calc-input-wrap:focus-within {
+  border-color: #d4af37 !important;
+  box-shadow: 0 0 0 2px rgba(212, 175, 55, 0.18) !important;
+}
+
+html .dch-calculator-pro .dch-calc-number-input {
+  color: #ffffff !important;
+}
+
+html .dch-calculator-pro .dch-calc-number-input::placeholder {
+  color: #7a7a7a !important;
+}
+
+/* Result rows: gold on black */
+html .dch-calculator-pro .dch-calc-result-box {
+  background: linear-gradient(165deg, #0d0b06 0%, #000000 100%) !important;
+  border: 1px solid rgba(212, 175, 55, 0.5) !important;
+  box-shadow: inset 0 2px 10px rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(212, 175, 55, 0.08) !important;
+}
+
+html .dch-calculator-pro .dch-unified-divider {
+  background: rgba(212, 175, 55, 0.22) !important;
+}
+
+html .dch-calculator-pro .dch-metric-label.is-emi,
+html .dch-calculator-pro .dch-metric-label.is-interest,
+html .dch-calculator-pro .dch-metric-label.is-amount {
+  background: linear-gradient(135deg, #f3d77a 0%, #d4af37 55%, #b8912a 100%) !important;
+  color: #120d02 !important;
+  min-width: 4.6rem;
+  letter-spacing: 0.06em !important;
+  text-transform: uppercase !important;
+}
+
+html .dch-calculator-pro .dch-metric-val.is-gold,
+html .dch-calculator-pro .dch-metric-val.is-sky,
+html .dch-calculator-pro .dch-metric-val.is-emerald {
+  color: #e8c766 !important;
+}
+
+html .dch-calculator-pro .dch-metric-val.is-gold {
+  color: #f3d77a !important;
+}
+
+/* Day mode: white card, black labels; result box stays black with gold */
+html[data-theme="light"] .dch-financing-calculator-section .dch-section-title.dch-emi-heading {
+  background: none !important;
+  -webkit-text-fill-color: #0a0a0a !important;
+  color: #0a0a0a !important;
+}
+
+html[data-theme="light"] .dch-calculator-card.dch-calculator-pro {
+  background: #ffffff !important;
+  border: 1px solid #d9d9d9 !important;
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.08) !important;
+}
+
+html[data-theme="light"] .dch-calculator-pro .dch-calc-key-cell[class*="accent-"] .dch-calc-cell-head {
+  background: #0a0a0a !important;
+  color: #ffffff !important;
+}
+
+html[data-theme="light"] .dch-calculator-pro .dch-calc-key-cell[class*="accent-"] .dch-calc-input-wrap {
+  background: #f7f7f7 !important;
+  border: 1px solid #cfcfcf !important;
+}
+
+html[data-theme="light"] .dch-calculator-pro .dch-calc-key-cell[class*="accent-"] .dch-calc-input-wrap:focus-within {
+  border-color: #b8912a !important;
+  box-shadow: 0 0 0 2px rgba(184, 145, 42, 0.18) !important;
+}
+
+html[data-theme="light"] .dch-calculator-pro .dch-calc-number-input {
+  color: #0a0a0a !important;
+}
+
+html[data-theme="light"] .dch-calculator-pro .dch-calc-number-input::placeholder {
+  color: #9a9a9a !important;
+}
+
+html[data-theme="light"] .dch-calculator-pro .dch-metric-val.is-gold,
+html[data-theme="light"] .dch-calculator-pro .dch-metric-val.is-sky,
+html[data-theme="light"] .dch-calculator-pro .dch-metric-val.is-emerald {
+  color: #e8c766 !important;
+}
+
+html[data-theme="light"] .dch-calculator-pro .dch-metric-val.is-gold {
+  color: #f3d77a !important;
+}
