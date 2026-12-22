@@ -8,7 +8,8 @@ import type { SiteSettingsItem, ShowroomBranchItem } from "@/lib/types";
 function revalidateFrontendSiteSettings(): void {
   try {
     const frontendUrl = process.env.FRONTEND_INTERNAL_URL || "http://frontend:3000";
-    const secret = process.env.REVALIDATE_SECRET || "eb1135ca6af00c3bb94920940351dc12";
+    const secret = process.env.REVALIDATE_SECRET?.trim() || "";
+    if (!secret) return;
     fetch(`${frontendUrl}/api/revalidate?path=/&tag=site-settings`, {
       headers: { Authorization: `Bearer ${secret}` },
       signal: AbortSignal.timeout(3000),

@@ -191,6 +191,8 @@ services:
       - NEXT_PUBLIC_BACKEND_URL=${NEXT_PUBLIC_BASE_URL:?NEXT_PUBLIC_BASE_URL must be set in .env.production}
       - DASHBOARD_API_ORIGIN=${DASHBOARD_API_ORIGIN:-http://backend:8000}
       - DASHBOARD_COOKIE_SECURE=${DASHBOARD_COOKIE_SECURE:-false}
+      - REVALIDATE_SECRET=${REVALIDATE_SECRET:-}
+      - FRONTEND_INTERNAL_URL=http://frontend:3000
       - PORT=3100
     depends_on:
       backend:
