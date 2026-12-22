@@ -27,6 +27,7 @@ export type NavigationItem = Readonly<{
     | "/workspace/groups"
     | "/workspace/site-settings"
     | "/workspace/branches"
+    | "/workspace/backups"
     | "/login";
   label: string;
   symbol: string;
@@ -60,6 +61,8 @@ export const navigation: readonly NavigationItem[] = [
   { href: "/workspace/seo/categories", label: "Category SEO", symbol: "ðŸ“‘", permission: "seo_config.view_categorypageseo" },
   { href: "/workspace/site-settings", label: "Site Settings", symbol: "ðŸ› ï¸", permission: "home.view_sitesettings" },
   { href: "/workspace/branches", label: "Showroom Branches", symbol: "ðŸ¢", permission: "home.view_showroombranch" },
+  // Superusers only: no regular user has this permission string.
+  { href: "/workspace/backups", label: "Backups", symbol: "DB", permission: "__superuser__" },
   { href: "/workspace/users", label: "Users", symbol: "ðŸ‘¤", permission: "auth.view_user" },
   { href: "/workspace/groups", label: "Groups", symbol: "ðŸ‘¥", permission: "auth.view_group" },
 ];
@@ -90,6 +93,7 @@ export const allRoutes: Record<string, { label: string; symbol: string }> = {
   "/workspace/seo/categories": { label: "Category SEO", symbol: "ðŸ“‘" },
   "/workspace/site-settings": { label: "Site Settings", symbol: "ðŸ› ï¸" },
   "/workspace/branches": { label: "Showroom Branches", symbol: "ðŸ¢" },
+  "/workspace/backups": { label: "Backups", symbol: "DB" },
   "/workspace/users": { label: "Users", symbol: "ðŸ‘¤" },
   "/workspace/groups": { label: "Groups", symbol: "ðŸ‘¥" },
   "/login": { label: "Sign in", symbol: "ðŸ”‘" },

@@ -1,4 +1,5 @@
 from django.urls import path
+from .backup_views import BackupListView, BackupDownloadTokenView, BackupDownloadView
 from .views import (
     AccessProbeView,
     LoginView,
@@ -154,6 +155,9 @@ urlpatterns = [
 
     # Site Settings (home.SiteSettings)
     path("site-settings/", SiteSettingsManagementView.as_view(), name="site_settings"),
+    path("backups/", BackupListView.as_view(), name="backups"),
+    path("backups/download-token/", BackupDownloadTokenView.as_view(), name="backup_download_token"),
+    path("backups/download/", BackupDownloadView.as_view(), name="backup_download"),
 
     # Showroom Branches (home.ShowroomBranch)
     path("branches/", ShowroomBranchListCreateView.as_view(), name="branch_list_create"),

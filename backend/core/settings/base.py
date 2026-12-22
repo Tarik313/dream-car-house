@@ -389,6 +389,9 @@ logging.config.dictConfig(LOGGING)
 NEXT_REVALIDATE_URL = os.environ.get("NEXT_REVALIDATE_URL", "http://frontend:3000/api/revalidate")
 REVALIDATE_SECRET = os.environ.get("REVALIDATE_SECRET", "")
 
+# Folder with the server's daily backups (mounted read-only); shown on the dashboard Backups page.
+DCH_BACKUP_DIR = os.environ.get("DCH_BACKUP_DIR", "/backups")
+
 APPEND_SLASH = False
 
 

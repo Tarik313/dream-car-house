@@ -30,6 +30,7 @@ import {
   Sparkles,
   Crown,
   Film,
+  DatabaseBackup,
 } from "lucide-react";
 import { navigation } from "@/lib/navigation";
 import type { DashboardUser } from "@/lib/types";
@@ -84,6 +85,8 @@ function getNavIcon(href: string): ReactNode {
       return <Users size={18} />;
     case "/workspace/groups":
       return <ShieldCheck size={18} />;
+    case "/workspace/backups":
+      return <DatabaseBackup size={18} />;
     case "/login":
       return <KeyRound size={18} />;
     default:

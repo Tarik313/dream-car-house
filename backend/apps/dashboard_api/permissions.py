@@ -64,3 +64,15 @@ class DashboardModelPermission(BasePermission):
 
         required = self.get_required_permissions(request.method, model_cls)
         return all(user.has_perm(perm) for perm in required)
+
+
+class IsActiveSuperuser(BasePermission):
+    """
+    Allows access only to active staff superusers (used for server backups).
+    """
+    message = "Superuser access required."
+    code = "FORBIDDEN"
+
+    def has_permission(self, request, view):
+        user = getattr(request, "user", None)
+        return bool(user and user.is_authenticated and user.is_active and user.is_staff and user.is_superuser)

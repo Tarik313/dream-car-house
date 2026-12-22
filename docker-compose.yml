@@ -69,9 +69,12 @@ services:
       - JTRO_DEBUG=${JTRO_DEBUG:-False}
       - JTRO_SSL_ENABLED=${JTRO_SSL_ENABLED:-False}
       - JTRO_HSTS_SECONDS=${JTRO_HSTS_SECONDS:-3600}
+      - DCH_BACKUP_DIR=/backups
     volumes:
       - static_volume:/app/static_root/static
       - media_volume:/app/media_root/media
+      # Daily backups from scripts/backup.sh, read-only, for the dashboard Backups page
+      - ${DCH_HOST_BACKUP_DIR:-/home/deploy/backups}:/backups:ro
     depends_on:
       postgres:
         condition: service_healthy
