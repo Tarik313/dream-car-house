@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import {
   Users,
@@ -76,6 +76,13 @@ export function UsersClient({
   const [formPermIds, setFormPermIds] = useState<number[]>([]);
   const [permFilter, setPermFilter] = useState("");
   const [formError, setFormError] = useState<string | null>(null);
+  const formErrorRef = useRef<HTMLDivElement | null>(null);
+
+  // The error box sits at the top of a scrolling form; bring it into view so a
+  // rejected save (e.g. a too-short password) is never missed.
+  useEffect(() => {
+    if (formError) formErrorRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }, [formError]);
   const [actionLoading, setActionLoading] = useState(false);
 
   const totalPages = Math.ceil(totalRows / pageSize) || 1;
@@ -672,7 +679,7 @@ export function UsersClient({
             <form onSubmit={handleFormSubmit} style={{ display: "flex", flexDirection: "column", flex: 1, overflowY: "hidden" }}>
               <div style={{ padding: "var(--space-4)", overflowY: "auto", flex: 1, display: "flex", flexDirection: "column", gap: "var(--space-3)" }}>
                 {formError && (
-                  <div className="state state--error" style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", padding: "var(--space-2)" }}>
+                  <div ref={formErrorRef} role="alert" className="state state--error" style={{ display: "flex", alignItems: "center", gap: "var(--space-2)", padding: "var(--space-2)", color: "#b42318", background: "#fef3f2", border: "1px solid #f04438", borderRadius: 6, fontWeight: 600 }}>
                     <AlertCircle size={16} />
                     <span>{formError}</span>
                   </div>
@@ -751,7 +758,7 @@ export function UsersClient({
                       onChange={(e) => setFormPassword(e.target.value)}
                       className="input"
                       style={{ width: "100%", paddingLeft: "var(--space-6)" }}
-                      placeholder={isCreating ? "Minimum 8 characters..." : "••••••••"}
+                      placeholder={isCreating ? "Minimum 10 characters..." : "Minimum 10 characters"}
                       autoComplete="new-password"
                     />
                     <Key
@@ -766,6 +773,7 @@ export function UsersClient({
                     />
                   </div>
                   <span className="muted" style={{ fontSize: "var(--font-size-xs)" }}>
+                    At least 10 characters, not only numbers, not a common password, not similar to the username or name.
                     Passwords are securely salted and hashed by Django. Never stored in plain text.
                   </span>
                 </div>

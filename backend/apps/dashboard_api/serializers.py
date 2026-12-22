@@ -1330,8 +1330,8 @@ class UserDetailManagementSerializer(JsonIdListMixin, serializers.ModelSerialize
         # 5. Password validation via Django password APIs
         password = attrs.get("password")
         if password:
-            if len(password) < 8:
-                raise serializers.ValidationError({"password": ["This password is too short. It must contain at least 8 characters."]})
+            if len(password) < 10:
+                raise serializers.ValidationError({"password": ["This password is too short. It must contain at least 10 characters."]})
             try:
                 password_validation.validate_password(password, user=target_user)
             except serializers.ValidationError as err:
