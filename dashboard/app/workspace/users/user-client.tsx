@@ -457,7 +457,7 @@ export function UsersClient({
                             <Edit2 size={16} />
                           </button>
                         )}
-                        {canDelete && !isSelf && (
+                        {canDelete && !isSelf && (!u.is_superuser || isSuperuser) && (
                           <button
                             type="button"
                             className="button button--ghost"

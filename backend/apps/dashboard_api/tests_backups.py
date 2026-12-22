@@ -183,3 +183,42 @@ class BackupRolePermissionTests(DashboardBackupTests):
         res = self.client.patch(f"/api/v1/dashboard/users/{self.staff.pk}/", {"group_ids": [self.role.pk]}, format="json")
         self.assertEqual(res.status_code, 200, res.content)
         self.assertTrue(User.objects.get(pk=self.staff.pk).has_perm("home.download_server_backups"))
+
+
+class SuperuserAccountProtectionTests(DashboardBackupTests):
+    """A staff user with every user permission still cannot change or delete a superuser."""
+
+    def setUp(self):
+        super().setUp()
+        from django.contrib.auth.models import Permission
+        self.second_admin = User.objects.create_user("owner2", password="Owner2-pass-123", is_staff=True, is_superuser=True)
+        self.manager = User.objects.create_user("allperms", password="Allperms-pass-123", is_staff=True)
+        self.manager.user_permissions.add(*Permission.objects.filter(content_type__app_label="auth"))
+
+    def test_non_superuser_cannot_change_superuser_password_or_flags(self):
+        self.client.force_authenticate(self.manager)
+        res = self.client.patch(f"/api/v1/dashboard/users/{self.superuser.pk}/", {"password": "Taken-over-pass-999"}, format="json")
+        self.assertEqual(res.status_code, 403)
+        self.assertTrue(User.objects.get(pk=self.superuser.pk).check_password("Boss-pass-123"))
+        res = self.client.patch(f"/api/v1/dashboard/users/{self.superuser.pk}/", {"is_active": False}, format="json")
+        self.assertEqual(res.status_code, 403)
+        self.assertTrue(User.objects.get(pk=self.superuser.pk).is_active)
+
+    def test_non_superuser_cannot_delete_superuser(self):
+        self.client.force_authenticate(self.manager)
+        res = self.client.delete(f"/api/v1/dashboard/users/{self.superuser.pk}/")
+        self.assertEqual(res.status_code, 403)
+        self.assertTrue(User.objects.filter(pk=self.superuser.pk).exists())
+
+    def test_non_superuser_can_still_manage_normal_staff(self):
+        self.client.force_authenticate(self.manager)
+        res = self.client.patch(f"/api/v1/dashboard/users/{self.staff.pk}/", {"password": "New-clerk-pass-321"}, format="json")
+        self.assertEqual(res.status_code, 200, res.content)
+        self.assertTrue(User.objects.get(pk=self.staff.pk).check_password("New-clerk-pass-321"))
+
+    def test_superuser_can_still_change_and_delete_another_superuser(self):
+        self.client.force_authenticate(self.superuser)
+        res = self.client.patch(f"/api/v1/dashboard/users/{self.second_admin.pk}/", {"first_name": "Owner"}, format="json")
+        self.assertEqual(res.status_code, 200, res.content)
+        res = self.client.delete(f"/api/v1/dashboard/users/{self.second_admin.pk}/")
+        self.assertEqual(res.status_code, 200, res.content)

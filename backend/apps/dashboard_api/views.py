@@ -1948,8 +1948,16 @@ class UserDetailView(DashboardBaseAPIView):
         user = get_object_or_404(User.objects.prefetch_related("groups", "user_permissions"), pk=pk)
         return Response({"success": True, "data": UserDetailManagementSerializer(user, context={"request": request}).data})
 
+    @staticmethod
+    def _guard_superuser_target(request, target_user, action):
+        # Only a superuser may change or delete a superuser account (password included).
+        # Otherwise anyone given "change user" could take over the owner's account.
+        if target_user.is_superuser and not request.user.is_superuser:
+            raise PermissionDenied(f"Only a superuser can {action} a superuser account.")
+
     def patch(self, request, pk):
         target_user = get_object_or_404(User, pk=pk)
+        self._guard_superuser_target(request, target_user, "change")
         serializer = UserDetailManagementSerializer(target_user, data=request.data, partial=True, context={"request": request})
         serializer.is_valid(raise_exception=True)
         updated = serializer.save()
@@ -1957,6 +1965,8 @@ class UserDetailView(DashboardBaseAPIView):
 
     def delete(self, request, pk):
         target_user = get_object_or_404(User, pk=pk)
+
+        self._guard_superuser_target(request, target_user, "delete")
 
         # Protect against self-deletion
         if request.user.pk == target_user.pk:
