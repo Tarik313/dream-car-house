@@ -742,6 +742,12 @@ class SliderManagementSerializer(serializers.ModelSerializer):
 
         return super().to_internal_value(data)
 
+    def create(self, validated_data):
+        # "Remove image" flags only make sense when editing; never pass them to Slider().
+        validated_data.pop("clear_image", None)
+        validated_data.pop("clear_image_day", None)
+        return super().create(validated_data)
+
     def update(self, instance, validated_data):
         clear_image = validated_data.pop("clear_image", False)
         clear_image_day = validated_data.pop("clear_image_day", False)
