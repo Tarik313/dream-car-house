@@ -1,6 +1,7 @@
 import "server-only";
 import { cookies } from "next/headers";
 import { getManagementAccess } from "@/lib/server/api";
+import { hasPermission } from "@/lib/server/auth";
 import { failure, requestDashboard, type ApiResult } from "@/lib/server/transport";
 
 export type BackupFile = {
@@ -23,8 +24,8 @@ export type BackupList = {
 export async function getBackups(): Promise<ApiResult<BackupList>> {
   const access = await getManagementAccess();
   if (!access.ok) return access;
-  if (!access.data.user.is_superuser) {
-    return failure("FORBIDDEN", "Only a superuser can see server backups.", 403);
+  if (!hasPermission(access.data.user, "home.download_server_backups")) {
+    return failure("FORBIDDEN", "You need the \"Can download server backups\" permission. Ask a superuser to add it to your role.", 403);
   }
 
   const cookieStore = await cookies();

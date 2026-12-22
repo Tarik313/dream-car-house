@@ -157,6 +157,8 @@ class SiteSettings(BaseModel):
     class Meta:
         verbose_name = _("Site Setting")
         verbose_name_plural = _("Site Settings")
+        # Dashboard "Backups" page. Kept here because backups have no model of their own.
+        permissions = [("download_server_backups", "Can download server backups")]
         db_table = "tbl_site_settings"
 
     def clean(self):

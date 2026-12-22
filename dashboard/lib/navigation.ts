@@ -62,7 +62,7 @@ export const navigation: readonly NavigationItem[] = [
   { href: "/workspace/site-settings", label: "Site Settings", symbol: "ðŸ› ï¸", permission: "home.view_sitesettings" },
   { href: "/workspace/branches", label: "Showroom Branches", symbol: "ðŸ¢", permission: "home.view_showroombranch" },
   // Superusers only: no regular user has this permission string.
-  { href: "/workspace/backups", label: "Backups", symbol: "DB", permission: "__superuser__" },
+  { href: "/workspace/backups", label: "Backups", symbol: "DB", permission: "home.download_server_backups" },
   { href: "/workspace/users", label: "Users", symbol: "ðŸ‘¤", permission: "auth.view_user" },
   { href: "/workspace/groups", label: "Groups", symbol: "ðŸ‘¥", permission: "auth.view_group" },
 ];

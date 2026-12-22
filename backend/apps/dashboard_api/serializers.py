@@ -1105,6 +1105,21 @@ class CategoryPageSEOManagementSerializer(serializers.ModelSerializer):
 # Authentication & Authorization Management Serializers
 # ==============================================================================
 
+SUPERUSER_ONLY_PERMISSIONS = ("download_server_backups",)
+
+
+def _superuser_only_grant_error(request, new_perms, old_perms):
+    """Only a superuser may newly give out a superuser-only permission (e.g. backup download).
+    Returns an error message, or None. Keeping or removing an existing grant is allowed."""
+    user = getattr(request, "user", None)
+    if user is not None and getattr(user, "is_superuser", False):
+        return None
+    added = {p.codename for p in new_perms} - {p.codename for p in old_perms}
+    if added & set(SUPERUSER_ONLY_PERMISSIONS):
+        return 'Only a superuser can give the "Can download server backups" permission.'
+    return None
+
+
 class PermissionSerializer(serializers.ModelSerializer):
     app_label = serializers.CharField(source="content_type.app_label", read_only=True)
 
@@ -1168,6 +1183,14 @@ class GroupManagementSerializer(JsonIdListMixin, serializers.ModelSerializer):
 
     def get_user_count(self, obj):
         return obj.user_set.count()
+
+    def validate(self, attrs):
+        if "permissions" in attrs:
+            old = list(self.instance.permissions.all()) if self.instance else []
+            err = _superuser_only_grant_error(self.context.get("request"), attrs["permissions"], old)
+            if err:
+                raise serializers.ValidationError({"permission_ids": [err]})
+        return attrs
 
     def validate_name(self, value):
         val = value.strip()
@@ -1289,7 +1312,22 @@ class UserDetailManagementSerializer(JsonIdListMixin, serializers.ModelSerialize
             if target_user and target_user.is_staff != new_staff and not current_user.has_perm("auth.change_user"):
                 raise serializers.ValidationError({"is_staff": "Permission required to change staff status."})
 
-        # 4. Password validation via Django password APIs
+        # 4. Only superusers can give the backup-download permission, directly or through a role
+        if not (current_user and current_user.is_superuser):
+            if "user_permissions" in attrs:
+                old = list(target_user.user_permissions.all()) if target_user else []
+                err = _superuser_only_grant_error(request, attrs["user_permissions"], old)
+                if err:
+                    raise serializers.ValidationError({"permission_ids": [err]})
+            if "groups" in attrs:
+                old_groups = set(target_user.groups.values_list("pk", flat=True)) if target_user else set()
+                for g in attrs["groups"]:
+                    if g.pk not in old_groups and g.permissions.filter(codename__in=SUPERUSER_ONLY_PERMISSIONS).exists():
+                        raise serializers.ValidationError({"group_ids": [
+                            f'Only a superuser can add someone to the role "{g.name}" (it can download server backups).'
+                        ]})
+
+        # 5. Password validation via Django password APIs
         password = attrs.get("password")
         if password:
             if len(password) < 8:

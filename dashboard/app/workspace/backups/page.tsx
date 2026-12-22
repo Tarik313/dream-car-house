@@ -17,7 +17,7 @@ export default async function BackupsPage() {
     return (
       <>
         <PageHeader href="/workspace/backups" description={DESCRIPTION} />
-        <State title={res.error.code === "FORBIDDEN" ? "Superuser Only" : "Failed to Load Backups"} tone="error">
+        <State title={res.error.code === "FORBIDDEN" ? "Access Required" : "Failed to Load Backups"} tone="error">
           <p>{res.error.message}</p>
         </State>
       </>

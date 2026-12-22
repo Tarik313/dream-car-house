@@ -111,3 +111,75 @@ class DashboardBackupTests(TestCase):
         self.superuser.is_superuser = False
         self.superuser.save()
         self.assertEqual(APIClient().get(url).status_code, 403)
+
+
+class BackupRolePermissionTests(DashboardBackupTests):
+    """A role (Django group) can be given "Can download server backups"; only superusers can hand it out."""
+
+    def setUp(self):
+        super().setUp()
+        from django.contrib.auth.models import Group, Permission
+
+        self.perm = Permission.objects.get(codename="download_server_backups", content_type__app_label="home")
+        self.role = Group.objects.create(name="Backup Keepers")
+        self.role.permissions.add(self.perm)
+        # A staff manager who may edit roles and users, but is not a superuser.
+        self.manager = User.objects.create_user("manager", password="Manager-pass-123", is_staff=True)
+        self.manager.user_permissions.add(*Permission.objects.filter(
+            content_type__app_label="auth", codename__in=["view_group", "change_group", "add_group", "view_user", "change_user"]))
+
+    def test_role_member_can_list_and_download(self):
+        self.staff.groups.add(self.role)
+        self.client.force_authenticate(self.staff)
+        self.assertEqual(self.client.get(LIST_URL).status_code, 200)
+        self.assertEqual(self._token(password="Wrong-pass-999").status_code, 400)
+        res = self._token(password="Clerk-pass-123")
+        self.assertEqual(res.status_code, 200)
+        dl = APIClient().get(res.json()["data"]["url"])
+        self.assertEqual(dl.status_code, 200)
+        self.assertEqual(b"".join(dl.streaming_content), b"db-bytes")
+
+    def test_link_dies_if_role_is_taken_away(self):
+        self.staff.groups.add(self.role)
+        self.client.force_authenticate(self.staff)
+        url = self._token(password="Clerk-pass-123").json()["data"]["url"]
+        self.staff.groups.remove(self.role)
+        self.assertEqual(APIClient().get(url).status_code, 403)
+
+    def test_inactive_or_non_staff_member_refused(self):
+        self.staff.groups.add(self.role)
+        self.staff.is_staff = False
+        self.staff.save()
+        self.client.force_authenticate(self.staff)
+        self.assertEqual(self.client.get(LIST_URL).status_code, 403)
+
+    def test_only_superuser_can_add_permission_to_a_role(self):
+        from django.contrib.auth.models import Group
+        other = Group.objects.create(name="Sales")
+        self.client.force_authenticate(self.manager)
+        res = self.client.patch(f"/api/v1/dashboard/groups/{other.pk}/", {"permission_ids": [self.perm.pk]}, format="json")
+        self.assertEqual(res.status_code, 400)
+        self.assertFalse(other.permissions.filter(pk=self.perm.pk).exists())
+        res = self.client.post("/api/v1/dashboard/groups/", {"name": "Sneaky", "permission_ids": [self.perm.pk]}, format="json")
+        self.assertEqual(res.status_code, 400)
+        # Renaming a role that already has it is fine (nothing new is given out).
+        res = self.client.patch(f"/api/v1/dashboard/groups/{self.role.pk}/", {"name": "Backup Team", "permission_ids": [self.perm.pk]}, format="json")
+        self.assertEqual(res.status_code, 200, res.content)
+        # A superuser can.
+        self.client.force_authenticate(self.superuser)
+        res = self.client.patch(f"/api/v1/dashboard/groups/{other.pk}/", {"permission_ids": [self.perm.pk]}, format="json")
+        self.assertEqual(res.status_code, 200, res.content)
+        self.assertTrue(other.permissions.filter(pk=self.perm.pk).exists())
+
+    def test_only_superuser_can_give_it_to_a_user(self):
+        self.client.force_authenticate(self.manager)
+        for who in (self.staff, self.manager):
+            res = self.client.patch(f"/api/v1/dashboard/users/{who.pk}/", {"group_ids": [self.role.pk]}, format="json")
+            self.assertEqual(res.status_code, 400, res.content)
+            res = self.client.patch(f"/api/v1/dashboard/users/{who.pk}/", {"permission_ids": [self.perm.pk]}, format="json")
+            self.assertEqual(res.status_code, 400, res.content)
+        self.assertFalse(User.objects.get(pk=self.manager.pk).has_perm("home.download_server_backups"))
+        self.client.force_authenticate(self.superuser)
+        res = self.client.patch(f"/api/v1/dashboard/users/{self.staff.pk}/", {"group_ids": [self.role.pk]}, format="json")
+        self.assertEqual(res.status_code, 200, res.content)
+        self.assertTrue(User.objects.get(pk=self.staff.pk).has_perm("home.download_server_backups"))

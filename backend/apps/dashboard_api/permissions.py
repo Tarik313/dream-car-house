@@ -66,6 +66,28 @@ class DashboardModelPermission(BasePermission):
         return all(user.has_perm(perm) for perm in required)
 
 
+BACKUP_PERMISSION = "home.download_server_backups"
+BACKUP_PERMISSION_CODENAME = "download_server_backups"
+
+
+def can_download_backups(user) -> bool:
+    """Superusers, or active staff whose role (or own permissions) include the backup permission."""
+    if not (user and user.is_authenticated and user.is_active and user.is_staff):
+        return False
+    return bool(user.is_superuser or user.has_perm(BACKUP_PERMISSION))
+
+
+class CanDownloadBackups(BasePermission):
+    """
+    Server backups: superusers, or staff given "Can download server backups" through a role.
+    """
+    message = "Permission required: Can download server backups."
+    code = "FORBIDDEN"
+
+    def has_permission(self, request, view):
+        return can_download_backups(getattr(request, "user", None))
+
+
 class IsActiveSuperuser(BasePermission):
     """
     Allows access only to active staff superusers (used for server backups).

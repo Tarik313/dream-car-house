@@ -5,7 +5,7 @@ import { requestDashboard, type ApiResult } from "@/lib/server/transport";
 
 export type BackupDownloadLink = { url: string; expires_in: number };
 
-/** Re-checks the superuser's password on the backend and returns a short-lived, single-use download link. */
+/** Re-checks the user's password on the backend and returns a short-lived, single-use download link. */
 export async function requestBackupDownloadAction(file: string, password: string): Promise<ApiResult<BackupDownloadLink>> {
   const { origin, cookieHeader, csrftoken } = await getAuthContext();
   return requestDashboard<BackupDownloadLink>({

@@ -1,5 +1,5 @@
 """
-Dashboard "Backups" page API (superusers only).
+Dashboard "Backups" page API (superusers, or roles given "Can download server backups").
 
 Lists the server's daily backups (written by scripts/backup.sh into a host folder that is
 mounted read-only into this container) and lets a superuser download one after typing
@@ -22,7 +22,7 @@ from django.http import FileResponse
 from rest_framework.exceptions import NotFound, PermissionDenied, ValidationError
 from rest_framework.response import Response
 
-from .permissions import IsActiveSuperuser
+from .permissions import CanDownloadBackups, can_download_backups
 from .views import DashboardBaseAPIView
 
 logger = logging.getLogger("dashboard.backups")
@@ -50,7 +50,7 @@ def _safe_backup_path(name: str) -> str:
 
 
 class BackupListView(DashboardBaseAPIView):
-    permission_classes = (IsActiveSuperuser,)
+    permission_classes = (CanDownloadBackups,)
 
     def get(self, request):
         base = _backup_dir()
@@ -85,7 +85,7 @@ class BackupListView(DashboardBaseAPIView):
 
 
 class BackupDownloadTokenView(DashboardBaseAPIView):
-    permission_classes = (IsActiveSuperuser,)
+    permission_classes = (CanDownloadBackups,)
 
     def post(self, request):
         from core.throttling import check_shared_throttle, clear_shared_throttle
@@ -122,7 +122,7 @@ class BackupDownloadTokenView(DashboardBaseAPIView):
 
 
 class BackupDownloadView(DashboardBaseAPIView):
-    """Token-authorised: the signed token itself proves a superuser re-entered their password."""
+    """Token-authorised: the signed token proves an allowed user re-entered their password."""
     authentication_classes = ()
     permission_classes = ()
 
@@ -136,8 +136,8 @@ class BackupDownloadView(DashboardBaseAPIView):
             raise PermissionDenied("Invalid download link.")
 
         user = User.objects.filter(pk=payload.get("u")).first()
-        if not user or not (user.is_active and user.is_staff and user.is_superuser):
-            raise PermissionDenied("Superuser access required.")
+        if not can_download_backups(user):
+            raise PermissionDenied("Permission required: Can download server backups.")
 
         # Single use: the first request claims the token.
         if not cache.add(f"backup-download-token:{token[-40:]}", 1, timeout=TOKEN_MAX_AGE_SECONDS * 2):
