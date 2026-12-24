@@ -5,6 +5,7 @@ from rest_framework.response import Response
 
 from base.models import BaseModel
 from core.mixins.image_validation import ImageValidationMixin
+from core.spam_guard import GUARD_FIELDS, SpamGuardMixin
 
 from core.settings.restconf.pagination import PeopleTalkPagination
 
@@ -56,12 +57,15 @@ class SocialMediaAPIView(APIView):
             return Response({"message": "No information available."}, status=status.HTTP_404_NOT_FOUND)
 
 
-class SubscriberAPIView(generics.CreateAPIView):
+class SubscriberAPIView(SpamGuardMixin, generics.CreateAPIView):
+    spam_form = "subscriber"
     serializer_class = SubscriberSerializer
     queryset = Subscriber.objects.all()
 
 
-class SellCarCreateAPIView(ImageValidationMixin, generics.CreateAPIView):
+class SellCarCreateAPIView(SpamGuardMixin, ImageValidationMixin, generics.CreateAPIView):
+    spam_form = "sell_car"
+    spam_text_fields = ("name", "car_name", "car_model")
     serializer_class = SellCarSerializer
     queryset = SellCar.objects.all()
 
@@ -80,7 +84,9 @@ class SellCarCreateAPIView(ImageValidationMixin, generics.CreateAPIView):
         return Response(serializer.data, status=status.HTTP_201_CREATED)
 
 
-class ContactMessageCreateAPIView(generics.CreateAPIView):
+class ContactMessageCreateAPIView(SpamGuardMixin, generics.CreateAPIView):
+    spam_form = "contact"
+    spam_text_fields = ("name", "vehicle", "enquiry")
     serializer_class = ContactMessageSerializer
     queryset = ContactMessage.objects.all()
 
@@ -112,6 +118,8 @@ class ContactMessageCreateAPIView(generics.CreateAPIView):
         data_copy = dict(request.data) if isinstance(request.data, dict) else {}
         data_copy.pop("idempotency_key", None)
         data_copy.pop("submission_key", None)
+        for field in GUARD_FIELDS:  # The timer differs on every retry of the same enquiry.
+            data_copy.pop(field, None)
         canonical_str = json.dumps(data_copy, sort_keys=True, separators=(",", ":"), default=str)
         req_hash = hashlib.sha256(canonical_str.encode("utf-8")).hexdigest()
 

@@ -1,12 +1,15 @@
 "use server";
 
 import { getBackendOrigin } from "@/lib/server/api";
+import { visitorIpHeader } from "@/lib/server/visitorIp";
+import type { SpamGuardFields } from "@/lib/useSpamGuard";
 
 export interface QuoteSubmissionInput {
   carId: number | string;
   name: string;
   email: string;
   phone: string;
+  guard?: SpamGuardFields;
 }
 
 export interface QuoteSubmissionResult {
@@ -51,12 +54,15 @@ export async function submitInventoryQuoteAction(
       method: "POST",
       headers: {
         "Content-Type": "application/json",
+        ...(await visitorIpHeader()),
       },
       body: JSON.stringify({
         car: carId,
         name,
         email,
         phone: rawPhone,
+        subject_line: input.guard?.subject_line,
+        form_ms: input.guard?.form_ms,
       }),
       cache: "no-store",
     });

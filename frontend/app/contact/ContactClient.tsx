@@ -3,6 +3,7 @@
 import React, { useState } from "react";
 import { SHOWROOM_BRANCHES } from "@/lib/showroomData";
 import { useUI } from "@/lib/UIContext";
+import { SpamTrap, useSpamGuard } from "@/lib/useSpamGuard";
 import { parseShowroomHours } from "@/lib/utils/openingHours";
 import type { PublicShowroomBranch, PublicSiteSettings, PublicSalesRepresentative } from "@/lib/types";
 
@@ -31,6 +32,7 @@ export default function ContactClient({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitSuccess, setSubmitSuccess] = useState(false);
   const [submitError, setSubmitError] = useState("");
+  const { trapRef, readSpamGuard } = useSpamGuard();
 
   // Branch data resolution
   const activeBranchList = branches && branches.length > 0 ? branches : [
@@ -113,6 +115,7 @@ export default function ContactClient({
           preferred_contact: preferredContact,
           enquiry: message,
           vehicle: `${currentBranch.name} Inquiry`,
+          ...readSpamGuard(),
         }),
       });
 
@@ -397,6 +400,7 @@ export default function ContactClient({
             </div>
           ) : (
             <form onSubmit={handleSubmit} style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(280px, 1fr))", gap: "1.25rem" }}>
+              <SpamTrap trapRef={trapRef} />
               <div>
                 <label style={{ display: "block", fontSize: "0.85rem", fontWeight: 600, color: "#cbd5e1", marginBottom: "0.5rem" }}>
                   Your Full Name *

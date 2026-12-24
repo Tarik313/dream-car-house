@@ -8,6 +8,7 @@ import { useUI } from "@/lib/UIContext";
 import VehicleCard from "@/components/VehicleCard";
 import type { PublicSiteSettings } from "@/lib/types";
 import { submitInventoryQuoteAction } from "@/app/actions/quote";
+import { SpamTrap, useSpamGuard } from "@/lib/useSpamGuard";
 import { formatVehiclePrice, parseVehiclePriceNumber } from "@/lib/utils";
 
 interface VehicleDetailClientProps {
@@ -96,6 +97,7 @@ export default function VehicleDetailClient({
   const [quotePending, setQuotePending] = useState(false);
   const [quoteSuccess, setQuoteSuccess] = useState(false);
   const [quoteError, setQuoteError] = useState("");
+  const { trapRef, readSpamGuard } = useSpamGuard(isQuoteOpen);
 
   const handleQuoteSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -108,6 +110,7 @@ export default function VehicleDetailClient({
         name: quoteName,
         email: quoteEmail,
         phone: quotePhone,
+        guard: readSpamGuard(),
       });
       if (res.ok) {
         setQuoteSuccess(true);
@@ -1083,6 +1086,7 @@ export default function VehicleDetailClient({
               </div>
             ) : (
               <form onSubmit={handleQuoteSubmit} style={{ display: "flex", flexDirection: "column", gap: "1.1rem" }}>
+                <SpamTrap trapRef={trapRef} />
                 {quoteError && (
                   <div
                     style={{

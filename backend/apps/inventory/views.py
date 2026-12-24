@@ -12,6 +12,7 @@ from django.db.models import F, Case, When, Value, IntegerField
 
 
 from base.models import BaseModel
+from core.spam_guard import SpamGuardMixin
 from apps.inventory.filters import (
     InventoryFilter
 )
@@ -313,7 +314,9 @@ class StockListView(generics.ListAPIView):
     pagination_class = None
 
 
-class InventoryQuoteCreateAPI(generics.CreateAPIView):
+class InventoryQuoteCreateAPI(SpamGuardMixin, generics.CreateAPIView):
+    spam_form = "quote"
+    spam_text_fields = ("name",)
     authentication_classes = []
     permission_classes = []
     serializer_class = InventoryQuoteCreateSerializer

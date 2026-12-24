@@ -1,6 +1,7 @@
 "use server";
 
 import { getBackendOrigin, getSiteSettings } from "@/lib/server/api";
+import { visitorIpHeader } from "@/lib/server/visitorIp";
 
 export interface SellCarSubmissionInput {
   name: string;
@@ -145,6 +146,13 @@ export async function submitSellCarAction(
       backendFormData.append("offered_price", String(offeredPriceNum));
     }
 
+    if (typeof FormData !== "undefined" && input instanceof FormData) {
+      for (const field of ["subject_line", "form_ms"]) {
+        const value = input.get(field);
+        if (typeof value === "string") backendFormData.append(field, value);
+      }
+    }
+
     // Attach uploaded vehicle images (max 10 images)
     for (const img of imageFiles.slice(0, 10)) {
       backendFormData.append("images", img);
@@ -152,6 +160,7 @@ export async function submitSellCarAction(
 
     const res = await fetch(`${origin}/api/v1/home/sell-car/`, {
       method: "POST",
+      headers: await visitorIpHeader(),
       body: backendFormData,
       cache: "no-store",
     });

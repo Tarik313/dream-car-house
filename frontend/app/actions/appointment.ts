@@ -1,6 +1,8 @@
 "use server";
 
 import { getBackendOrigin, getShowroomBranches, getSiteSettings } from "@/lib/server/api";
+import { visitorIpHeader } from "@/lib/server/visitorIp";
+import type { SpamGuardFields } from "@/lib/useSpamGuard";
 
 export interface AppointmentSubmissionInput {
   fullName: string;
@@ -10,6 +12,7 @@ export interface AppointmentSubmissionInput {
   date?: string;
   notes?: string;
   submissionKey?: string;
+  guard?: SpamGuardFields;
 }
 
 export interface AppointmentSubmissionResult {
@@ -114,6 +117,7 @@ export async function submitAppointmentEnquiryAction(
       headers: {
         "Content-Type": "application/json",
         "Idempotency-Key": submissionKey,
+        ...(await visitorIpHeader()),
       },
       body: JSON.stringify({
         topic,
@@ -123,6 +127,8 @@ export async function submitAppointmentEnquiryAction(
         vehicle: vehicleSummary.slice(0, 150),
         enquiry: messageBody.slice(0, 3000),
         preferred_contact: "WHATSAPP",
+        subject_line: input.guard?.subject_line,
+        form_ms: input.guard?.form_ms,
       }),
       cache: "no-store",
     });

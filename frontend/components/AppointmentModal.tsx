@@ -7,6 +7,7 @@ import { useUI } from "@/lib/UIContext";
 
 import { submitAppointmentEnquiryAction } from "@/app/actions/appointment";
 import { buildBranchOptions } from "@/lib/branchOptions";
+import { SpamTrap, useSpamGuard } from "@/lib/useSpamGuard";
 
 export default function AppointmentModal({
   settings,
@@ -26,6 +27,7 @@ export default function AppointmentModal({
   const [date, setDate] = useState("");
   const [notes, setNotes] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const { trapRef, readSpamGuard } = useSpamGuard(isAppointmentOpen);
 
   useEffect(() => {
     if (appointmentPrefill.carName) {
@@ -49,6 +51,7 @@ export default function AppointmentModal({
       branch,
       date,
       notes,
+      guard: readSpamGuard(),
     }).catch(() => {});
   };
 
@@ -97,6 +100,7 @@ export default function AppointmentModal({
 
         {!submitted ? (
           <form id="appointment-form" onSubmit={handleSubmit} className="appointment-form-grid">
+            <SpamTrap trapRef={trapRef} />
             <div className="form-group">
               <label htmlFor="appt-name">Full Name *</label>
               <input

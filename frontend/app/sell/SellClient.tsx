@@ -5,6 +5,7 @@ import Link from "next/link";
 import Image from "next/image";
 import { submitSellCarAction, SellCarSubmissionResult } from "@/app/actions/sell";
 import { useUI } from "@/lib/UIContext";
+import { SpamTrap, useSpamGuard } from "@/lib/useSpamGuard";
 import type { PublicShowroomBranch, PublicSiteSettings } from "@/lib/types";
 import { buildBranchOptions } from "@/lib/branchOptions";
 
@@ -46,6 +47,7 @@ export default function SellClient({
   const [previewUrls, setPreviewUrls] = useState<string[]>([]);
   const [isDragging, setIsDragging] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
+  const { trapRef, readSpamGuard } = useSpamGuard();
 
   const [isPending, startTransition] = useTransition();
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
@@ -161,6 +163,8 @@ export default function SellClient({
       return;
     }
 
+    const guard = readSpamGuard();
+
     startTransition(async () => {
       const combinedNotes = [
         branchPreference ? `Preferred Showroom: ${branchPreference.toUpperCase()}` : "",
@@ -182,6 +186,9 @@ export default function SellClient({
       if (combinedNotes) {
         formData.append("notes", combinedNotes);
       }
+
+      formData.append("subject_line", guard.subject_line);
+      formData.append("form_ms", String(guard.form_ms));
 
       // Attach all selected images
       selectedFiles.forEach((file) => {
@@ -411,6 +418,7 @@ export default function SellClient({
 
           {!submissionResult ? (
             <form onSubmit={handleSubmit} style={{ display: "flex", flexDirection: "column", gap: "1.25rem" }}>
+              <SpamTrap trapRef={trapRef} />
               {/* Brand Selector Pills */}
               <div>
                 <label style={{ display: "block", fontSize: "0.82rem", fontWeight: 600, color: colors.textSecondary, marginBottom: "0.5rem" }}>
