@@ -4566,7 +4566,8 @@ button {
 
 @media (max-width: 550px) {
   .appointment-form-grid {
-    grid-template-columns: 1fr;
+    /* minmax(0, ...) lets the long branch name shrink instead of widening the form */
+    grid-template-columns: minmax(0, 1fr);
   }
 }
 

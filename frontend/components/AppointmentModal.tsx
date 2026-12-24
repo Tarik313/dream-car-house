@@ -240,16 +240,15 @@ export default function AppointmentModal({
                 <path d="M20 6L9 17l-5-5" />
               </svg>
               <h4 style={{ fontSize: "1.1rem", fontWeight: 700, color: "#ffffff", margin: 0 }}>
-                Appointment Request Prepared!
+                Appointment Request Received!
               </h4>
             </div>
 
             <p style={{ color: "#d1d5db", fontSize: "0.92rem", lineHeight: "1.6", marginBottom: "1.25rem" }}>
-              Thank you, <strong>{fullName}</strong>. Your consultation details for{" "}
-              <strong>{branchLabel}</strong> have been recorded in this browser session.
+              Thank you, <strong>{fullName}</strong>. We have received your consultation request for{" "}
+              <strong>{branchLabel}</strong>. Our team will contact you shortly to confirm.
             </p>
 
-            {/* Note on static export integration */}
             <div
               style={{
                 background: "rgba(234, 179, 8, 0.1)",
@@ -262,7 +261,7 @@ export default function AppointmentModal({
                 lineHeight: "1.5",
               }}
             >
-              <strong>Notice:</strong> This site is operating under static build mode. To finalize your instant reservation with zero delay, connect directly with our active VIP concierge on WhatsApp below:
+              <strong>Want a faster reply?</strong> Send the same details to our VIP concierge on WhatsApp:
             </div>
 
             <a
