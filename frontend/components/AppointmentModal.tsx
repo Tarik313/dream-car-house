@@ -1,7 +1,7 @@
 "use client";
 
 import { toWhatsappDigits } from "@/lib/ContactContext";
-import React, { useState, useEffect } from "react";
+import React, { useState, useEffect, useRef } from "react";
 import Image from "next/image";
 import { useUI } from "@/lib/UIContext";
 
@@ -27,6 +27,10 @@ export default function AppointmentModal({
   const [date, setDate] = useState("");
   const [notes, setNotes] = useState("");
   const [submitted, setSubmitted] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitError, setSubmitError] = useState("");
+  // One key per opened form: a retry never books twice, a later booking is not mistaken for a retry.
+  const submissionKey = useRef("");
   const { trapRef, readSpamGuard } = useSpamGuard(isAppointmentOpen);
 
   useEffect(() => {
@@ -37,22 +41,42 @@ export default function AppointmentModal({
       setBranch(appointmentPrefill.branchId);
     }
     setSubmitted(false);
+    setIsSubmitting(false);
+    setSubmitError("");
+    submissionKey.current = `appt_${Date.now().toString(36)}_${Math.random().toString(36).slice(2, 12)}`;
   }, [appointmentPrefill, isAppointmentOpen]);
 
   if (!isAppointmentOpen) return null;
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setSubmitted(true);
-    submitAppointmentEnquiryAction({
-      fullName,
-      phone,
-      interest,
-      branch,
-      date,
-      notes,
-      guard: readSpamGuard(),
-    }).catch(() => {});
+    if (isSubmitting) return;
+    setIsSubmitting(true);
+    setSubmitError("");
+
+    const key = submissionKey.current;
+    let error = "";
+    try {
+      const res = await submitAppointmentEnquiryAction({
+        fullName,
+        phone,
+        interest,
+        branch,
+        date,
+        notes,
+        submissionKey: key,
+        guard: readSpamGuard(),
+      });
+      if (!res.ok) error = res.error || "We couldn't save your request. Please try again.";
+    } catch {
+      error = "We couldn't send your request. Please check your connection and try again.";
+    }
+
+    // The form was closed or reopened while this was on its way.
+    if (submissionKey.current !== key) return;
+    setIsSubmitting(false);
+    if (error) setSubmitError(error);
+    else setSubmitted(true);
   };
 
   const branchLabel =
@@ -181,13 +205,28 @@ export default function AppointmentModal({
               />
             </div>
 
+            {submitError && (
+              <div role="alert" style={{ gridColumn: "1 / -1", color: "#ef4444", fontSize: "0.9rem" }}>
+                {submitError}{" "}
+                <a
+                  href={waAppointmentUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  style={{ color: "inherit", textDecoration: "underline" }}
+                >
+                  Send it on WhatsApp instead
+                </a>
+              </div>
+            )}
+
             <div className="form-actions full-width">
               <button
                 type="submit"
+                disabled={isSubmitting}
                 className="consult-primary-btn"
-                style={{ width: "100%", justifyContent: "center" }}
+                style={{ width: "100%", justifyContent: "center", opacity: isSubmitting ? 0.7 : 1 }}
               >
-                <span>Confirm VIP Appointment</span>
+                <span>{isSubmitting ? "Submitting..." : "Confirm VIP Appointment"}</span>
                 <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5">
                   <path d="M5 12h14M12 5l7 7-7 7" />
                 </svg>

@@ -131,6 +131,7 @@ export async function submitAppointmentEnquiryAction(
         form_ms: input.guard?.form_ms,
       }),
       cache: "no-store",
+      signal: AbortSignal.timeout(15000),
     });
 
     if (!res.ok) {
@@ -143,9 +144,9 @@ export async function submitAppointmentEnquiryAction(
       let errMsg = "Unable to record your consultation reservation. Please try again or contact us directly.";
       try {
         const errorData = await res.json();
-        if (errorData?.errors && typeof errorData.errors === "object") {
-          const firstErrKey = Object.keys(errorData.errors)[0];
-          const firstErrVal = errorData.errors[firstErrKey];
+        const fieldErrors = errorData?.errors || errorData?.details;
+        if (fieldErrors && typeof fieldErrors === "object") {
+          const firstErrVal = Object.values(fieldErrors)[0];
           errMsg = Array.isArray(firstErrVal) ? firstErrVal[0] : String(firstErrVal);
         } else if (errorData?.message) {
           errMsg = errorData.message;
@@ -172,7 +173,7 @@ export async function submitAppointmentEnquiryAction(
       },
     };
   } catch (err: unknown) {
-    const errorMsg = err instanceof Error ? err.message : "An unexpected server error occurred.";
-    return { ok: false, error: errorMsg };
+    console.error("[submitAppointmentEnquiryAction] Failed:", err);
+    return { ok: false, error: "We couldn't save your request. Please try again in a moment." };
   }
 }
